@@ -1579,6 +1579,95 @@
       font-size: 11px;
       text-transform: uppercase;
     }
+
+    /* ==========================================================================
+       SOLDA POR PADS, SERIGRAFIA DESGASTADA E MODAL DE DATASHEETS/CORES
+       ========================================================================== */
+    .pad.solder-pin1 {
+      box-shadow: 0 0 0 3px #f59e0b, 0 0 14px #f59e0b;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    .silk.faded {
+      opacity: 0.14;
+      filter: blur(0.4px);
+    }
+
+    #guide-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 65;
+      padding: 20px;
+    }
+    #guide-modal.open {
+      display: flex;
+    }
+
+    .datasheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .ds-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+    .ds-card h4 {
+      color: var(--accent-blue);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .color-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .color-table th, .color-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #242c3a;
+      text-align: left;
+    }
+    .color-swatch {
+      display: inline-block;
+      width: 18px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.25);
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .res-calc-box {
+      background: #0d1117;
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .res-calc-select {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -1597,6 +1686,9 @@
       </div>
       <button id="btn-office" class="btn-ui" onclick="openOffice('inbox')">
         🏢 Oficina / Loja <span class="badge-count" id="inbox-badge">2</span>
+      </button>
+      <button class="btn-ui" onclick="openGuide('datasheets')">
+        📚 Datasheets &amp; Cores
       </button>
       <button id="btn-tutorial-toggle" class="btn-ui active" onclick="toggleTutorial()">
         📘 Tutorial: ON
@@ -1736,11 +1828,8 @@
           <span class="stock-qty" id="qty-led">1x</span>
         </button>
 
-        <div class="polarity-row">
-          <span>Polaridade C1:</span>
-          <button id="btn-cap-polarity" class="polarity-btn" onclick="toggleCapPolarity()" title="Alinha o pino negativo (−) do capacitor">
-            Normal (+ cima)
-          </button>
+        <div class="polarity-row" style="justify-content:center; text-align:center; color:#94a3b8;">
+          <span>💡 Clique nos <strong>2 pads</strong> para soldar:<br><strong style="color:#fbbf24;">1º Pino (+)</strong> → <strong style="color:#38bdf8;">2º Pino (−)</strong></span>
         </div>
       </div>
     </aside>
@@ -1784,6 +1873,8 @@
           <div class="silk" style="left: 335px; top: 124px; color:#fca5a5;">+12V DC</div>
           <div class="silk" style="left: 342px; top: 224px; color:#7dd3fc;">GND</div>
           <div class="silk" style="left: 392px; top: 118px;">C1</div>
+          <div class="silk" id="silk-c1-pos" style="left: 417px; top: 138px; color:#fca5a5;">+</div>
+          <div class="silk" id="silk-c1-neg" style="left: 417px; top: 206px; color:#7dd3fc;">−</div>
           <div class="silk" style="left: 472px; top: 118px;">R1 / LED1</div>
           <div class="silk" style="left: 530px; top: 118px;">SAÍDA</div>
 
@@ -1842,14 +1933,19 @@
             <div class="led-body" id="visual-LED1"></div>
           </div>
 
-          <!-- PADS INTERATIVOS PARA MULTÍMETRO -->
+          <!-- PADS INTERATIVOS PARA MULTÍMETRO E SOLDA POR PADS -->
           <div class="pad" id="pad-F1_IN" style="left: 115px; top: 145px;" title="Pad F1 (Entrada AC)" onclick="clickPad('F1_IN')"></div>
           <div class="pad" id="pad-F1_OUT" style="left: 195px; top: 145px;" title="Pad F1 (Saída)" onclick="clickPad('F1_OUT')"></div>
 
-          <div class="pad" id="pad-C1_POS" style="left: 405px; top: 145px;" title="Pad C1 (+12V)" onclick="clickPad('C1_POS')"></div>
-          <div class="pad" id="pad-C1_NEG" style="left: 405px; top: 215px;" title="Pad C1 (GND)" onclick="clickPad('C1_NEG')"></div>
+          <div class="pad" id="pad-BR1_AC" style="left: 255px; top: 162px;" title="Pad BR1 (~ Entrada AC)" onclick="clickPad('BR1_AC')"></div>
+          <div class="pad" id="pad-BR1_POS" style="left: 308px; top: 145px;" title="Pad BR1 (+ Saída DC)" onclick="clickPad('BR1_POS')"></div>
 
+          <div class="pad" id="pad-C1_POS" style="left: 405px; top: 145px;" title="Pad C1 (Superior)" onclick="clickPad('C1_POS')"></div>
+          <div class="pad" id="pad-C1_NEG" style="left: 405px; top: 215px;" title="Pad C1 (Inferior)" onclick="clickPad('C1_NEG')"></div>
+
+          <div class="pad" id="pad-R1_IN" style="left: 485px; top: 145px;" title="Pad R1 (+12V)" onclick="clickPad('R1_IN')"></div>
           <div class="pad" id="pad-R1_LED" style="left: 485px; top: 180px;" title="Pad entre R1 e LED1" onclick="clickPad('R1_LED')"></div>
+          <div class="pad" id="pad-LED_GND" style="left: 485px; top: 215px;" title="Pad LED1 (GND)" onclick="clickPad('LED_GND')"></div>
 
           <div class="pad" id="pad-OUT_12V" style="left: 555px; top: 145px;" title="Saída +12V DC" onclick="clickPad('OUT_12V')"></div>
           <div class="pad" id="pad-OUT_GND" style="left: 555px; top: 215px;" title="Saída GND" onclick="clickPad('OUT_GND')"></div>
@@ -2050,6 +2146,122 @@
     </div>
   </div>
 
+  <!-- MODAL DE DATASHEETS E TABELA DE CORES DE RESISTORES -->
+  <div id="guide-modal">
+    <div class="office-card">
+      <div class="office-header">
+        <h2>📚 Manual Técnico — Datasheets &amp; Código de Cores</h2>
+        <button class="btn-ui" onclick="closeGuide()">✖ Fechar</button>
+      </div>
+
+      <div class="office-tabs">
+        <button class="office-tab-btn active" data-gtab="datasheets" onclick="switchGuideTab('datasheets')">
+          📄 Datasheets dos Componentes
+        </button>
+        <button class="office-tab-btn" data-gtab="resistors" onclick="switchGuideTab('resistors')">
+          🎨 Tabela de Cores (Resistores)
+        </button>
+      </div>
+
+      <div class="office-body">
+        <div class="tab-pane active" id="gtab-datasheets">
+          <div class="datasheet-grid">
+            <div class="ds-card">
+              <h4>⚡ Fusível de Vidro 2A (F1)</h4>
+              • <strong>Função:</strong> Proteção contra sobrecorrente na entrada AC.<br>
+              • <strong>Polaridade:</strong> Não possui.<br>
+              • <strong>Teste (Multímetro):</strong> Continuidade/Ω deve dar <code>&lt; 1 Ω</code> (bipa). Se der <code>OL</code>, está rompido.
+            </div>
+            <div class="ds-card">
+              <h4>🔲 Ponte Retificadora KBP206 (BR1)</h4>
+              • <strong>Função:</strong> Converte 127V AC em DC pulsante.<br>
+              • <strong>Pinagem:</strong> Pinos <code>~</code> na entrada AC; pino <code>+</code> no barramento <code>+12V</code>; pino <code>−</code> no <code>GND</code>.<br>
+              • <strong>Atenção:</strong> Soldar o pino <code>+</code> no lado AC causa curto imediato!
+            </div>
+            <div class="ds-card">
+              <h4>🔋 Capacitor Eletrolítico 1000µF 25V (C1)</h4>
+              • <strong>Função:</strong> Filtra e estabiliza a tensão DC.<br>
+              • <strong>Polaridade:</strong> <strong>POLARIZADO!</strong> A faixa branca lateral indica o pino <code>− (GND)</code>.<br>
+              • <strong>Risco:</strong> Retém carga (<code>12V</code>) se não houver carga/LED para descarregar. Inverter explode!
+            </div>
+            <div class="ds-card">
+              <h4>〰️ Resistor 1kΩ 1/4W (R1)</h4>
+              • <strong>Função:</strong> Limita a corrente que passa pelo LED1.<br>
+              • <strong>Polaridade:</strong> Não possui.<br>
+              • <strong>Código 4 Faixas:</strong> Marrom (1) · Preto (0) · Vermelho (×100) · Dourado (±5%) = <code>1.000 Ω (1 kΩ)</code>.
+            </div>
+            <div class="ds-card">
+              <h4>🟢 LED Verde 5mm (LED1)</h4>
+              • <strong>Função:</strong> Indicador visual de saída +12V ativa.<br>
+              • <strong>Polaridade:</strong> <strong>POLARIZADO!</strong> Anodo (<code>+</code>) no pad central após R1; Catodo (<code>−</code>) no <code>GND</code>.<br>
+              • <strong>Obs:</strong> Se soldado invertido, não acende.
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="gtab-resistors">
+          <div class="res-calc-box">
+            <div style="font-size:13px; color:#fff; font-weight:700;">🧮 Calculadora Rápida (4 Faixas):</div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <select id="rc-b1" class="res-calc-select" onchange="calcResistorColor()">
+                <option value="1" selected>1 - Marrom</option>
+                <option value="2">2 - Vermelho</option>
+                <option value="3">3 - Laranja</option>
+                <option value="4">4 - Amarelo</option>
+                <option value="5">5 - Verde</option>
+                <option value="6">6 - Azul</option>
+                <option value="7">7 - Violeta</option>
+                <option value="8">8 - Cinza</option>
+                <option value="9">9 - Branco</option>
+              </select>
+              <select id="rc-b2" class="res-calc-select" onchange="calcResistorColor()">
+                <option value="0" selected>0 - Preto</option>
+                <option value="1">1 - Marrom</option>
+                <option value="2">2 - Vermelho</option>
+                <option value="3">3 - Laranja</option>
+                <option value="4">4 - Amarelo</option>
+                <option value="5">5 - Verde</option>
+                <option value="6">6 - Azul</option>
+                <option value="7">7 - Violeta</option>
+                <option value="8">8 - Cinza</option>
+                <option value="9">9 - Branco</option>
+              </select>
+              <select id="rc-mult" class="res-calc-select" onchange="calcResistorColor()">
+                <option value="1">×1 Ω (Preto)</option>
+                <option value="10">×10 Ω (Marrom)</option>
+                <option value="100" selected>×100 Ω (Vermelho)</option>
+                <option value="1000">×1 kΩ (Laranja)</option>
+                <option value="10000">×10 kΩ (Amarelo)</option>
+                <option value="100000">×100 kΩ (Verde)</option>
+                <option value="1000000">×1 MΩ (Azul)</option>
+              </select>
+            </div>
+            <div id="rc-result" style="font-family:monospace; font-size:16px; font-weight:800; color:#4ade80;">= 1.00 kΩ (±5%)</div>
+          </div>
+
+          <table class="color-table">
+            <thead>
+              <tr><th>Cor</th><th>Dígito (1ª/2ª Faixa)</th><th>Multiplicador (3ª Faixa)</th><th>Tolerância</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="color-swatch" style="background:#111827;"></span>Preto</td><td>0</td><td>×1 Ω</td><td>—</td></tr>
+              <tr><td><span class="color-swatch" style="background:#78350f;"></span>Marrom</td><td>1</td><td>×10 Ω</td><td>±1%</td></tr>
+              <tr><td><span class="color-swatch" style="background:#dc2626;"></span>Vermelho</td><td>2</td><td>×100 Ω</td><td>±2%</td></tr>
+              <tr><td><span class="color-swatch" style="background:#f97316;"></span>Laranja</td><td>3</td><td>×1 kΩ</td><td>—</td></tr>
+              <tr><td><span class="color-swatch" style="background:#eab308;"></span>Amarelo</td><td>4</td><td>×10 kΩ</td><td>—</td></tr>
+              <tr><td><span class="color-swatch" style="background:#16a34a;"></span>Verde</td><td>5</td><td>×100 kΩ</td><td>±0.5%</td></tr>
+              <tr><td><span class="color-swatch" style="background:#2563eb;"></span>Azul</td><td>6</td><td>×1 MΩ</td><td>±0.25%</td></tr>
+              <tr><td><span class="color-swatch" style="background:#9333ea;"></span>Violeta</td><td>7</td><td>×10 MΩ</td><td>±0.1%</td></tr>
+              <tr><td><span class="color-swatch" style="background:#6b7280;"></span>Cinza</td><td>8</td><td>—</td><td>—</td></tr>
+              <tr><td><span class="color-swatch" style="background:#f8fafc;"></span>Branco</td><td>9</td><td>—</td><td>—</td></tr>
+              <tr><td><span class="color-swatch" style="background:#d97706;"></span>Dourado</td><td>—</td><td>×0.1 Ω</td><td>±5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ==========================================================================
        CATÁLOGO DE ORDENS DE SERVIÇO E LOJA VIRTUAL (ETAPA 03)
@@ -2182,8 +2394,11 @@
       c1: 'shorted', // 'shorted' | 'missing' | 'good'
       r1: 'good',    // 'good' | 'open' | 'missing'
       led1: 'good',  // 'good' | 'blown' | 'missing'
+      br1Reversed: false,
       c1Reversed: false,
-      capPolarityReversed: false,
+      led1Reversed: false,
+      solderPin1: null,
+      polarityMarked: true,
       capCharge: 0,
       dirt: { F1: false, BR1: false, C1: true, R1: false, LED1: false },
       reclosingMode: false,
@@ -2212,9 +2427,13 @@
     const PAD_COORDS = {
       F1_IN:   { x: 115, y: 145, net: 'AC_L' },
       F1_OUT:  { x: 195, y: 145, net: 'AC_FUSED' },
+      BR1_AC:  { x: 255, y: 162, net: 'AC_FUSED' },
+      BR1_POS: { x: 308, y: 145, net: 'V12' },
       C1_POS:  { x: 405, y: 145, net: 'V12' },
       C1_NEG:  { x: 405, y: 215, net: 'GND' },
+      R1_IN:   { x: 485, y: 145, net: 'V12' },
       R1_LED:  { x: 485, y: 180, net: 'R1_LED' },
+      LED_GND: { x: 485, y: 215, net: 'GND' },
       OUT_12V: { x: 555, y: 145, net: 'V12' },
       OUT_GND: { x: 555, y: 215, net: 'GND' }
     };
@@ -2399,14 +2618,17 @@
 
     function selectTool(tool) {
       state.activeTool = tool;
+      state.solderPin1 = null;
+      document.querySelectorAll('.pad').forEach(p => p.classList.remove('solder-pin1'));
       document.querySelectorAll('.tool-btn').forEach(btn => {
         btn.classList.remove('active', 'active-amber');
         if (btn.dataset.tool === tool) {
           btn.classList.add(tool.startsWith('place_') ? 'active-amber' : 'active');
         }
       });
+      const hint = tool.startsWith('place_') ? ' — Clique no 1º pad (+)' : '';
       document.getElementById('active-tool-banner').innerHTML =
-        `🛠️ Ferramenta ativa: <strong>${TOOL_NAMES[tool]}</strong>`;
+        `🛠️ Ferramenta ativa: <strong>${TOOL_NAMES[tool]}</strong>${hint}`;
       playClick(480);
     }
 
@@ -2620,58 +2842,103 @@
 
       // 3. SOLDAR PEÇA NOVA DO ESTOQUE
       const placeMap = {
-        place_fuse: { comp: 'F1', key: 'f1', stock: 'fuse', cost: 8, label: 'Fusível 2A' },
-        place_cap:  { comp: 'C1', key: 'c1', stock: 'cap',  cost: 15, label: 'Capacitor 1000µF 25V' },
-        place_bridge: { comp: 'BR1', key: 'br1', stock: 'bridge', cost: 12, label: 'Ponte KBP206' },
-        place_res:  { comp: 'R1', key: 'r1', stock: 'res',  cost: 3, label: 'Resistor 1kΩ' },
-        place_led:  { comp: 'LED1', key: 'led1', stock: 'led', cost: 4, label: 'LED Verde 5mm' }
+        place_fuse:   { comp: 'F1', key: 'f1', stock: 'fuse', cost: 8, label: 'Fusível 2A', pads: ['F1_IN', 'F1_OUT'] },
+        place_cap:    { comp: 'C1', key: 'c1', stock: 'cap',  cost: 15, label: 'Capacitor 1000µF 25V', pads: ['C1_POS', 'C1_NEG'] },
+        place_bridge: { comp: 'BR1', key: 'br1', stock: 'bridge', cost: 12, label: 'Ponte KBP206', pads: ['BR1_POS', 'BR1_AC'] },
+        place_res:    { comp: 'R1', key: 'r1', stock: 'res',  cost: 3, label: 'Resistor 1kΩ', pads: ['R1_IN', 'R1_LED'] },
+        place_led:    { comp: 'LED1', key: 'led1', stock: 'led', cost: 4, label: 'LED Verde 5mm', pads: ['R1_LED', 'LED_GND'] }
       };
 
       if (placeMap[tool]) {
         const cfg = placeMap[tool];
         if (compId !== cfg.comp) {
           addLog(`${cfg.label} só pode ser soldado nos pads de ${cfg.comp}!`, 'warn');
-          return;
+        } else {
+          addLog(`💡 Para soldar ${cfg.label}, clique nos 2 pads dourados de ${cfg.comp} (1º Pino + → 2º Pino −).`, 'info');
         }
-        if (state.poweredOn) {
-          addLog('⚠️ Desligue a fonte da tomada antes de soldar!', 'error');
-          return;
-        }
-        if (state[cfg.key] !== 'missing') {
-          addLog(`Dessolde o componente antigo de ${cfg.comp} antes de soldar um novo.`, 'warn');
-          return;
-        }
-        if (state.stock[cfg.stock] <= 0) {
-          addLog(`Sem ${cfg.label} no estoque! Compre na Loja Virtual (🏢 Oficina / Loja).`, 'error');
-          return;
-        }
-        state.stock[cfg.stock]--;
-        state.partsCostThisCase += cfg.cost;
-        state[cfg.key] = 'good';
-        if (cfg.comp === 'C1') state.c1Reversed = state.capPolarityReversed;
-        state.dirt[cfg.comp] = true;
-        state.testedWorking = false;
-        playSolderSound();
-        const extra = cfg.comp === 'C1'
-          ? ` (${state.c1Reversed ? '⚠️ POLARIDADE INVERTIDA!' : 'Polaridade correta'})`
-          : '';
-        addLog(`✅ Novo ${cfg.label} soldado em ${cfg.comp}${extra}.`, state.c1Reversed && cfg.comp === 'C1' ? 'warn' : 'success');
-        saveProgress();
-        renderComponents();
-        updateMultimeterReading();
-        updateTutorial();
         return;
       }
 
       addLog('Use a Lupa para inspecionar, o Ferro de Solda para remover ou o Multímetro nos pads dourados.', 'info');
     }
 
-    function toggleCapPolarity() {
-      state.capPolarityReversed = !state.capPolarityReversed;
-      const btn = document.getElementById('btn-cap-polarity');
-      btn.classList.toggle('reversed', state.capPolarityReversed);
-      btn.textContent = state.capPolarityReversed ? 'Invertido (− cima)' : 'Normal (+ cima)';
-      playClick(540);
+    function handleSolderPadClick(padId) {
+      const placeMap = {
+        place_fuse:   { comp: 'F1', key: 'f1', stock: 'fuse', cost: 8, label: 'Fusível 2A', pads: ['F1_IN', 'F1_OUT'], polarized: false },
+        place_cap:    { comp: 'C1', key: 'c1', stock: 'cap',  cost: 15, label: 'Capacitor 1000µF 25V', pads: ['C1_POS', 'C1_NEG'], polarized: true, posPad: 'C1_POS' },
+        place_bridge: { comp: 'BR1', key: 'br1', stock: 'bridge', cost: 12, label: 'Ponte KBP206', pads: ['BR1_POS', 'BR1_AC'], polarized: true, posPad: 'BR1_POS' },
+        place_res:    { comp: 'R1', key: 'r1', stock: 'res',  cost: 3, label: 'Resistor 1kΩ', pads: ['R1_IN', 'R1_LED'], polarized: false },
+        place_led:    { comp: 'LED1', key: 'led1', stock: 'led', cost: 4, label: 'LED Verde 5mm', pads: ['R1_LED', 'LED_GND'], polarized: true, posPad: 'R1_LED' }
+      };
+
+      const cfg = placeMap[state.activeTool];
+      if (!cfg) return;
+
+      if (state.poweredOn) {
+        addLog('⚠️ Desligue a fonte da tomada antes de soldar!', 'error');
+        return;
+      }
+      if (state[cfg.key] !== 'missing') {
+        addLog(`Dessolde o componente antigo de ${cfg.comp} antes de soldar um novo.`, 'warn');
+        return;
+      }
+      if (state.stock[cfg.stock] <= 0) {
+        addLog(`Sem ${cfg.label} no estoque! Compre na Loja Virtual (🏢 Oficina / Loja).`, 'error');
+        return;
+      }
+      if (!cfg.pads.includes(padId)) {
+        addLog(`Este pad não pertence a ${cfg.comp}! Use os pads: ${cfg.pads.join(' e ')}.`, 'warn');
+        playClick(250);
+        return;
+      }
+
+      // 1º Clique: Seleciona o primeiro pad (Pino + / Terminal 1)
+      if (!state.solderPin1) {
+        state.solderPin1 = padId;
+        document.getElementById(`pad-${padId}`).classList.add('solder-pin1');
+        document.getElementById('active-tool-banner').innerHTML =
+          `🛠️ Soldando <strong>${cfg.label}</strong> — Agora clique no 2º pad (−)`;
+        playClick(580);
+        return;
+      }
+
+      // Clicou no mesmo pad -> cancela
+      if (state.solderPin1 === padId) {
+        state.solderPin1 = null;
+        document.querySelectorAll('.pad').forEach(p => p.classList.remove('solder-pin1'));
+        selectTool(state.activeTool);
+        return;
+      }
+
+      // 2º Clique: Conclui a solda!
+      const pin1 = state.solderPin1;
+      state.solderPin1 = null;
+      document.querySelectorAll('.pad').forEach(p => p.classList.remove('solder-pin1'));
+
+      state.stock[cfg.stock]--;
+      state.partsCostThisCase += cfg.cost;
+      state[cfg.key] = 'good';
+      state.dirt[cfg.comp] = true;
+      state.testedWorking = false;
+
+      const isReversed = cfg.polarized && (pin1 !== cfg.posPad);
+      if (cfg.comp === 'C1') state.c1Reversed = isReversed;
+      if (cfg.comp === 'BR1') state.br1Reversed = isReversed;
+      if (cfg.comp === 'LED1') state.led1Reversed = isReversed;
+
+      playSolderSound();
+      const extra = cfg.polarized
+        ? ` (${isReversed ? '⚠️ POLARIDADE INVERTIDA!' : 'Polaridade correta'})`
+        : '';
+      addLog(`✅ Novo ${cfg.label} soldado em ${cfg.comp} (${pin1} → ${padId})${extra}.`, isReversed ? 'warn' : 'success');
+
+      document.getElementById('active-tool-banner').innerHTML =
+        `🛠️ Ferramenta ativa: <strong>${TOOL_NAMES[state.activeTool]}</strong> — Clique no 1º pad (+)`;
+
+      saveProgress();
+      renderComponents();
+      updateMultimeterReading();
+      updateTutorial();
     }
 
     function renderComponents() {
@@ -2701,9 +2968,12 @@
       if (state.led1 === 'blown') ledEl.classList.add('blown');
       if (state.led1 === 'missing') ledEl.classList.add('missing');
 
-      const outputActive = state.poweredOn && state.f1 === 'good' && state.br1 === 'good' && state.c1 !== 'shorted' && !state.c1Reversed;
-      const ledLit = outputActive && state.r1 === 'good' && state.led1 === 'good';
+      const outputActive = state.poweredOn && state.f1 === 'good' && state.br1 === 'good' && !state.br1Reversed && state.c1 !== 'shorted' && !state.c1Reversed;
+      const ledLit = outputActive && state.r1 === 'good' && state.led1 === 'good' && !state.led1Reversed;
       ledEl.classList.toggle('on', ledLit);
+
+      document.getElementById('silk-c1-pos').classList.toggle('faded', !state.polarityMarked);
+      document.getElementById('silk-c1-neg').classList.toggle('faded', !state.polarityMarked);
 
       document.getElementById('cap-charge-badge').classList.toggle('visible', state.capCharge > 1 && state.c1 === 'good');
       Object.keys(state.dirt).forEach(k => {
@@ -2776,7 +3046,12 @@
 
     function clickPad(padId) {
       if (!state.coverRemoved) {
-        addLog('Remova a tampa acrílica antes de encostar as pontas de prova!', 'warn');
+        addLog('Remova a tampa acrílica antes de acessar os pads!', 'warn');
+        return;
+      }
+
+      if (state.activeTool.startsWith('place_')) {
+        handleSolderPadClick(padId);
         return;
       }
 
@@ -2969,6 +3244,13 @@
         btn.textContent = '⚡ Testar na Tomada (127V AC)';
         statusTxt.textContent = 'DESLIGADA';
         statusTxt.style.color = 'var(--text-muted)';
+        // Se o circuito do LED estiver íntegro, o LED descarrega o capacitor C1 rapidamente
+        if (state.capCharge > 0 && state.r1 === 'good' && state.led1 === 'good' && !state.led1Reversed) {
+          state.capCharge = 0;
+          addLog('💡 O LED indicador consumiu a carga residual de C1 ao desligar (0.0V).', 'info');
+        } else if (state.capCharge > 1) {
+          addLog('⚡ Atenção: Sem o LED funcionando para drenar, C1 permaneceu carregado com 12V!', 'warn');
+        }
         playClick(400);
         renderComponents();
         updateMultimeterReading();
@@ -2981,13 +3263,19 @@
       statusTxt.textContent = 'ENERGIZADA (127V)';
       statusTxt.style.color = 'var(--accent-amber)';
 
-      // Caso -1: Ponte Retificadora BR1 em curto -> QUEIMA F1!
-      if (state.f1 === 'good' && state.br1 === 'shorted') {
+      // Caso -1: Ponte Retificadora BR1 em curto ou soldada invertida -> QUEIMA F1!
+      if (state.f1 === 'good' && (state.br1 === 'shorted' || state.br1Reversed)) {
+        const wasRev = state.br1Reversed;
         state.f1 = 'blown';
+        state.br1 = 'shorted';
+        state.br1Reversed = false;
+        state.dirt.BR1 = true;
         state.testedWorking = false;
         triggerSparkEffect();
         playSparkSound();
-        addLog('💥 CURTO NA PONTE RETIFICADORA! A ponte BR1 está em curto interno e queimou o fusível F1!', 'error');
+        addLog(wasRev
+          ? '💥 PONTE BR1 INVERTIDA! Você soldou o pino (+) da ponte no lado AC e fechou curto em F1!'
+          : '💥 CURTO NA PONTE RETIFICADORA! A ponte BR1 está em curto interno e queimou o fusível F1!', 'error');
         renderComponents();
         updateMultimeterReading();
         updateTutorial();
@@ -3051,12 +3339,14 @@
 
       // Caso 3: Tensão +12V presente! Verificar R1 e LED1
       state.capCharge = 12.0;
-      if (state.r1 !== 'good' || state.led1 !== 'good') {
+      if (state.r1 !== 'good' || state.led1 !== 'good' || state.led1Reversed) {
         state.testedWorking = false;
         renderComponents();
         updateMultimeterReading();
         playClick(480);
-        addLog('⚡ Há +12.04V na saída, mas o LED indicador não acendeu! Investigue R1 e LED1.', 'warn');
+        addLog(state.led1Reversed
+          ? '⚠️ Há +12.04V na saída, mas o LED1 não acendeu porque foi soldado com polaridade invertida!'
+          : '⚡ Há +12.04V na saída, mas o LED indicador não acendeu! Investigue R1 e LED1.', 'warn');
         return;
       }
 
@@ -3498,8 +3788,14 @@
       state.c1 = c.initialC1;
       state.r1 = c.initialR1 || 'good';
       state.led1 = c.initialLed1 || 'good';
+      state.br1Reversed = false;
       state.c1Reversed = false;
-      state.capCharge = 0;
+      state.led1Reversed = false;
+      state.solderPin1 = null;
+      state.polarityMarked = (c.id === 'os01' || c.id === 'os02') ? true : Math.random() < 0.5;
+      // Capacitor íntegro sem caminho de descarga pelo LED pode chegar carregado aleatoriamente
+      const noBleedPath = (state.r1 !== 'good' || state.led1 !== 'good');
+      state.capCharge = (state.c1 === 'good' && noBleedPath && Math.random() < 0.75) ? 11.8 : 0;
       state.dirt = {
         F1: false,
         BR1: c.initialBr1 === 'shorted',
@@ -3549,6 +3845,39 @@
 
     function resetCase() {
       loadCase(state.activeCaseId, false);
+    }
+
+    /* ==========================================================================
+       MANUAL TÉCNICO: DATASHEETS & CALCULADORA DE RESISTORES
+       ========================================================================== */
+    function openGuide(tab = 'datasheets') {
+      playClick(520);
+      document.getElementById('guide-modal').classList.add('open');
+      switchGuideTab(tab);
+    }
+
+    function closeGuide() {
+      playClick(420);
+      document.getElementById('guide-modal').classList.remove('open');
+    }
+
+    function switchGuideTab(tab) {
+      document.querySelectorAll('#guide-modal .office-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.gtab === tab);
+      });
+      document.getElementById('gtab-datasheets').classList.toggle('active', tab === 'datasheets');
+      document.getElementById('gtab-resistors').classList.toggle('active', tab === 'resistors');
+    }
+
+    function calcResistorColor() {
+      const b1 = parseInt(document.getElementById('rc-b1').value, 10);
+      const b2 = parseInt(document.getElementById('rc-b2').value, 10);
+      const mult = parseInt(document.getElementById('rc-mult').value, 10);
+      const ohms = (b1 * 10 + b2) * mult;
+      let text = `${ohms} Ω`;
+      if (ohms >= 1000000) text = `${(ohms / 1000000).toFixed(2)} MΩ`;
+      else if (ohms >= 1000) text = `${(ohms / 1000).toFixed(2)} kΩ`;
+      document.getElementById('rc-result').textContent = `= ${text} (±5%)`;
     }
 
     // Inicialização

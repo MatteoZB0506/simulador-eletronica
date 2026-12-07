@@ -1668,6 +1668,85 @@
       padding: 5px 8px;
       font-size: 12px;
     }
+
+    /* Modal de Soldagem & Mapeamento de Pinos (2, 4+ pinos) */
+    #solder-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 68;
+      padding: 20px;
+    }
+    #solder-modal.open {
+      display: flex;
+    }
+    .solder-card {
+      background: #161b22;
+      border: 2px solid var(--accent-amber);
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .solder-preview-stage {
+      position: relative;
+      width: 240px;
+      height: 180px;
+      margin: 14px auto;
+      background: #0f3f22;
+      border: 2px solid #1f6f3d;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-pad-tag {
+      position: absolute;
+      background: #111827;
+      border: 1px solid #e2b857;
+      color: #fde68a;
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+    }
+    .preview-comp-box {
+      width: 84px;
+      height: 84px;
+      background: #1e293b;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+    .pin-marker {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #334155;
+      border: 1px solid #cbd5e1;
+      font-size: 11px;
+      line-height: 18px;
+      text-align: center;
+      font-weight: 900;
+    }
+    .pin-marker.pos { background: #dc2626; border-color: #fecaca; }
+    .pin-marker.neg { background: #0284c7; border-color: #bae6fd; }
   </style>
 </head>
 <body>
@@ -1829,7 +1908,7 @@
         </button>
 
         <div class="polarity-row" style="justify-content:center; text-align:center; color:#94a3b8;">
-          <span>💡 Clique nos <strong>2 pads</strong> para soldar:<br><strong style="color:#fbbf24;">1º Pino (+)</strong> → <strong style="color:#38bdf8;">2º Pino (−)</strong></span>
+          <span>💡 Clique no componente vazio para <strong>girar e alinhar os pinos</strong> antes de soldar!</span>
         </div>
       </div>
     </aside>
@@ -1933,12 +2012,14 @@
             <div class="led-body" id="visual-LED1"></div>
           </div>
 
-          <!-- PADS INTERATIVOS PARA MULTÍMETRO E SOLDA POR PADS -->
+          <!-- PADS INTERATIVOS PARA MULTÍMETRO E SOLDA -->
           <div class="pad" id="pad-F1_IN" style="left: 115px; top: 145px;" title="Pad F1 (Entrada AC)" onclick="clickPad('F1_IN')"></div>
           <div class="pad" id="pad-F1_OUT" style="left: 195px; top: 145px;" title="Pad F1 (Saída)" onclick="clickPad('F1_OUT')"></div>
 
-          <div class="pad" id="pad-BR1_AC" style="left: 255px; top: 162px;" title="Pad BR1 (~ Entrada AC)" onclick="clickPad('BR1_AC')"></div>
+          <div class="pad" id="pad-BR1_AC1" style="left: 255px; top: 162px;" title="Pad BR1 (~1 Entrada AC)" onclick="clickPad('BR1_AC1')"></div>
+          <div class="pad" id="pad-BR1_AC2" style="left: 255px; top: 198px;" title="Pad BR1 (~2 Entrada AC)" onclick="clickPad('BR1_AC2')"></div>
           <div class="pad" id="pad-BR1_POS" style="left: 308px; top: 145px;" title="Pad BR1 (+ Saída DC)" onclick="clickPad('BR1_POS')"></div>
+          <div class="pad" id="pad-BR1_NEG" style="left: 308px; top: 215px;" title="Pad BR1 (− Saída GND)" onclick="clickPad('BR1_NEG')"></div>
 
           <div class="pad" id="pad-C1_POS" style="left: 405px; top: 145px;" title="Pad C1 (Superior)" onclick="clickPad('C1_POS')"></div>
           <div class="pad" id="pad-C1_NEG" style="left: 405px; top: 215px;" title="Pad C1 (Inferior)" onclick="clickPad('C1_NEG')"></div>
@@ -2397,7 +2478,7 @@
       br1Reversed: false,
       c1Reversed: false,
       led1Reversed: false,
-      solderPin1: null,
+      solderDraft: null,
       polarityMarked: true,
       capCharge: 0,
       dirt: { F1: false, BR1: false, C1: true, R1: false, LED1: false },
@@ -2427,8 +2508,10 @@
     const PAD_COORDS = {
       F1_IN:   { x: 115, y: 145, net: 'AC_L' },
       F1_OUT:  { x: 195, y: 145, net: 'AC_FUSED' },
-      BR1_AC:  { x: 255, y: 162, net: 'AC_FUSED' },
+      BR1_AC1: { x: 255, y: 162, net: 'AC_FUSED' },
+      BR1_AC2: { x: 255, y: 198, net: 'AC_N' },
       BR1_POS: { x: 308, y: 145, net: 'V12' },
+      BR1_NEG: { x: 308, y: 215, net: 'GND' },
       C1_POS:  { x: 405, y: 145, net: 'V12' },
       C1_NEG:  { x: 405, y: 215, net: 'GND' },
       R1_IN:   { x: 485, y: 145, net: 'V12' },
@@ -2618,15 +2701,13 @@
 
     function selectTool(tool) {
       state.activeTool = tool;
-      state.solderPin1 = null;
-      document.querySelectorAll('.pad').forEach(p => p.classList.remove('solder-pin1'));
       document.querySelectorAll('.tool-btn').forEach(btn => {
         btn.classList.remove('active', 'active-amber');
         if (btn.dataset.tool === tool) {
           btn.classList.add(tool.startsWith('place_') ? 'active-amber' : 'active');
         }
       });
-      const hint = tool.startsWith('place_') ? ' — Clique no 1º pad (+)' : '';
+      const hint = tool.startsWith('place_') ? ' — Clique no slot vazio para alinhar os pinos' : '';
       document.getElementById('active-tool-banner').innerHTML =
         `🛠️ Ferramenta ativa: <strong>${TOOL_NAMES[tool]}</strong>${hint}`;
       playClick(480);
@@ -2841,39 +2922,28 @@
       }
 
       // 3. SOLDAR PEÇA NOVA DO ESTOQUE
-      const placeMap = {
-        place_fuse:   { comp: 'F1', key: 'f1', stock: 'fuse', cost: 8, label: 'Fusível 2A', pads: ['F1_IN', 'F1_OUT'] },
-        place_cap:    { comp: 'C1', key: 'c1', stock: 'cap',  cost: 15, label: 'Capacitor 1000µF 25V', pads: ['C1_POS', 'C1_NEG'] },
-        place_bridge: { comp: 'BR1', key: 'br1', stock: 'bridge', cost: 12, label: 'Ponte KBP206', pads: ['BR1_POS', 'BR1_AC'] },
-        place_res:    { comp: 'R1', key: 'r1', stock: 'res',  cost: 3, label: 'Resistor 1kΩ', pads: ['R1_IN', 'R1_LED'] },
-        place_led:    { comp: 'LED1', key: 'led1', stock: 'led', cost: 4, label: 'LED Verde 5mm', pads: ['R1_LED', 'LED_GND'] }
+      const SOLDER_CFGS = {
+        place_fuse:   { comp: 'F1', key: 'f1', stock: 'fuse', cost: 8, label: 'Fusível Vidro 2A', stepDeg: 180 },
+        place_cap:    { comp: 'C1', key: 'c1', stock: 'cap',  cost: 15, label: 'Capacitor 1000µF 25V', stepDeg: 180 },
+        place_bridge: { comp: 'BR1', key: 'br1', stock: 'bridge', cost: 12, label: 'Ponte KBP206 (4 pinos)', stepDeg: 90 },
+        place_res:    { comp: 'R1', key: 'r1', stock: 'res',  cost: 3, label: 'Resistor 1kΩ', stepDeg: 180 },
+        place_led:    { comp: 'LED1', key: 'led1', stock: 'led', cost: 4, label: 'LED Verde 5mm', stepDeg: 180 }
       };
 
-      if (placeMap[tool]) {
-        const cfg = placeMap[tool];
+      if (SOLDER_CFGS[tool]) {
+        const cfg = SOLDER_CFGS[tool];
         if (compId !== cfg.comp) {
-          addLog(`${cfg.label} só pode ser soldado nos pads de ${cfg.comp}!`, 'warn');
-        } else {
-          addLog(`💡 Para soldar ${cfg.label}, clique nos 2 pads dourados de ${cfg.comp} (1º Pino + → 2º Pino −).`, 'info');
+          addLog(`${cfg.label} só pode ser soldado no slot de ${cfg.comp}!`, 'warn');
+          return;
         }
+        openSolderModal(cfg);
         return;
       }
 
       addLog('Use a Lupa para inspecionar, o Ferro de Solda para remover ou o Multímetro nos pads dourados.', 'info');
     }
 
-    function handleSolderPadClick(padId) {
-      const placeMap = {
-        place_fuse:   { comp: 'F1', key: 'f1', stock: 'fuse', cost: 8, label: 'Fusível 2A', pads: ['F1_IN', 'F1_OUT'], polarized: false },
-        place_cap:    { comp: 'C1', key: 'c1', stock: 'cap',  cost: 15, label: 'Capacitor 1000µF 25V', pads: ['C1_POS', 'C1_NEG'], polarized: true, posPad: 'C1_POS' },
-        place_bridge: { comp: 'BR1', key: 'br1', stock: 'bridge', cost: 12, label: 'Ponte KBP206', pads: ['BR1_POS', 'BR1_AC'], polarized: true, posPad: 'BR1_POS' },
-        place_res:    { comp: 'R1', key: 'r1', stock: 'res',  cost: 3, label: 'Resistor 1kΩ', pads: ['R1_IN', 'R1_LED'], polarized: false },
-        place_led:    { comp: 'LED1', key: 'led1', stock: 'led', cost: 4, label: 'LED Verde 5mm', pads: ['R1_LED', 'LED_GND'], polarized: true, posPad: 'R1_LED' }
-      };
-
-      const cfg = placeMap[state.activeTool];
-      if (!cfg) return;
-
+    function openSolderModal(cfg) {
       if (state.poweredOn) {
         addLog('⚠️ Desligue a fonte da tomada antes de soldar!', 'error');
         return;
@@ -2886,60 +2956,123 @@
         addLog(`Sem ${cfg.label} no estoque! Compre na Loja Virtual (🏢 Oficina / Loja).`, 'error');
         return;
       }
-      if (!cfg.pads.includes(padId)) {
-        addLog(`Este pad não pertence a ${cfg.comp}! Use os pads: ${cfg.pads.join(' e ')}.`, 'warn');
-        playClick(250);
-        return;
+
+      // Começa em uma rotação aleatória em componentes polarizados para desafiar o jogador!
+      const isPol = ['C1', 'BR1', 'LED1'].includes(cfg.comp);
+      const startAngle = isPol
+        ? (cfg.stepDeg === 90 ? [0, 90, 180, 270][Math.floor(Math.random() * 4)] : (Math.random() < 0.5 ? 0 : 180))
+        : 0;
+
+      state.solderDraft = { ...cfg, angle: startAngle };
+      document.getElementById('solder-modal-title').textContent = `🔥 Soldar ${cfg.label} em ${cfg.comp}`;
+      renderSolderPreview();
+      document.getElementById('solder-modal').classList.add('open');
+      playClick(520);
+    }
+
+    function closeSolderModal() {
+      state.solderDraft = null;
+      document.getElementById('solder-modal').classList.remove('open');
+    }
+
+    function rotateSolderPreview() {
+      if (!state.solderDraft) return;
+      state.solderDraft.angle = (state.solderDraft.angle + state.solderDraft.stepDeg) % 360;
+      playClick(600, 0.04);
+      renderSolderPreview();
+    }
+
+    function renderSolderPreview() {
+      const d = state.solderDraft;
+      if (!d) return;
+      const stage = document.getElementById('solder-preview-stage');
+      document.getElementById('solder-angle-label').textContent = `Rotação atual: ${d.angle}°`;
+
+      let padsHtml = '';
+      let pinsHtml = '';
+
+      if (d.comp === 'BR1') {
+        padsHtml = `
+          <span class="preview-pad-tag" style="left:8px; top:20px;">AC (~1)</span>
+          <span class="preview-pad-tag" style="left:8px; bottom:20px;">AC (~2)</span>
+          <span class="preview-pad-tag" style="right:8px; top:20px; color:#fca5a5;">+12V</span>
+          <span class="preview-pad-tag" style="right:8px; bottom:20px; color:#7dd3fc;">GND</span>
+        `;
+        pinsHtml = `
+          <span class="pin-marker" style="left:-10px; top:10px;">~</span>
+          <span class="pin-marker" style="left:-10px; bottom:10px;">~</span>
+          <span class="pin-marker pos" style="right:-10px; top:10px;">+</span>
+          <span class="pin-marker neg" style="right:-10px; bottom:10px;">−</span>
+        `;
+      } else if (d.comp === 'C1') {
+        const topLbl = state.polarityMarked ? 'Pad Sup (+)' : 'Pad Superior';
+        const botLbl = state.polarityMarked ? 'Pad Inf (−)' : 'Pad Inferior';
+        padsHtml = `
+          <span class="preview-pad-tag" style="top:8px; left:50%; transform:translateX(-50%);">${topLbl}</span>
+          <span class="preview-pad-tag" style="bottom:8px; left:50%; transform:translateX(-50%);">${botLbl}</span>
+        `;
+        pinsHtml = `
+          <span class="pin-marker pos" style="top:-10px; left:50%; transform:translateX(-50%);">+</span>
+          <span class="pin-marker neg" style="bottom:-10px; left:50%; transform:translateX(-50%);">−</span>
+        `;
+      } else if (d.comp === 'LED1') {
+        padsHtml = `
+          <span class="preview-pad-tag" style="top:8px; left:50%; transform:translateX(-50%);">R1_LED (+)</span>
+          <span class="preview-pad-tag" style="bottom:8px; left:50%; transform:translateX(-50%);">GND (−)</span>
+        `;
+        pinsHtml = `
+          <span class="pin-marker pos" style="top:-10px; left:50%; transform:translateX(-50%);">+</span>
+          <span class="pin-marker neg" style="bottom:-10px; left:50%; transform:translateX(-50%);">−</span>
+        `;
+      } else {
+        padsHtml = `
+          <span class="preview-pad-tag" style="left:10px; top:50%; transform:translateY(-50%);">Pad 1</span>
+          <span class="preview-pad-tag" style="right:10px; top:50%; transform:translateY(-50%);">Pad 2</span>
+        `;
+        pinsHtml = `
+          <span class="pin-marker" style="left:-10px; top:50%; transform:translateY(-50%);">1</span>
+          <span class="pin-marker" style="right:-10px; top:50%; transform:translateY(-50%);">2</span>
+        `;
       }
 
-      // 1º Clique: Seleciona o primeiro pad (Pino + / Terminal 1)
-      if (!state.solderPin1) {
-        state.solderPin1 = padId;
-        document.getElementById(`pad-${padId}`).classList.add('solder-pin1');
-        document.getElementById('active-tool-banner').innerHTML =
-          `🛠️ Soldando <strong>${cfg.label}</strong> — Agora clique no 2º pad (−)`;
-        playClick(580);
-        return;
-      }
+      stage.innerHTML = `
+        ${padsHtml}
+        <div class="preview-comp-box" style="transform: rotate(${d.angle}deg);">
+          ${d.comp}
+          ${pinsHtml}
+        </div>
+      `;
+    }
 
-      // Clicou no mesmo pad -> cancela
-      if (state.solderPin1 === padId) {
-        state.solderPin1 = null;
-        document.querySelectorAll('.pad').forEach(p => p.classList.remove('solder-pin1'));
-        selectTool(state.activeTool);
-        return;
-      }
+    function confirmSolderPlacement() {
+      const d = state.solderDraft;
+      if (!d) return;
 
-      // 2º Clique: Conclui a solda!
-      const pin1 = state.solderPin1;
-      state.solderPin1 = null;
-      document.querySelectorAll('.pad').forEach(p => p.classList.remove('solder-pin1'));
-
-      state.stock[cfg.stock]--;
-      state.partsCostThisCase += cfg.cost;
-      state[cfg.key] = 'good';
-      state.dirt[cfg.comp] = true;
+      state.stock[d.stock]--;
+      state.partsCostThisCase += d.cost;
+      state[d.key] = 'good';
+      state.dirt[d.comp] = true;
       state.testedWorking = false;
 
-      const isReversed = cfg.polarized && (pin1 !== cfg.posPad);
-      if (cfg.comp === 'C1') state.c1Reversed = isReversed;
-      if (cfg.comp === 'BR1') state.br1Reversed = isReversed;
-      if (cfg.comp === 'LED1') state.led1Reversed = isReversed;
+      const isReversed = (d.angle !== 0) && ['C1', 'BR1', 'LED1'].includes(d.comp);
+      if (d.comp === 'C1') state.c1Reversed = isReversed;
+      if (d.comp === 'BR1') state.br1Reversed = isReversed;
+      if (d.comp === 'LED1') state.led1Reversed = isReversed;
 
       playSolderSound();
-      const extra = cfg.polarized
-        ? ` (${isReversed ? '⚠️ POLARIDADE INVERTIDA!' : 'Polaridade correta'})`
-        : '';
-      addLog(`✅ Novo ${cfg.label} soldado em ${cfg.comp} (${pin1} → ${padId})${extra}.`, isReversed ? 'warn' : 'success');
-
-      document.getElementById('active-tool-banner').innerHTML =
-        `🛠️ Ferramenta ativa: <strong>${TOOL_NAMES[state.activeTool]}</strong> — Clique no 1º pad (+)`;
-
+      addLog(`✅ ${d.label} soldado em ${d.comp} (Rotação: ${d.angle}°).`, 'success');
+      closeSolderModal();
       saveProgress();
       renderComponents();
       updateMultimeterReading();
       updateTutorial();
     }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'r' || e.key === 'R') && state.solderDraft) {
+        rotateSolderPreview();
+      }
+    });
 
     function renderComponents() {
       const f1El = document.getElementById('visual-F1');
@@ -3051,7 +3184,14 @@
       }
 
       if (state.activeTool.startsWith('place_')) {
-        handleSolderPadClick(padId);
+        const padOwner = {
+          F1_IN: 'F1', F1_OUT: 'F1',
+          BR1_AC1: 'BR1', BR1_AC2: 'BR1', BR1_POS: 'BR1', BR1_NEG: 'BR1',
+          C1_POS: 'C1', C1_NEG: 'C1',
+          R1_IN: 'R1', R1_LED: 'R1',
+          LED_GND: 'LED1'
+        };
+        interactComponent(padOwner[padId] || '');
         return;
       }
 
@@ -3791,7 +3931,8 @@
       state.br1Reversed = false;
       state.c1Reversed = false;
       state.led1Reversed = false;
-      state.solderPin1 = null;
+      state.solderDraft = null;
+      document.getElementById('solder-modal').classList.remove('open');
       state.polarityMarked = (c.id === 'os01' || c.id === 'os02') ? true : Math.random() < 0.5;
       // Capacitor íntegro sem caminho de descarga pelo LED pode chegar carregado aleatoriamente
       const noBleedPath = (state.r1 !== 'good' || state.led1 !== 'good');
@@ -3884,5 +4025,19 @@
     loadProgress();
     loadCase(state.activeCaseId, false);
   </script>
+  <!-- MODAL DE POSICIONAMENTO & SOLDA DE COMPONENTE -->
+  <div id="solder-modal">
+    <div class="solder-card">
+      <h3 id="solder-modal-title" style="color:var(--accent-amber); font-size:16px;">Soldar Componente</h3>
+      <p id="solder-modal-desc" style="font-size:12px; color:#9aa5b5; margin-top:4px;">Gire o componente até alinhar os pinos aos pads corretos da placa.</p>
+      <div class="solder-preview-stage" id="solder-preview-stage"></div>
+      <div id="solder-angle-label" style="font-family:monospace; font-size:12px; color:#cbd5e1; margin-bottom:12px;">Rotação: 0°</div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-ui" onclick="rotateSolderPreview()">🔄 Girar (R)</button>
+        <button class="btn-power" style="width:auto; padding:8px 16px; font-size:13px;" onclick="confirmSolderPlacement()">🔥 Soldar Aqui</button>
+        <button class="btn-ui" onclick="closeSolderModal()">✖ Cancelar</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

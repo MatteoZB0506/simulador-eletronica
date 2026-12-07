@@ -2560,8 +2560,8 @@
             <!-- APP 7: NAVEGADOR (BIBLIOTECA DE DATASHEETS) -->
             <div class="tab-pane" id="tab-browser">
               <div style="background:#0d1117; border:1px solid #334155; border-radius:8px; padding:8px 12px; display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-                <span style="font-size:12px; color:#4ade80; font-family:monospace;">🔒 https://datalib.tech/</span>
-                <input id="browser-search" type="text" oninput="renderBrowserDatasheets()" placeholder="🔍 Pesquisar componente, código (ex: KBP206, F1, 1000µF)..." style="flex:1; min-width:180px; background:#1e293b; border:1px solid #475569; border-radius:6px; padding:6px 10px; color:#fff; font-size:12.5px; outline:none;" />
+                <span id="browser-url" style="font-size:12px; color:#4ade80; font-family:monospace;">🔒 https://datalib.tech/componentes</span>
+                <input id="browser-search" type="text" oninput="activeDatasheetId=null; renderBrowserDatasheets()" placeholder="🔍 Pesquisar componente, código (ex: KBP206, 1000µF, LED)..." style="flex:1; min-width:180px; background:#1e293b; border:1px solid #475569; border-radius:6px; padding:6px 10px; color:#fff; font-size:12.5px; outline:none;" />
               </div>
 
               <div id="browser-cats" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
@@ -4807,57 +4807,199 @@
     const DATASHEET_LIBRARY = [
       {
         id: 'ds_fuse',
+        slug: 'fusivel-2a-5x20',
         cat: 'Proteção',
-        title: '⚡ Fusível de Vidro 2A (5×20mm)',
+        pkg: 'Cartucho 5×20mm',
+        title: '⚡ Fusível de Vidro 2A',
         keywords: 'fusivel 2a vidro protecao ac fast blow',
-        body: '• <strong>Tipo:</strong> Ação rápida (Fast-Blow)<br>• <strong>Corrente / Tensão Máx.:</strong> <code>2 A</code> / <code>250 V AC</code><br>• <strong>Polaridade:</strong> Não polarizado<br>• <strong>Referência Elétrica:</strong> <code>&lt; 0,5 Ω</code> (íntegro) | <code>OL</code> (rompido)'
+        specs: [
+          ['Tipo', 'Ação Rápida (Fast-Blow)'],
+          ['Corrente Nominal', '2,0 A'],
+          ['Tensão Máxima', '250 V AC'],
+          ['Polaridade', 'Não polarizado'],
+          ['Resistência Típica', '< 0,5 Ω (íntegro) | OL (aberto)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="110" viewBox="0 0 190 110">
+            <rect x="35" y="42" width="120" height="26" rx="4" fill="rgba(186,230,253,0.22)" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="28" y="40" width="22" height="30" rx="3" fill="#cbd5e1" stroke="#64748b"/>
+            <rect x="140" y="40" width="22" height="30" rx="3" fill="#cbd5e1" stroke="#64748b"/>
+            <line x1="50" y1="55" x2="140" y2="55" stroke="#f8fafc" stroke-width="2"/>
+            <text x="39" y="28" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace">Pin 1</text>
+            <text x="151" y="28" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace">Pin 2</text>
+            <text x="95" y="92" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="sans-serif">Sem polaridade</text>
+          </svg>`
       },
       {
         id: 'ds_bridge',
+        slug: 'kbp206-dip4',
         cat: 'Semicondutores',
-        title: '🔲 Ponte Retificadora KBP206 (DIP-4)',
+        pkg: 'DIP-4',
+        title: '🔲 Ponte Retificadora KBP206',
         keywords: 'ponte retificadora kbp206 diodo ac dc vrrm',
-        body: '• <strong>Tipo:</strong> Ponte de diodos monofásica<br>• <strong>VRRM / IF(AV):</strong> <code>600 V</code> / <code>2,0 A</code><br>• <strong>Pinagem:</strong> <code>+</code> (Saída DC Positiva) · <code>~ ~</code> (Entrada AC) · <code>−</code> (Saída DC Negativa)<br>• <strong>Queda Direta (VF):</strong> ~<code>1,0 V</code> por diodo'
+        specs: [
+          ['Tipo', 'Ponte de Diodos Monofásica'],
+          ['VRRM (Tensão Reversa)', '600 V'],
+          ['IF(AV) (Corrente)', '2,0 A'],
+          ['Queda Direta (VF)', '~1,0 V por diodo'],
+          ['Polaridade', 'Pinagem fixa (+, ~, ~, −)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="125" viewBox="0 0 190 125">
+            <rect x="60" y="26" width="70" height="72" rx="6" fill="#18181b" stroke="#64748b" stroke-width="2"/>
+            <text x="95" y="66" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace" font-weight="bold">KBP206</text>
+            <circle cx="60" cy="42" r="5" fill="#e2b857"/><text x="35" y="46" fill="#fde68a" font-size="11" text-anchor="middle" font-family="monospace">~ (AC)</text>
+            <circle cx="60" cy="82" r="5" fill="#e2b857"/><text x="35" y="86" fill="#fde68a" font-size="11" text-anchor="middle" font-family="monospace">~ (AC)</text>
+            <circle cx="130" cy="42" r="5" fill="#ef4444"/><text x="160" y="46" fill="#fca5a5" font-size="11" text-anchor="middle" font-family="monospace">+ (DC)</text>
+            <circle cx="130" cy="82" r="5" fill="#38bdf8"/><text x="160" y="86" fill="#7dd3fc" font-size="11" text-anchor="middle" font-family="monospace">− (GND)</text>
+          </svg>`
       },
       {
         id: 'ds_led',
+        slug: 'led-5mm-verde',
         cat: 'Semicondutores',
+        pkg: 'T-1 3/4 (5mm)',
         title: '🟢 LED Difuso Verde 5mm',
         keywords: 'led verde diodo emissor anodo catodo vf',
-        body: '• <strong>Tensão Direta (VF):</strong> <code>2,0 – 2,2 V</code><br>• <strong>Corrente Nominal (IF):</strong> <code>10 – 20 mA</code> (requer resistor limitador)<br>• <strong>Polaridade:</strong> <strong>Polarizado</strong> — Anodo (<code>+</code>, terminal maior) / Catodo (<code>−</code>, chanfro na base)'
+        specs: [
+          ['Tensão Direta (VF)', '2,0 – 2,2 V'],
+          ['Corrente Típica (IF)', '10 – 20 mA (usar resistor limitador)'],
+          ['Comprimento de Onda', '~565 nm (Verde)'],
+          ['Polaridade', 'Polarizado: Anodo (+) / Catodo (−)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="120" viewBox="0 0 190 120">
+            <circle cx="95" cy="48" r="24" fill="#22c55e" fill-opacity="0.35" stroke="#4ade80" stroke-width="2"/>
+            <line x1="83" y1="70" x2="83" y2="102" stroke="#ef4444" stroke-width="3"/>
+            <line x1="107" y1="70" x2="107" y2="94" stroke="#38bdf8" stroke-width="3"/>
+            <text x="54" y="96" fill="#fca5a5" font-size="11" text-anchor="middle" font-family="monospace">Anodo (+)</text>
+            <text x="142" y="96" fill="#7dd3fc" font-size="11" text-anchor="middle" font-family="monospace">Catodo (−)</text>
+            <text x="95" y="18" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="sans-serif">Chanfro na base indica (−)</text>
+          </svg>`
       },
       {
         id: 'ds_cap',
+        slug: 'cap-1000uf-25v',
         cat: 'Capacitores',
+        pkg: 'Radial Eletrolítico',
         title: '🔋 Capacitor Eletrolítico 1000µF 25V',
         keywords: 'capacitor eletrolitico 1000uf 25v filtro polarizado carga',
-        body: '• <strong>Capacitância / Tolerância:</strong> <code>1000 µF</code> (<code>±20%</code>)<br>• <strong>Tensão Máxima:</strong> <code>25 V DC</code><br>• <strong>Polaridade:</strong> <strong>Polarizado</strong> — faixa lateral indica o terminal negativo (<code>−</code>)<br>• <strong>Característica:</strong> Retém carga elétrica (<code>Q = C·V</code>) quando sem caminho de descarga'
+        specs: [
+          ['Capacitância', '1000 µF (±20%)'],
+          ['Tensão Nominal', '25 V DC'],
+          ['Temperatura Máx.', '105 °C'],
+          ['Polaridade', 'Polarizado (faixa branca = −)'],
+          ['Armazenamento', 'Retém carga (Q = C·V) sem carga paralela']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="120" viewBox="0 0 190 120">
+            <circle cx="95" cy="55" r="28" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+            <circle cx="95" cy="55" r="18" fill="#cbd5e1" stroke="#64748b"/>
+            <rect x="85" y="76" width="20" height="10" rx="2" fill="#f8fafc"/>
+            <text x="95" y="84" fill="#0f172a" font-size="10" text-anchor="middle" font-weight="bold">−</text>
+            <text x="95" y="16" fill="#fca5a5" font-size="11" text-anchor="middle" font-family="monospace">Pino Superior (+)</text>
+            <text x="95" y="106" fill="#7dd3fc" font-size="11" text-anchor="middle" font-family="monospace">Faixa Branca (−)</text>
+          </svg>`
       },
       {
         id: 'ds_res',
+        slug: 'resistor-1k-14w',
         cat: 'Resistores',
-        title: '〰️ Resistor Filme de Carbono 1kΩ (1/4W)',
+        pkg: 'Axial 1/4W',
+        title: '〰️ Resistor Filme de Carbono 1kΩ',
         keywords: 'resistor 1k 1000 marrom preto vermelho dourado 1/4w',
-        body: '• <strong>Resistência Nominal:</strong> <code>1.000 Ω</code> (<code>1 kΩ</code>)<br>• <strong>Potência / Tolerância:</strong> <code>0,25 W</code> / <code>±5%</code><br>• <strong>Código (4 Faixas):</strong> Marrom · Preto · Vermelho · Dourado<br>• <strong>Polaridade:</strong> Não polarizado'
+        specs: [
+          ['Resistência Nominal', '1.000 Ω (1 kΩ)'],
+          ['Potência Máxima', '0,25 W (1/4 W)'],
+          ['Tolerância', '±5%'],
+          ['Faixas de Cores', 'Marrom · Preto · Vermelho · Dourado'],
+          ['Polaridade', 'Não polarizado']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="110" viewBox="0 0 190 110">
+            <line x1="25" y1="55" x2="165" y2="55" stroke="#cbd5e1" stroke-width="3"/>
+            <rect x="52" y="42" width="86" height="26" rx="7" fill="#d6b88d" stroke="#8c6d46" stroke-width="1.5"/>
+            <rect x="65" y="42" width="7" height="26" fill="#78350f"/>
+            <rect x="80" y="42" width="7" height="26" fill="#111827"/>
+            <rect x="95" y="42" width="7" height="26" fill="#dc2626"/>
+            <rect x="118" y="42" width="7" height="26" fill="#eab308"/>
+            <text x="35" y="34" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace">Pin 1</text>
+            <text x="155" y="34" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace">Pin 2</text>
+            <text x="95" y="92" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="sans-serif">Sem polaridade</text>
+          </svg>`
       }
     ];
 
     let activeBrowserCat = 'Todos';
+    let activeDatasheetId = null;
 
     function setBrowserCat(cat, btnEl) {
       activeBrowserCat = cat;
+      activeDatasheetId = null;
       document.querySelectorAll('#browser-cats .btn-ui').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       playClick(480);
       renderBrowserDatasheets();
     }
 
+    function openDatasheetPage(dsId) {
+      activeDatasheetId = dsId;
+      playClick(540);
+      renderBrowserDatasheets();
+    }
+
+    function backToBrowserList() {
+      activeDatasheetId = null;
+      playClick(450);
+      renderBrowserDatasheets();
+    }
+
     function renderBrowserDatasheets() {
       const q = (document.getElementById('browser-search')?.value || '').trim().toLowerCase();
       const grid = document.getElementById('browser-results');
+      const urlEl = document.getElementById('browser-url');
+      const catsEl = document.getElementById('browser-cats');
+      const calcBox = document.getElementById('browser-res-calc');
       if (!grid) return;
 
-      const calcBox = document.getElementById('browser-res-calc');
+      // Modo 1: Página individual do Datasheet
+      if (activeDatasheetId) {
+        const ds = DATASHEET_LIBRARY.find(x => x.id === activeDatasheetId);
+        if (ds) {
+          if (urlEl) urlEl.textContent = `🔒 https://datalib.tech/ds/${ds.slug}`;
+          if (catsEl) catsEl.style.display = 'none';
+          if (calcBox) calcBox.style.display = 'none';
+
+          const rows = ds.specs.map(([k, v]) => `<tr><td style="color:#94a3b8;">${k}</td><td><code>${v}</code></td></tr>`).join('');
+          grid.className = '';
+          grid.innerHTML = `
+            <div style="background:var(--bg-card); border:1px solid var(--border-ui); border-radius:10px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <span style="font-size:11px; font-weight:800; color:var(--accent-blue); text-transform:uppercase;">${ds.cat} · ${ds.pkg}</span>
+                  <h3 style="font-size:17px; color:#fff; margin-top:2px;">${ds.title}</h3>
+                </div>
+                <button class="btn-ui" onclick="backToBrowserList()" style="font-size:12px;">← Voltar à Biblioteca</button>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 220px; gap:16px; align-items:start;">
+                <table class="ledger-table">
+                  <thead><tr><th>Parâmetro</th><th>Especificação</th></tr></thead>
+                  <tbody>${rows}</tbody>
+                </table>
+                <div style="background:#0d1117; border:1px solid #334155; border-radius:8px; padding:10px; text-align:center;">
+                  <div style="font-size:11px; font-weight:700; color:#cbd5e1; margin-bottom:6px;">📐 Pinout / Encapsulamento</div>
+                  ${ds.pinoutSvg}
+                </div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      // Modo 2: Índice / Pesquisa da Biblioteca
+      if (urlEl) urlEl.textContent = '🔒 https://datalib.tech/componentes';
+      if (catsEl) catsEl.style.display = 'flex';
       if (calcBox) {
         calcBox.style.display = (activeBrowserCat === 'Todos' || activeBrowserCat === 'Resistores' || q.includes('res') || q.includes('cor')) ? 'flex' : 'none';
       }
@@ -4868,6 +5010,7 @@
         return matchCat && matchText;
       });
 
+      grid.className = 'datasheet-grid';
       grid.innerHTML = '';
       if (items.length === 0) {
         grid.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">Nenhum datasheet encontrado para esta busca.</div>';
@@ -4875,12 +5018,17 @@
       }
 
       items.forEach(ds => {
-        const card = document.createElement('div');
+        const card = document.createElement('button');
         card.className = 'ds-card';
+        card.style.cssText = 'cursor:pointer; text-align:left; transition:border-color 0.15s;';
+        card.onclick = () => openDatasheetPage(ds.id);
         card.innerHTML = `
-          <div style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:4px;">${ds.cat}</div>
-          <h4>${ds.title}</h4>
-          ${ds.body}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase;">${ds.cat}</span>
+            <span style="font-size:10px; color:#64748b;">${ds.pkg}</span>
+          </div>
+          <h4 style="margin-bottom:6px;">${ds.title}</h4>
+          <span style="font-size:11.5px; color:var(--accent-blue); font-weight:700;">📄 Abrir Datasheet &amp; Pinout →</span>
         `;
         grid.appendChild(card);
       });

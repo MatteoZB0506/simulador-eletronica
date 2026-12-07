@@ -1749,11 +1749,21 @@
     .pin-marker.neg { background: #0284c7; border-color: #bae6fd; }
 
     /* ==========================================================================
-       SOLDA REALISTA: SOLDA VELHA, ENCAIXADO, PONTE DE SOLDA, PAD ARRANCADO
+       SOLDA REALISTA: PRATA (SOLDADO), SOLDA VELHA, SOLDA FRIA, PONTE, ARRANCADO
        ========================================================================== */
+    .pad.soldered-silver {
+      background: radial-gradient(circle at 35% 35%, #f8fafc 15%, #cbd5e1 50%, #64748b 100%);
+      border-color: #475569;
+      box-shadow: 0 0 4px rgba(248, 250, 252, 0.35);
+    }
     .pad.old-solder {
       background: radial-gradient(circle, #64748b 30%, #94a3b8 65%, #475569 100%);
       border-color: #334155;
+    }
+    .pad.cold-solder {
+      background: radial-gradient(circle, #1e293b 18%, #9ca3af 55%, #4b5563 100%);
+      border: 2px dashed #d1d5db;
+      box-shadow: 0 0 6px rgba(156, 163, 175, 0.55);
     }
     .pad.lifted-pad {
       background: #2b1414;
@@ -1914,17 +1924,19 @@
         <button class="tool-btn" data-tool="solder" onclick="selectTool('solder')">
           <span class="tool-icon">🔥</span>
           <div class="tool-info">
-            <span class="tool-name">Ferro de Solda</span>
-            <span class="tool-desc">Dessoldar ou soldar peça encaixada</span>
+            <span class="tool-name">Ferro + Estanho</span>
+            <span class="tool-desc">Dessoldar / soldar / refazer solda fria</span>
           </div>
+          <span class="stock-qty" id="qty-tin" title="Doses de Estanho">8x</span>
         </button>
 
         <button class="tool-btn" data-tool="wick" onclick="selectTool('wick')">
           <span class="tool-icon">🧻</span>
           <div class="tool-info">
-            <span class="tool-name">Malha Dessoldadora</span>
+            <span class="tool-name">Malha de Cobre</span>
             <span class="tool-desc">Limpar solda velha / remover ponte</span>
           </div>
+          <span class="stock-qty" id="qty-wick" title="Usos da Malha de Cobre">5x</span>
         </button>
 
         <button class="tool-btn" data-tool="jumper" onclick="selectTool('jumper')">
@@ -2541,6 +2553,23 @@
         initialLed1: 'good',
         tutorialDefault: false,
         summaryHtml: '• <strong>Diagnóstico:</strong> A ponte retificadora <code>BR1 (KBP206)</code> entrou em curto interno entre a entrada AC e o barramento DC, rompendo <code>F1</code>.<br>• <strong>Lição:</strong> Sempre teste diodos/pontes retificadoras quando o capacitor de filtro estiver bom!'
+      },
+      {
+        id: 'os06',
+        code: 'OS #006',
+        title: 'Fonte 12V Estúdio (Lucas Ferreira)',
+        client: 'Lucas Ferreira — Estúdio LF',
+        subject: 'Fonte não liga, mas todas as peças parecem intactas!',
+        emailBody: 'Olá! Abri a fonte por curiosidade e não vi nada estufado nem queimado, o fusível parece bom, mas ela não manda 12V de jeito nenhum! Pode investigar se tem algum mau contato ou solda quebrada?',
+        reward: 130,
+        initialF1: 'good',
+        initialBr1: 'good',
+        initialC1: 'good',
+        initialR1: 'good',
+        initialLed1: 'good',
+        initialPadStatus: { BR1: 'cold_solder' },
+        tutorialDefault: false,
+        summaryHtml: '• <strong>Diagnóstico:</strong> A ponte <code>BR1</code> apresentava <strong>Solda Fria / Trincada</strong> (aspecto opaco/esbranquiçado), interrompendo a alimentação sem queimar nenhum componente.<br>• <strong>Lição:</strong> Inspecione os pads! Nem todo defeito exige trocar peças — às vezes basta refazer a solda!'
       }
     ];
 
@@ -2557,7 +2586,9 @@
       { id: 'cap_3',  name: 'Kit 3x Capacitor 1000µF 25V', desc: 'Pacote econômico para estoque da oficina.', type: 'cap', qty: 3, price: 38, icon: '🔋' },
       { id: 'br_1',   name: 'Ponte Retificadora KBP206', desc: 'Ponte de diodos 2A para retificação AC/DC (BR1).', type: 'bridge', qty: 1, price: 12, icon: '🔲' },
       { id: 'res_1',  name: 'Resistor 1kΩ 1/4W', desc: 'Resistor limitador de corrente do LED (R1).', type: 'res', qty: 1, price: 3, icon: '〰️' },
-      { id: 'led_1',  name: 'LED Verde 5mm', desc: 'LED indicador de saída energizada (LED1).', type: 'led', qty: 1, price: 4, icon: '🟢' }
+      { id: 'led_1',  name: 'LED Verde 5mm', desc: 'LED indicador de saída energizada (LED1).', type: 'led', qty: 1, price: 4, icon: '🟢' },
+      { id: 'tin_10', name: 'Rolo de Estanho (10 usos)', desc: 'Insumo necessário para soldar peças e refazer solda fria.', type: 'tin', qty: 10, price: 14, icon: '🧵' },
+      { id: 'wick_8', name: 'Malha de Cobre (8 usos)', desc: 'Insumo para limpar solda velha e remover pontes de solda.', type: 'wick', qty: 8, price: 10, icon: '🧻' }
     ];
 
     /* ==========================================================================
@@ -2608,7 +2639,9 @@
         cap: 1,
         bridge: 1,
         res: 1,
-        led: 1
+        led: 1,
+        tin: 8,
+        wick: 5
       },
 
       // Multímetro
@@ -2942,6 +2975,7 @@
         const dirtMsg = state.dirt[compId] ? ' [Fluxo]' : '';
         const st = state.padStatus[compId];
         const statusMsg = st === 'old_solder' ? ' [Solda antiga nos pads]'
+          : st === 'cold_solder' ? ' [❄️ SOLDA FRIA / TRINCADA! Refaça com Ferro + Estanho]'
           : st === 'seated' ? ' [⚠️ Apenas encaixado — falta soldar!]'
           : st === 'lifted' ? ' [💥 PAD ARRANCADO!]' : '';
         const bridgeMsg = state.solderBridge[compId] ? ' [💥 PONTE DE SOLDA / PAD COLADO!]' : '';
@@ -2975,21 +3009,29 @@
       // 1D. MALHA DESSOLDADORA (LIMPAR SOLDA VELHA / PONTE DE SOLDA)
       if (tool === 'wick') {
         if (state.poweredOn) {
-          addLog('⚠️ Desligue da tomada antes de usar a Malha Dessoldadora!', 'error');
+          addLog('⚠️ Desligue da tomada antes de usar a Malha de Cobre!', 'error');
+          return;
+        }
+        if (state.stock.wick <= 0) {
+          addLog('🧻 Acabou a Malha de Cobre! Compre mais na Loja Virtual (🏢 Oficina / Loja).', 'error');
           return;
         }
         if (state.solderBridge[compId]) {
+          state.stock.wick--;
           state.solderBridge[compId] = false;
           state.dirt[compId] = true;
           playSolderSound();
+          saveProgress();
           renderComponents();
           updateMultimeterReading();
           addLog(`🧻 Ponte de solda (pad colado) removida de ${compId} com sucesso!`, 'success');
           return;
         }
         if (state.padStatus[compId] === 'old_solder') {
+          state.stock.wick--;
           state.padStatus[compId] = 'clean';
           playSolderSound();
+          saveProgress();
           renderComponents();
           updateTutorial();
           addLog(`🧻 Solda antiga removida de ${compId}! Pads de cobre limpos e prontos para a peça nova.`, 'success');
@@ -3075,8 +3117,31 @@
         const stateKey = keyMap[compId];
         if (!stateKey) return;
 
+        // Caso A0: Solda Fria / Trincada -> REFAZER SOLDA COM ESTANHO!
+        if (state[stateKey] !== 'missing' && state.padStatus[compId] === 'cold_solder') {
+          if (state.stock.tin <= 0) {
+            addLog('🧵 Acabou o Estanho! Compre mais na Loja Virtual (🏢 Oficina / Loja).', 'error');
+            return;
+          }
+          state.stock.tin--;
+          state.padStatus[compId] = 'soldered';
+          state.dirt[compId] = true;
+          state.testedWorking = false;
+          playSolderSound();
+          saveProgress();
+          renderComponents();
+          updateMultimeterReading();
+          addLog(`🔥 Solda fria em ${compId} refeita com Estanho novo! Junta brilhante e firme.`, 'success');
+          return;
+        }
+
         // Caso A: Peça nova encaixada -> SOLDAR os pinos!
         if (state[stateKey] !== 'missing' && state.padStatus[compId] === 'seated') {
+          if (state.stock.tin <= 0) {
+            addLog('🧵 Acabou o Estanho! Compre mais na Loja Virtual (🏢 Oficina / Loja).', 'error');
+            return;
+          }
+          state.stock.tin--;
           state.padStatus[compId] = 'soldered';
           state.dirt[compId] = true;
           state.testedWorking = false;
@@ -3085,11 +3150,12 @@
           if (Math.random() < 0.25) {
             state.solderBridge[compId] = true;
             playClick(300, 0.08);
-            addLog(`⚠️ PONTE DE SOLDA em ${compId}! O excesso de estanho colou os pads — remova com a 🧻 Malha Dessoldadora antes de ligar!`, 'error');
+            addLog(`⚠️ PONTE DE SOLDA em ${compId}! O excesso de estanho colou os pads — remova com a 🧻 Malha de Cobre antes de ligar!`, 'error');
           } else {
             playSolderSound();
             addLog(`🔥 Terminais de ${compId} soldados nos pads com sucesso!`, 'success');
           }
+          saveProgress();
           renderComponents();
           updateMultimeterReading();
           updateTutorial();
@@ -3322,8 +3388,13 @@
       if (state.led1 === 'blown') ledEl.classList.add('blown');
       if (state.led1 === 'missing') ledEl.classList.add('missing');
 
-      const outputActive = state.poweredOn && state.f1 === 'good' && state.br1 === 'good' && !state.br1Reversed && state.c1 !== 'shorted' && !state.c1Reversed;
-      const ledLit = outputActive && state.r1 === 'good' && state.led1 === 'good' && !state.led1Reversed;
+      const outputActive = state.poweredOn &&
+        state.f1 === 'good' && state.padStatus.F1 === 'soldered' &&
+        state.br1 === 'good' && state.padStatus.BR1 === 'soldered' && !state.br1Reversed &&
+        state.c1 !== 'shorted' && !state.c1Reversed;
+      const ledLit = outputActive &&
+        state.r1 === 'good' && state.padStatus.R1 === 'soldered' &&
+        state.led1 === 'good' && state.padStatus.LED1 === 'soldered' && !state.led1Reversed;
       ledEl.classList.toggle('on', ledLit);
 
       document.getElementById('silk-c1-pos').classList.toggle('faded', !state.polarityMarked);
@@ -3343,7 +3414,7 @@
         R1: ['R1_IN', 'R1_LED'],
         LED1: ['R1_LED', 'LED_GND']
       };
-      document.querySelectorAll('.pad').forEach(p => p.classList.remove('old-solder', 'lifted-pad'));
+      document.querySelectorAll('.pad').forEach(p => p.classList.remove('soldered-silver', 'old-solder', 'cold-solder', 'lifted-pad'));
       Object.entries(COMP_PADS).forEach(([comp, pads]) => {
         const st = state.padStatus[comp];
         const slotEl = document.getElementById(`slot-${comp}`);
@@ -3354,12 +3425,14 @@
         pads.forEach(pid => {
           const padEl = document.getElementById(`pad-${pid}`);
           if (!padEl) return;
+          if (st === 'soldered') padEl.classList.add('soldered-silver');
           if (st === 'old_solder') padEl.classList.add('old-solder');
+          if (st === 'cold_solder') padEl.classList.add('cold-solder');
           if (st === 'lifted') padEl.classList.add('lifted-pad');
         });
       });
 
-      const qtyMap = { fuse: 'qty-fuse', cap: 'qty-cap', bridge: 'qty-bridge', res: 'qty-res', led: 'qty-led' };
+      const qtyMap = { fuse: 'qty-fuse', cap: 'qty-cap', bridge: 'qty-bridge', res: 'qty-res', led: 'qty-led', tin: 'qty-tin', wick: 'qty-wick' };
       Object.entries(qtyMap).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (el) {
@@ -3570,7 +3643,10 @@
 
       // MODO TENSÃO DC
       if (state.mmMode === 'vdc') {
-        const hasPower = state.poweredOn && state.f1 === 'good' && state.br1 === 'good' && state.c1 !== 'shorted' && !state.c1Reversed;
+        const hasPower = state.poweredOn &&
+          state.f1 === 'good' && state.padStatus.F1 === 'soldered' &&
+          state.br1 === 'good' && state.padStatus.BR1 === 'soldered' && !state.br1Reversed &&
+          state.c1 !== 'shorted' && !state.c1Reversed;
         const dcAvailable = hasPower ? 12.04 : (state.c1 === 'good' && !state.c1Reversed ? state.capCharge : 0);
         if (dcAvailable <= 0.1) {
           display.textContent = '0.00 V';
@@ -3726,10 +3802,10 @@
         return;
       }
 
-      // Caso 2: Fusível ou Ponte ausente
-      if (state.f1 !== 'good' || state.br1 !== 'good') {
+      // Caso 2: Fusível, Ponte ausente ou Solda Fria interrompendo a alimentação
+      if (state.f1 !== 'good' || state.padStatus.F1 !== 'soldered' || state.br1 !== 'good' || state.padStatus.BR1 !== 'soldered') {
         playClick(420);
-        addLog('🔌 Placa energizada, mas não há tensão DC na saída (verifique F1 e BR1).', 'warn');
+        addLog('🔌 Placa energizada, mas não há tensão DC na saída (verifique F1, BR1 e possíveis soldas frias/trincadas).', 'warn');
         renderComponents();
         updateMultimeterReading();
         return;
@@ -3754,7 +3830,7 @@
 
       // Caso 3: Tensão +12V presente! Verificar R1 e LED1
       state.capCharge = 12.0;
-      if (state.r1 !== 'good' || state.led1 !== 'good' || state.led1Reversed) {
+      if (state.r1 !== 'good' || state.padStatus.R1 !== 'soldered' || state.led1 !== 'good' || state.padStatus.LED1 !== 'soldered' || state.led1Reversed) {
         state.testedWorking = false;
         renderComponents();
         updateMultimeterReading();
@@ -3947,7 +4023,7 @@
         if (!raw) return;
         const data = JSON.parse(raw);
         if (typeof data.money === 'number') state.money = data.money;
-        if (data.stock) state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, ...data.stock };
+        if (data.stock) state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 8, wick: 5, ...data.stock };
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
         if (Array.isArray(data.readEmails)) state.readEmails = data.readEmails;
         if (Array.isArray(data.ledger)) state.ledger = data.ledger;
@@ -3961,7 +4037,7 @@
     function resetSaveData() {
       localStorage.removeItem(SAVE_KEY);
       state.money = 150;
-      state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1 };
+      state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 8, wick: 5 };
       state.completedCases = [];
       state.readEmails = ['os01'];
       state.selectedEmailId = 'os01';
@@ -3981,7 +4057,7 @@
       document.getElementById('money-display').textContent = formatBRL(state.money);
       document.getElementById('office-money-display').textContent = formatBRL(state.money);
       document.getElementById('store-stock-summary').textContent =
-        `${state.stock.fuse}x Fusível | ${state.stock.cap}x Cap. | ${state.stock.bridge}x Ponte | ${state.stock.res}x Res. | ${state.stock.led}x LED`;
+        `${state.stock.fuse}x Fusível | ${state.stock.cap}x Cap. | ${state.stock.bridge}x Ponte | ${state.stock.tin}x Estanho | ${state.stock.wick}x Malha`;
 
       const unreadCount = CASES.filter(c => !state.readEmails.includes(c.id)).length;
       ['inbox-badge', 'tab-inbox-badge'].forEach(id => {
@@ -4219,7 +4295,10 @@
         R1: c.initialR1 === 'open',
         LED1: c.initialLed1 === 'blown'
       };
-      state.padStatus = { F1: 'soldered', BR1: 'soldered', C1: 'soldered', R1: 'soldered', LED1: 'soldered' };
+      state.padStatus = {
+        F1: 'soldered', BR1: 'soldered', C1: 'soldered', R1: 'soldered', LED1: 'soldered',
+        ...(c.initialPadStatus || {})
+      };
       state.solderBridge = { F1: false, BR1: false, C1: false, R1: false, LED1: false };
       state.heatStress = { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 };
       state.probes = { red: null, black: null };

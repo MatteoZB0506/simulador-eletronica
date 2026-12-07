@@ -2254,7 +2254,6 @@
             <div class="cap-body bulged" id="visual-C1">
               <div class="cap-top"></div>
             </div>
-            <span class="cap-charge-badge" id="cap-charge-badge">⚡12V</span>
           </div>
 
           <!-- MANCHAS DE FLUXO / SUJEIRA POR COMPONENTE -->
@@ -3318,10 +3317,9 @@
           else if (state.br1 === 'missing') addLog('🔍 BR1: Pads vazios.' + extra, 'info');
           else addLog('🔍 BR1 (Ponte KBP206): Aparência íntegra.' + extra, 'success');
         } else if (compId === 'C1') {
-          const chargeMsg = state.capCharge > 1 ? ` ⚡ CARREGADO (${state.capCharge.toFixed(1)}V)!` : '';
           if (state.c1 === 'shorted') addLog('🔍 C1 (1000µF 25V): Topo ESTUFADO e vazamento!' + extra, 'warn');
           else if (state.c1 === 'missing') addLog('🔍 C1: Pads vazios.' + extra, 'info');
-          else addLog(`🔍 C1 (1000µF 25V): Topo plano (${state.c1Reversed ? '⚠️ INVERTIDO!' : 'Polaridade OK'}).${chargeMsg}${extra}`, state.c1Reversed ? 'error' : 'success');
+          else addLog(`🔍 C1 (1000µF 25V): Topo plano (${state.c1Reversed ? '⚠️ INVERTIDO!' : 'Polaridade OK'}).${extra}`, state.c1Reversed ? 'error' : 'success');
         } else if (compId === 'R1') {
           if (state.r1 === 'open') addLog('🔍 R1 (1kΩ): Corpo chamuscado!' + extra, 'warn');
           else if (state.r1 === 'missing') addLog('🔍 R1: Pads vazios.' + extra, 'info');
@@ -3583,7 +3581,6 @@
       document.getElementById('silk-c1-pos').classList.toggle('faded', !state.polarityMarked);
       document.getElementById('silk-c1-neg').classList.toggle('faded', !state.polarityMarked);
 
-      document.getElementById('cap-charge-badge').classList.toggle('visible', state.capCharge > 1 && state.c1 === 'good');
       Object.keys(state.dirt).forEach(k => {
         const el = document.getElementById(`dirt-${k}`);
         if (el) el.classList.toggle('dirty', state.dirt[k]);
@@ -4095,9 +4092,6 @@
         // Se o circuito do LED estiver íntegro, o LED descarrega o capacitor C1 rapidamente
         if (state.capCharge > 0 && state.r1 === 'good' && state.led1 === 'good' && !state.led1Reversed) {
           state.capCharge = 0;
-          addLog('💡 O LED indicador consumiu a carga residual de C1 ao desligar (0.0V).', 'info');
-        } else if (state.capCharge > 1) {
-          addLog('⚡ Atenção: Sem o LED funcionando para drenar, C1 permaneceu carregado com 12V!', 'warn');
         }
         playClick(400);
         renderComponents();

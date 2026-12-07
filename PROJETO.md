@@ -21,6 +21,14 @@
 - **Etapa 01 (Concluída no MVP):** Bancada base 2D, desmontagem de parafusos, multímetro (continuidade, resistência, tensão), ferro de solda, troca de peças e Caso 01 (Fonte 12V com fusível aberto + capacitor em curto).
 - **Etapa 02 (Concluída no MVP):** Painel de tutorial interativo guiado e documentação do projeto.
 - **Etapa 03 (Concluída — Sistema de Oficina e Ordens de Serviço):** Caixa de entrada com e-mails/pedidos de clientes descrevendo sintomas vagos (`OS #001`, `OS #002`, `OS #003`), sistema financeiro (saldo inicial de R$ 150,00, loja virtual de componentes com compra unitária ou em kits, pagamento por reparo entregue), persistência em `localStorage` e tela de seleção de casos (incluindo prévia bloqueada da Etapa 05).
+- **Etapa 3.5 (Concluída — Realismo de Bancada, Erros Clássicos & Acabamento):**
+  - **Entrega Manual & Lucro Líquido:** Botão "Entregar ao Cliente" com validação de placa limpa, desligada e tampa fechada, gerando relatório de Receita − Custo de Peças = Lucro Líquido.
+  - **Extrato Financeiro:** Aba de extrato na Central da Oficina registrando todas as entradas e saídas.
+  - **Polaridade Real no Capacitor C1:** Seletor de orientação (`Normal` / `Invertido`) com faixa negativa visual; soldar invertido explode/curto-circuita ao energizar.
+  - **Capacitor Carregado + Descarregador 1kΩ:** Após energizar, `C1` retém `12V`; soldar ou medir resistência/continuidade sem descarregar gera faísca e erro educativo.
+  - **Armadilha do Amperímetro (`A DC`):** Medir tensão em paralelo com o multímetro em modo Amperímetro queima o fusível interno do multímetro (`FUSE ERR`, reposição por R$ 5,00).
+  - **Limpeza com Álcool Isopropílico & Fechamento:** Remoção de fluxo/eletrólito na PCB e recolocação da tampa acrílica com os 4 parafusos antes da entrega.
+  - **UX da Bancada:** Botão "Soltar pontas" no multímetro e barra de resumo rápido da OS ativa.
 - **Etapa 04 (Próxima — Novas Ferramentas de Bancada):**
   - **Fonte de Bancada Assimétrica (Injeção de Tensão + Visão Térmica):** Limitar corrente e injetar tensão em linhas em curto para fazer componentes SMD defeituosos aquecerem e ficarem visíveis no modo câmera térmica.
   - **Soprador Térmico (Estação de Ar Quente):** Para remoção e soldagem de CIs SMD.

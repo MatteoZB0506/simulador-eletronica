@@ -1341,6 +1341,192 @@
       color: var(--text-muted);
       line-height: 1.4;
     }
+
+    /* ==========================================================================
+       ETAPA 3.5: POLARIDADE, SUJEIRA, CARGA, AMPERÍMETRO, EXTRATO E ENTREGA
+       ========================================================================== */
+    .polarity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #141923;
+      border: 1px solid #2b3547;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .polarity-btn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .polarity-btn.reversed {
+      color: #f87171;
+      border-color: #ef4444;
+    }
+
+    /* Faixa branca de polaridade negativa no Capacitor C1 */
+    .cap-body::after {
+      content: '−';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 10px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 10px;
+      text-align: center;
+      border-radius: 3px;
+    }
+    .cap-body.reversed::after {
+      bottom: auto;
+      top: -2px;
+    }
+    .cap-body.missing::after {
+      display: none;
+    }
+
+    /* Badge de carga no capacitor */
+    .cap-charge-badge {
+      position: absolute;
+      top: -16px;
+      right: -20px;
+      background: #f59e0b;
+      color: #111827;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 999px;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+      pointer-events: none;
+      display: none;
+      animation: pulseCharge 1s infinite;
+    }
+    .cap-charge-badge.visible {
+      display: block;
+    }
+    @keyframes pulseCharge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Sujeira / Fluxo de Solda na PCB */
+    #pcb-dirt {
+      position: absolute;
+      left: 365px;
+      top: 135px;
+      width: 86px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(161, 98, 7, 0.55) 15%, rgba(113, 63, 18, 0.25) 55%, transparent 75%);
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #pcb-dirt.dirty {
+      opacity: 1;
+    }
+
+    /* Resumo rápido da OS na bancada */
+    .os-quick-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #cbd5e1;
+      max-width: 65%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 14;
+    }
+
+    .btn-reclose-cover {
+      position: absolute;
+      top: 12px;
+      left: 42px;
+      background: rgba(14, 165, 233, 0.2);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 15;
+      display: none;
+    }
+    .btn-reclose-cover.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-reclose-cover:hover {
+      background: rgba(14, 165, 233, 0.35);
+    }
+
+    .mm-modes-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .btn-deliver {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #3b82f6;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-deliver:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: #1e293b;
+      border-color: #334155;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .ledger-table th, .ledger-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #242c3a;
+      text-align: left;
+    }
+    .ledger-table th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
   </style>
 </head>
 <body>
@@ -1348,7 +1534,7 @@
   <!-- CABEÇALHO -->
   <header>
     <div class="brand">
-      <span class="brand-badge">ETAPA 03</span>
+      <span class="brand-badge">ETAPA 3.5</span>
       <h1>⚡ Bancada Eletrônica</h1>
       <span class="case-tag" id="active-case-tag">OS #001: Fonte 12V DC (Padaria Central)</span>
     </div>
@@ -1424,11 +1610,27 @@
           </div>
         </button>
 
+        <button class="tool-btn" data-tool="discharge" onclick="selectTool('discharge')">
+          <span class="tool-icon">⚡</span>
+          <div class="tool-info">
+            <span class="tool-name">Descarregador 1kΩ</span>
+            <span class="tool-desc">Descarregar capacitor com segurança</span>
+          </div>
+        </button>
+
         <button class="tool-btn" data-tool="solder" onclick="selectTool('solder')">
           <span class="tool-icon">🔥</span>
           <div class="tool-info">
             <span class="tool-name">Ferro de Solda</span>
             <span class="tool-desc">Dessoldar peça defeituosa</span>
+          </div>
+        </button>
+
+        <button class="tool-btn" data-tool="cleaner" onclick="selectTool('cleaner')">
+          <span class="tool-icon">🧹</span>
+          <div class="tool-info">
+            <span class="tool-name">Álcool Isopropílico</span>
+            <span class="tool-desc">Limpar fluxo e resíduos da PCB</span>
           </div>
         </button>
       </div>
@@ -1443,7 +1645,7 @@
             <span class="tool-name">Fusível Vidro 2A</span>
             <span class="tool-desc">Soldar nos pads de F1</span>
           </div>
-          <span class="stock-qty" id="qty-fuse">5x</span>
+          <span class="stock-qty" id="qty-fuse">1x</span>
         </button>
 
         <button class="tool-btn" data-tool="place_cap" onclick="selectTool('place_cap')">
@@ -1452,14 +1654,24 @@
             <span class="tool-name">Cap. 1000µF 25V</span>
             <span class="tool-desc">Soldar nos pads de C1</span>
           </div>
-          <span class="stock-qty" id="qty-cap">5x</span>
+          <span class="stock-qty" id="qty-cap">1x</span>
         </button>
+
+        <div class="polarity-row">
+          <span>Polaridade C1:</span>
+          <button id="btn-cap-polarity" class="polarity-btn" onclick="toggleCapPolarity()" title="Alinha o pino negativo (−) do capacitor">
+            Normal (+ cima)
+          </button>
+        </div>
       </div>
     </aside>
 
     <!-- COLUNA CENTRAL: TAPETE ESD E PCB -->
     <section class="mat-container">
       <div class="esd-snap" title="Ponto de aterramento ESD"></div>
+      <button id="btn-reclose-cover" class="btn-reclose-cover" onclick="recloseCover()">
+        🛡️ Recolocar Tampa Acrílica
+      </button>
       <div class="active-tool-banner" id="active-tool-banner">
         🛠️ Ferramenta ativa: <strong>Chave Philips</strong>
       </div>
@@ -1526,7 +1738,11 @@
             <div class="cap-body bulged" id="visual-C1">
               <div class="cap-top"></div>
             </div>
+            <span class="cap-charge-badge" id="cap-charge-badge">⚡12V</span>
           </div>
+
+          <!-- SUJEIRA / FLUXO NA PCB -->
+          <div id="pcb-dirt" class="dirty"></div>
 
           <!-- RESISTOR R1 -->
           <div class="component-slot" style="left: 485px; top: 162px;" onclick="inspectComponent('R1')">
@@ -1576,6 +1792,7 @@
         </div>
       </div>
 
+      <div class="os-quick-bar" id="os-quick-bar">📋 OS #001: "Fonte do roteador apagou do nada!"</div>
       <div class="esd-label">TAPETE ANTIESTÁTICO ESD — BANCADA 01</div>
     </section>
 
@@ -1599,10 +1816,11 @@
           <div class="mm-lcd-value" id="mm-display">OL</div>
         </div>
 
-        <div class="mm-modes">
+        <div class="mm-modes-4">
           <button class="mm-mode-btn active" data-mode="cont" onclick="setMultimeterMode('cont')">🔊 Cont.</button>
           <button class="mm-mode-btn" data-mode="ohm" onclick="setMultimeterMode('ohm')">Ω Resist.</button>
           <button class="mm-mode-btn" data-mode="vdc" onclick="setMultimeterMode('vdc')">V DC</button>
+          <button class="mm-mode-btn" data-mode="adc" onclick="setMultimeterMode('adc')">A DC</button>
         </div>
 
         <div class="mm-probes-ctrl">
@@ -1616,16 +1834,24 @@
 
         <div class="mm-probe-status">
           <span id="status-probe-red">+: livre</span>
+          <button onclick="clearProbes()" style="background:transparent; border:none; color:#422006; font-weight:800; cursor:pointer; font-size:11px; text-decoration:underline;">Soltar pontas</button>
           <span id="status-probe-black">COM: livre</span>
         </div>
+
+        <button id="btn-fix-mm-fuse" onclick="fixMultimeterFuse()" style="display:none; width:100%; margin-top:8px; padding:6px; border-radius:6px; border:1px solid #991b1b; background:#dc2626; color:#fff; font-size:11px; font-weight:800; cursor:pointer;">
+          🔧 Trocar Fusível do Multímetro (R$ 5,00)
+        </button>
       </div>
 
       <div class="panel-title">
-        <span>🔌 Alimentação da Bancada</span>
+        <span>🔌 Alimentação &amp; Entrega</span>
       </div>
       <div class="power-box">
         <button id="btn-power-test" class="btn-power" onclick="togglePower()">
           ⚡ Testar na Tomada (127V AC)
+        </button>
+        <button id="btn-deliver-os" class="btn-deliver" disabled onclick="deliverOrder()">
+          📦 Entregar ao Cliente
         </button>
         <div class="power-status-line">
           <span>Estado da Tomada:</span>
@@ -1679,6 +1905,9 @@
         <button class="office-tab-btn" data-tab="cases" onclick="switchOfficeTab('cases')">
           🗂️ Seleção de Casos
         </button>
+        <button class="office-tab-btn" data-tab="ledger" onclick="switchOfficeTab('ledger')">
+          📊 Extrato
+        </button>
       </div>
 
       <div class="office-body">
@@ -1716,6 +1945,21 @@
             </button>
           </div>
           <div class="cases-grid" id="cases-grid"></div>
+        </div>
+
+        <!-- ABA 4: EXTRATO FINANCEIRO -->
+        <div class="tab-pane" id="tab-ledger">
+          <h3 style="font-size:15px; color:#fff; margin-bottom:10px;">📊 Extrato Financeiro da Oficina</h3>
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -1795,14 +2039,23 @@
       // Oficina & Finanças
       activeCaseId: 'os01',
       money: 150,
-      spentThisCase: 0,
+      partsCostThisCase: 0,
       completedCases: [],
       readEmails: ['os01'],
       selectedEmailId: 'os01',
+      ledger: [
+        { desc: 'Capital inicial da oficina', type: 'Entrada', amount: 150 }
+      ],
 
-      // Estado dos componentes principais
+      // Estado dos componentes e bancada (Etapa 3.5)
       f1: 'blown',   // 'blown' | 'missing' | 'good'
       c1: 'shorted', // 'shorted' | 'missing' | 'good'
+      c1Reversed: false,
+      capPolarityReversed: false,
+      capCharge: 0,
+      pcbDirty: true,
+      reclosingMode: false,
+      testedWorking: false,
 
       // Estoque inicial (incentiva uso da loja virtual)
       stock: {
@@ -1812,6 +2065,7 @@
 
       // Multímetro
       mmMode: 'cont',
+      mmFuseBlown: false,
       activeProbe: 'red',
       probes: {
         red: null,
@@ -1997,7 +2251,9 @@
       screwdriver: 'Chave Philips',
       magnifier: 'Lupa de Inspeção',
       multimeter: 'Multímetro Digital',
+      discharge: 'Descarregador 1kΩ',
       solder: 'Ferro de Solda',
+      cleaner: 'Álcool Isopropílico',
       place_fuse: 'Fusível Vidro 2A (Novo)',
       place_cap: 'Capacitor 1000µF 25V (Novo)'
     };
@@ -2016,29 +2272,68 @@
     }
 
     /* ==========================================================================
-       DESMONTAGEM (PARAFUSOS E TAMPA ACRÍLICA)
+       DESMONTAGEM & MONTAGEM (PARAFUSOS E TAMPA ACRÍLICA)
        ========================================================================== */
     function unscrew(index, el) {
       if (state.activeTool !== 'screwdriver') {
-        addLog('Use a Chave Philips para remover os parafusos da tampa.', 'warn');
+        addLog('Use a Chave Philips nos parafusos da tampa.', 'warn');
         playClick(250);
         return;
       }
-      if (state.screwsRemoved[index]) return;
 
-      state.screwsRemoved[index] = true;
-      el.classList.add('unscrewed');
-      playClick(720, 0.06);
+      if (!state.reclosingMode) {
+        if (state.screwsRemoved[index]) return;
+        state.screwsRemoved[index] = true;
+        el.classList.add('unscrewed');
+        playClick(720, 0.06);
 
-      const remaining = state.screwsRemoved.filter(s => !s).length;
-      if (remaining === 0) {
-        state.coverRemoved = true;
-        document.getElementById('acrylic-cover').classList.add('removed');
-        addLog('Tampa acrílica removida! A PCB está exposta para diagnóstico.', 'success');
-        updateTutorial();
+        const remaining = state.screwsRemoved.filter(s => !s).length;
+        if (remaining === 0) {
+          state.coverRemoved = true;
+          document.getElementById('acrylic-cover').classList.add('removed');
+          document.getElementById('btn-reclose-cover').classList.add('visible');
+          addLog('Tampa acrílica removida! A PCB está exposta para diagnóstico.', 'success');
+          updateTutorial();
+        } else {
+          addLog(`Parafuso removido (${4 - remaining}/4).`, 'info');
+        }
       } else {
-        addLog(`Parafuso removido (${4 - remaining}/4).`, 'info');
+        if (!state.screwsRemoved[index]) return;
+        state.screwsRemoved[index] = false;
+        el.classList.remove('unscrewed');
+        playClick(680, 0.06);
+
+        const remaining = state.screwsRemoved.filter(s => s).length;
+        if (remaining === 0) {
+          state.reclosingMode = false;
+          addLog('✅ Tampa fechada e os 4 parafusos apertados! Pronto para entregar ao cliente.', 'success');
+        } else {
+          addLog(`Parafuso apertado (${4 - remaining}/4).`, 'info');
+        }
       }
+    }
+
+    function recloseCover() {
+      if (state.poweredOn) {
+        addLog('⚠️ Desligue da tomada antes de recolocar a tampa!', 'warn');
+        return;
+      }
+      clearProbes();
+      state.coverRemoved = false;
+      state.reclosingMode = true;
+      state.screwsRemoved = [true, true, true, true];
+      document.getElementById('acrylic-cover').classList.remove('removed');
+      document.getElementById('btn-reclose-cover').classList.remove('visible');
+      document.querySelectorAll('.screw').forEach(s => s.classList.add('unscrewed'));
+      // Deixa os parafusos semi-visíveis para clicar e apertar
+      document.querySelectorAll('.screw').forEach(s => {
+        s.style.opacity = '0.45';
+        s.style.transform = 'scale(0.85)';
+        s.style.pointerEvents = 'auto';
+      });
+      selectTool('screwdriver');
+      addLog('🛡️ Tampa posicionada! Clique nos 4 parafusos com a Chave Philips para fechar.', 'info');
+      playClick(520);
     }
 
     /* ==========================================================================
@@ -2072,15 +2367,55 @@
       // 1. LUPA DE INSPEÇÃO
       if (tool === 'magnifier') {
         playClick(640);
+        const dirtMsg = state.pcbDirty ? ' [Placa com resíduo/fluxo — precisa limpar]' : ' [Placa limpa]';
         if (compId === 'F1') {
-          if (state.f1 === 'blown') addLog('🔍 F1 (Fusível 2A): Vidro escurecido e filamento ROMPIDO!', 'warn');
+          if (state.f1 === 'blown') addLog('🔍 F1 (Fusível 2A): Vidro escurecido e filamento ROMPIDO!' + dirtMsg, 'warn');
           else if (state.f1 === 'missing') addLog('🔍 F1: Pads vazios aguardando um fusível novo.', 'info');
           else addLog('🔍 F1 (Fusível 2A): Filamento íntegro.', 'success');
         } else if (compId === 'C1') {
-          if (state.c1 === 'shorted') addLog('🔍 C1 (1000µF 25V): Topo ESTUFADO e com resíduo escuro! Forte suspeita de curto-circuito.', 'warn');
-          else if (state.c1 === 'missing') addLog('🔍 C1: Pads vazios aguardando um capacitor novo.', 'info');
-          else addLog('🔍 C1 (1000µF 25V): Topo plano e limpo, componente novo.', 'success');
+          const chargeMsg = state.capCharge > 1 ? ` ⚡ CARREGADO (${state.capCharge.toFixed(1)}V)!` : '';
+          if (state.c1 === 'shorted') addLog('🔍 C1 (1000µF 25V): Topo ESTUFADO e vazamento de eletrólito!' + dirtMsg, 'warn');
+          else if (state.c1 === 'missing') addLog('🔍 C1: Pads vazios (topo = +12V, base = GND).' + dirtMsg, 'info');
+          else addLog(`🔍 C1 (1000µF 25V): Topo plano (${state.c1Reversed ? '⚠️ INVERTIDO!' : 'Polaridade OK'}).${chargeMsg}${dirtMsg}`, state.c1Reversed ? 'error' : 'success');
         }
+        return;
+      }
+
+      // 1B. DESCARREGADOR SEGURO 1kΩ
+      if (tool === 'discharge') {
+        if (compId !== 'C1') {
+          addLog('O Descarregador 1kΩ deve ser aplicado nos terminais do Capacitor C1.', 'info');
+          return;
+        }
+        if (state.poweredOn) {
+          addLog('⚠️ Desligue da tomada antes de descarregar o capacitor!', 'warn');
+          return;
+        }
+        if (state.capCharge <= 0.5) {
+          addLog('⚡ Capacitor C1 já está descarregado (0.0V).', 'info');
+          return;
+        }
+        state.capCharge = 0;
+        playClick(340, 0.08);
+        renderComponents();
+        addLog('⚡ Capacitor C1 descarregado com segurança via resistor de 1kΩ (0.0V).', 'success');
+        return;
+      }
+
+      // 1C. ÁLCOOL ISOPROPÍLICO + ESCOVA (LIMPEZA DA PCB)
+      if (tool === 'cleaner') {
+        if (state.poweredOn) {
+          addLog('⚠️ Desligue da tomada antes de aplicar álcool isopropílico!', 'error');
+          return;
+        }
+        if (!state.pcbDirty) {
+          addLog('🧹 A placa já está limpa e sem resíduos de fluxo!', 'info');
+          return;
+        }
+        state.pcbDirty = false;
+        playSolderSound();
+        renderComponents();
+        addLog('🧹 PCB limpa com Álcool Isopropílico! Resíduos de fluxo e eletrólito removidos.', 'success');
         return;
       }
 
@@ -2091,12 +2426,22 @@
           playClick(200);
           return;
         }
+        if (compId === 'C1' && state.capCharge > 1) {
+          state.capCharge = 0;
+          triggerSparkEffect();
+          playSparkSound();
+          renderComponents();
+          addLog('⚡ FAÍSCA! O capacitor C1 ainda estava carregado com 12V! Use o Descarregador 1kΩ antes de soldar.', 'error');
+          return;
+        }
         if (compId === 'F1') {
           if (state.f1 === 'missing') {
             addLog('Os pads de F1 já estão vazios.', 'info');
             return;
           }
           state.f1 = 'missing';
+          state.pcbDirty = true;
+          state.testedWorking = false;
           playSolderSound();
           addLog('🔥 Fusível F1 dessoldado e removido da placa.', 'info');
         } else if (compId === 'C1') {
@@ -2105,6 +2450,9 @@
             return;
           }
           state.c1 = 'missing';
+          state.c1Reversed = false;
+          state.pcbDirty = true;
+          state.testedWorking = false;
           playSolderSound();
           addLog('🔥 Capacitor C1 dessoldado e removido da placa.', 'info');
         }
@@ -2133,7 +2481,10 @@
           return;
         }
         state.stock.fuse--;
+        state.partsCostThisCase += 8;
         state.f1 = 'good';
+        state.pcbDirty = true;
+        state.testedWorking = false;
         playSolderSound();
         addLog('⚡ Novo Fusível 2A soldado em F1.', 'success');
         saveProgress();
@@ -2162,9 +2513,13 @@
           return;
         }
         state.stock.cap--;
+        state.partsCostThisCase += 15;
         state.c1 = 'good';
+        state.c1Reversed = state.capPolarityReversed;
+        state.pcbDirty = true;
+        state.testedWorking = false;
         playSolderSound();
-        addLog('🔋 Novo Capacitor 1000µF 25V soldado em C1.', 'success');
+        addLog(`🔋 Capacitor 1000µF 25V soldado em C1 (${state.c1Reversed ? '⚠️ POLARIDADE INVERTIDA!' : 'Polaridade correta'}).`, state.c1Reversed ? 'warn' : 'success');
         saveProgress();
         renderComponents();
         updateMultimeterReading();
@@ -2173,6 +2528,14 @@
       }
 
       addLog('Use a Lupa para inspecionar, o Ferro de Solda para remover ou o Multímetro nos pads dourados.', 'info');
+    }
+
+    function toggleCapPolarity() {
+      state.capPolarityReversed = !state.capPolarityReversed;
+      const btn = document.getElementById('btn-cap-polarity');
+      btn.classList.toggle('reversed', state.capPolarityReversed);
+      btn.textContent = state.capPolarityReversed ? 'Invertido (− cima)' : 'Normal (+ cima)';
+      playClick(540);
     }
 
     function renderComponents() {
@@ -2185,15 +2548,21 @@
       c1El.className = 'cap-body';
       if (state.c1 === 'shorted') c1El.classList.add('bulged');
       if (state.c1 === 'missing') c1El.classList.add('missing');
+      if (state.c1 === 'good' && state.c1Reversed) c1El.classList.add('reversed');
+
+      document.getElementById('cap-charge-badge').classList.toggle('visible', state.capCharge > 1 && state.c1 === 'good');
+      document.getElementById('pcb-dirt').classList.toggle('dirty', state.pcbDirty);
 
       const ledEl = document.getElementById('visual-LED1');
-      const outputActive = state.poweredOn && state.f1 === 'good' && state.c1 !== 'shorted';
+      const outputActive = state.poweredOn && state.f1 === 'good' && state.c1 !== 'shorted' && !state.c1Reversed;
       ledEl.classList.toggle('on', outputActive);
 
       document.getElementById('qty-fuse').textContent = `${state.stock.fuse}x`;
       document.getElementById('qty-cap').textContent = `${state.stock.cap}x`;
       document.getElementById('qty-fuse').classList.toggle('empty', state.stock.fuse === 0);
       document.getElementById('qty-cap').classList.toggle('empty', state.stock.cap === 0);
+
+      document.getElementById('btn-deliver-os').disabled = !state.testedWorking;
     }
 
     /* ==========================================================================
@@ -2208,12 +2577,36 @@
       const labels = {
         cont: ['MODO: CONTINUIDADE', 'Ω / 🔊'],
         ohm:  ['MODO: RESISTÊNCIA', 'Ω'],
-        vdc:  ['MODO: TENSÃO DC', 'V DC']
+        vdc:  ['MODO: TENSÃO DC', 'V DC'],
+        adc:  ['MODO: AMPERÍMETRO', 'A DC']
       };
       document.getElementById('mm-mode-label').textContent = labels[mode][0];
       document.getElementById('mm-unit-label').textContent = labels[mode][1];
       playClick(550);
       updateMultimeterReading();
+    }
+
+    function clearProbes() {
+      state.probes = { red: null, black: null };
+      renderProbeVisuals();
+      updateMultimeterReading();
+      playClick(420);
+    }
+
+    function fixMultimeterFuse() {
+      if (state.money < 5) {
+        addLog('Saldo insuficiente para trocar o fusível do multímetro!', 'error');
+        return;
+      }
+      state.money -= 5;
+      state.mmFuseBlown = false;
+      state.ledger.push({ desc: 'Reposição de fusível interno do Multímetro', type: 'Saída', amount: -5 });
+      document.getElementById('btn-fix-mm-fuse').style.display = 'none';
+      playCashSound();
+      saveProgress();
+      updateFinanceUI();
+      updateMultimeterReading();
+      addLog('🔧 Fusível interno do Multímetro substituído (-R$ 5,00).', 'success');
     }
 
     function selectActiveProbe(color) {
@@ -2303,28 +2696,52 @@
       const beepBadge = document.getElementById('mm-beep-badge');
       beepBadge.style.opacity = '0.35';
 
+      if (state.mmFuseBlown) {
+        display.textContent = 'FUSE ERR';
+        document.getElementById('btn-fix-mm-fuse').style.display = 'block';
+        return;
+      }
+
       const pRed = state.probes.red;
       const pBlack = state.probes.black;
 
       if (!pRed || !pBlack) {
-        display.textContent = state.mmMode === 'vdc' ? '0.00 V' : 'OL';
+        display.textContent = state.mmMode === 'vdc' ? '0.00 V' : state.mmMode === 'adc' ? '0.00 A' : 'OL';
         return;
       }
 
       const netR = PAD_COORDS[pRed].net;
       const netB = PAD_COORDS[pBlack].net;
 
+      // MODO AMPERÍMETRO (ARMADILHA CLÁSSICA: MEDIR TENSÃO EM PARALELO)
+      if (state.mmMode === 'adc') {
+        const hasPower = state.poweredOn && state.f1 === 'good' && state.c1 !== 'shorted';
+        const isAcrossSupply = (netR === 'V12' && netB === 'GND') || (netR === 'GND' && netB === 'V12');
+        if (hasPower && isAcrossSupply) {
+          state.mmFuseBlown = true;
+          playSparkSound();
+          triggerSparkEffect();
+          display.textContent = 'FUSE ERR';
+          document.getElementById('btn-fix-mm-fuse').style.display = 'block';
+          addLog('💥 CURTO NO MULTÍMETRO! Nunca meça tensão em paralelo no modo Amperímetro (A DC)! O fusível interno do multímetro queimou.', 'error');
+          return;
+        }
+        display.textContent = '0.00 A';
+        return;
+      }
+
       // MODO TENSÃO DC
       if (state.mmMode === 'vdc') {
-        const hasPower = state.poweredOn && state.f1 === 'good' && state.c1 !== 'shorted';
-        if (!hasPower) {
+        const hasPower = state.poweredOn && state.f1 === 'good' && state.c1 !== 'shorted' && !state.c1Reversed;
+        const dcAvailable = hasPower ? 12.04 : (state.c1 === 'good' && !state.c1Reversed ? state.capCharge : 0);
+        if (dcAvailable <= 0.1) {
           display.textContent = '0.00 V';
           return;
         }
         if (netR === 'V12' && netB === 'GND') {
-          display.textContent = '+12.04 V';
+          display.textContent = `+${dcAvailable.toFixed(2)} V`;
         } else if (netR === 'GND' && netB === 'V12') {
-          display.textContent = '-12.04 V';
+          display.textContent = `-${dcAvailable.toFixed(2)} V`;
         } else {
           display.textContent = '0.00 V';
         }
@@ -2335,6 +2752,16 @@
       if (state.poweredOn) {
         display.textContent = 'ERR PWR!';
         addLog('⚠️ Não meça resistência/continuidade com a placa energizada!', 'warn');
+        return;
+      }
+
+      const isMeasuringC1 = (netR === 'V12' && netB === 'GND') || (netR === 'GND' && netB === 'V12');
+      if (isMeasuringC1 && state.capCharge > 1) {
+        state.capCharge = 0;
+        renderComponents();
+        display.textContent = 'ERR CHG!';
+        playSparkSound();
+        addLog('⚡ CUIDADO! O capacitor C1 estava carregado (12V) ao medir resistência! Use o Descarregador 1kΩ antes.', 'error');
         return;
       }
 
@@ -2380,9 +2807,26 @@
       statusTxt.textContent = 'ENERGIZADA (127V)';
       statusTxt.style.color = 'var(--accent-amber)';
 
+      // Caso 0: Capacitor soldado com polaridade invertida -> EXPLODE!
+      if (state.f1 === 'good' && state.c1 === 'good' && state.c1Reversed) {
+        state.c1 = 'shorted';
+        state.c1Reversed = false;
+        state.f1 = 'blown';
+        state.pcbDirty = true;
+        state.testedWorking = false;
+        triggerSparkEffect();
+        playSparkSound();
+        addLog('💥 POLARIDADE INVERTIDA! O capacitor C1 estufou/entrou em curto e queimou F1 porque foi soldado invertido!', 'error');
+        renderComponents();
+        updateMultimeterReading();
+        updateTutorial();
+        return;
+      }
+
       // Caso 1: Fusível bom, MAS Capacitor C1 ainda em curto -> ARMADILHA!
       if (state.f1 === 'good' && state.c1 === 'shorted') {
         state.f1 = 'blown';
+        state.testedWorking = false;
         triggerSparkEffect();
         playSparkSound();
         addLog('💥 CURTO-CIRCUITO! O novo fusível F1 queimou na hora porque C1 ainda está em curto com o GND!', 'error');
@@ -2401,44 +2845,71 @@
         return;
       }
 
-      // Caso 3: F1 bom e C1 bom (ou sem curto)!
+      // Caso 3: F1 bom e C1 bom (polaridade correta)!
+      state.capCharge = 12.0;
+      state.testedWorking = true;
       renderComponents();
       updateMultimeterReading();
 
-      if (state.f1 === 'good' && state.c1 === 'good' && !state.caseSolved) {
-        state.caseSolved = true;
-        const currentCase = getActiveCase();
-        const isFirstCompletion = !state.completedCases.includes(currentCase.id);
-
-        if (isFirstCompletion) {
-          state.completedCases.push(currentCase.id);
-          state.money += currentCase.reward;
-          playCashSound();
-          addLog(`💰 Pagamento recebido: +${formatBRL(currentCase.reward)} (${currentCase.code})!`, 'success');
-        } else {
-          playSuccessChord();
-        }
-
-        saveProgress();
-        updateFinanceUI();
-        addLog('✅ SUCESSO! LED verde aceso e 12.04V DC estáveis na saída!', 'success');
+      if (state.f1 === 'good' && state.c1 === 'good') {
+        playSuccessChord();
+        addLog('✅ Fonte operando em 12.04V DC! Desligue da tomada, limpe a placa (se necessário), feche a tampa e clique em "Entregar ao Cliente".', 'success');
         updateTutorial();
-
-        const descEl = document.getElementById('modal-success-desc');
-        descEl.innerHTML = isFirstCompletion
-          ? `A placa da <strong>${currentCase.code}</strong> está funcionando! Você recebeu <strong>${formatBRL(currentCase.reward)}</strong> pelo serviço.`
-          : `A placa da <strong>${currentCase.code}</strong> foi reparada e testada com sucesso (12,04 V DC).`;
-
-        document.getElementById('modal-success-summary').innerHTML =
-          `<strong>Resumo Técnico (${currentCase.title}):</strong><br><br>${currentCase.summaryHtml}`;
-
-        setTimeout(() => {
-          document.getElementById('success-modal').classList.add('open');
-        }, 650);
-      } else {
-        playClick(550);
-        addLog('🔌 Fonte energizada! Observe o comportamento do circuito.', 'info');
       }
+    }
+
+    function deliverOrder() {
+      if (!state.testedWorking) {
+        addLog('Teste a fonte na tomada primeiro para confirmar que está funcionando!', 'warn');
+        return;
+      }
+      if (state.poweredOn) {
+        addLog('⚠️ Desligue a fonte da tomada antes de entregar ao cliente!', 'warn');
+        return;
+      }
+      if (state.pcbDirty) {
+        addLog('🧹 A placa ainda está suja de fluxo/eletrólito! Limpe com Álcool Isopropílico antes de fechar e entregar.', 'warn');
+        return;
+      }
+      const isClosed = !state.coverRemoved && !state.reclosingMode && state.screwsRemoved.every(s => !s);
+      if (!isClosed) {
+        addLog('🛡️ Feche a tampa acrílica e aperte os 4 parafusos com a Chave Philips antes de entregar!', 'warn');
+        return;
+      }
+
+      state.caseSolved = true;
+      const currentCase = getActiveCase();
+      const isFirstCompletion = !state.completedCases.includes(currentCase.id);
+      const netProfit = currentCase.reward - state.partsCostThisCase;
+
+      if (isFirstCompletion) {
+        state.completedCases.push(currentCase.id);
+        state.money += currentCase.reward;
+        state.ledger.push({ desc: `Pagamento ${currentCase.code} (${currentCase.client.split('—')[0].trim()})`, type: 'Entrada', amount: currentCase.reward });
+        playCashSound();
+        addLog(`💰 Entrega concluída! Receita: +${formatBRL(currentCase.reward)} | Lucro Líquido: ${formatBRL(netProfit)}.`, 'success');
+      } else {
+        playSuccessChord();
+      }
+
+      saveProgress();
+      updateFinanceUI();
+      updateTutorial();
+
+      const descEl = document.getElementById('modal-success-desc');
+      descEl.innerHTML = isFirstCompletion
+        ? `Equipamento fechado, limpo e entregue para <strong>${currentCase.client}</strong>!`
+        : `A placa da <strong>${currentCase.code}</strong> foi reparada e entregue novamente com sucesso.`;
+
+      document.getElementById('modal-success-summary').innerHTML = `
+        <strong>Relatório Financeiro &amp; Técnico (${currentCase.code}):</strong><br><br>
+        • <strong>Valor do Serviço:</strong> ${formatBRL(currentCase.reward)}<br>
+        • <strong>Custo das Peças Usadas:</strong> -${formatBRL(state.partsCostThisCase)}<br>
+        • <strong>Lucro Líquido na OS:</strong> <strong style="color:#4ade80;">${formatBRL(netProfit)}</strong><br><br>
+        ${currentCase.summaryHtml}
+      `;
+
+      document.getElementById('success-modal').classList.add('open');
     }
 
     function triggerSparkEffect() {
@@ -2545,7 +3016,9 @@
           stock: state.stock,
           completedCases: state.completedCases,
           readEmails: state.readEmails,
-          activeCaseId: state.activeCaseId
+          activeCaseId: state.activeCaseId,
+          ledger: state.ledger,
+          mmFuseBlown: state.mmFuseBlown
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) { /* Ignora erro de storage se bloqueado */ }
@@ -2560,6 +3033,8 @@
         if (data.stock) state.stock = data.stock;
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
         if (Array.isArray(data.readEmails)) state.readEmails = data.readEmails;
+        if (Array.isArray(data.ledger)) state.ledger = data.ledger;
+        if (typeof data.mmFuseBlown === 'boolean') state.mmFuseBlown = data.mmFuseBlown;
         if (data.activeCaseId && CASES.some(c => c.id === data.activeCaseId)) {
           state.activeCaseId = data.activeCaseId;
         }
@@ -2573,11 +3048,15 @@
       state.completedCases = [];
       state.readEmails = ['os01'];
       state.selectedEmailId = 'os01';
+      state.mmFuseBlown = false;
+      state.ledger = [{ desc: 'Capital inicial da oficina', type: 'Entrada', amount: 150 }];
+      document.getElementById('btn-fix-mm-fuse').style.display = 'none';
       loadCase('os01', false);
       updateFinanceUI();
       renderOfficeInbox();
       renderOfficeStore();
       renderOfficeCases();
+      renderOfficeLedger();
       addLog('🗑️ Progresso da oficina resetado para o início.', 'warn');
     }
 
@@ -2617,6 +3096,24 @@
       if (tab === 'inbox') renderOfficeInbox();
       if (tab === 'store') renderOfficeStore();
       if (tab === 'cases') renderOfficeCases();
+      if (tab === 'ledger') renderOfficeLedger();
+    }
+
+    function renderOfficeLedger() {
+      const tbody = document.getElementById('ledger-tbody');
+      tbody.innerHTML = '';
+      [...state.ledger].reverse().forEach(entry => {
+        const tr = document.createElement('tr');
+        const isPos = entry.amount >= 0;
+        tr.innerHTML = `
+          <td>${entry.desc}</td>
+          <td><span class="email-status-pill ${isPos ? 'pill-done' : 'pill-active'}">${entry.type}</span></td>
+          <td style="font-family:monospace; font-weight:800; color:${isPos ? '#4ade80' : '#f87171'};">
+            ${isPos ? '+' : '-'}${formatBRL(Math.abs(entry.amount))}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function renderOfficeInbox() {
@@ -2721,6 +3218,7 @@
 
       state.money -= item.price;
       state.stock[item.type] += item.qty;
+      state.ledger.push({ desc: `Compra: ${item.name}`, type: 'Saída', amount: -item.price });
       playCashSound();
       saveProgress();
       updateFinanceUI();
@@ -2778,15 +3276,28 @@
 
       state.screwsRemoved = [false, false, false, false];
       state.coverRemoved = false;
+      state.reclosingMode = false;
       state.poweredOn = false;
       state.caseSolved = false;
+      state.testedWorking = false;
+      state.partsCostThisCase = 0;
       state.f1 = c.initialF1;
       state.c1 = c.initialC1;
+      state.c1Reversed = false;
+      state.capCharge = 0;
+      state.pcbDirty = (c.initialC1 === 'shorted');
       state.probes = { red: null, black: null };
 
       document.getElementById('active-case-tag').textContent = `${c.code}: ${c.title}`;
+      document.getElementById('os-quick-bar').textContent = `📋 ${c.code} (${c.client.split('—')[0].trim()}): "${c.subject}"`;
       document.getElementById('acrylic-cover').classList.remove('removed');
-      document.querySelectorAll('.screw').forEach(s => s.classList.remove('unscrewed'));
+      document.getElementById('btn-reclose-cover').classList.remove('visible');
+      document.querySelectorAll('.screw').forEach(s => {
+        s.classList.remove('unscrewed');
+        s.style.opacity = '';
+        s.style.transform = '';
+        s.style.pointerEvents = '';
+      });
 
       const btnPwr = document.getElementById('btn-power-test');
       btnPwr.classList.remove('energized');

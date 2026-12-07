@@ -7,7 +7,7 @@ Inspirado em *PC Building Simulator*, *Electrician Simulator* e *Papers, Please*
 
 ### ✨ Recursos Implementados (Até a Etapa 3.5)
 - **Sistema de Oficina e Ordens de Serviço:** Caixa de entrada com e-mails de clientes descrevendo sintomas vagos, tela de seleção de casos (`OS #001` a `OS #005`), extrato financeiro, relatório de lucro líquido e persistência automática em `localStorage`.
-- **Solda por Pads & Manual Técnico:** Solde componentes escolhendo diretamente os **2 pads** (`+` e `−`), consulte **Datasheets** e use a **Tabela/Calculadora de Cores de Resistores** integrada.
+- **Solda Realista & Referência na Bancada:** Fluxo completo de retrabalho (`Dessoldar` → `Malha Dessoldadora` → encaixar e girar pinos `0°/90°/180°/270°` → `Ferro de Solda`), com risco de **ponte de solda (pad colado)** e **pad arrancado por calor** (reparável com `Fio Jumper`), além do **Cartão de Código de Cores** fixado direto no tapete ESD e **Datasheets**.
 - **Erros Clássicos & Realismo de Bancada:** Polaridade real em `C1`, `BR1` e `LED1` (com serigrafia desgastada em alguns casos), capacitor carregado quando não há LED para drenar (exigindo uso do **Descarregador 1kΩ**), queima do fusível do multímetro ao medir tensão no modo **Amperímetro (`A DC`)**, risco de curto por resíduo na placa, limpeza localizada com **Álcool Isopropílico** e fechamento guiado com os 4 parafusos antes da entrega.
 - **Loja Virtual de Componentes:** Compre fusíveis e capacitores (avulsos ou em kits) usando o saldo da oficina para repor seu estoque.
 - **Bancada 2D Vista Superior:** Tapete antiestático (ESD), placa de circuito impresso (PCB) detalhada, caixa de ferramentas e estoque de componentes.

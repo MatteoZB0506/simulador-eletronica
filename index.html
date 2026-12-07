@@ -1747,6 +1747,76 @@
     }
     .pin-marker.pos { background: #dc2626; border-color: #fecaca; }
     .pin-marker.neg { background: #0284c7; border-color: #bae6fd; }
+
+    /* ==========================================================================
+       SOLDA REALISTA: SOLDA VELHA, ENCAIXADO, PONTE DE SOLDA, PAD ARRANCADO
+       ========================================================================== */
+    .pad.old-solder {
+      background: radial-gradient(circle, #64748b 30%, #94a3b8 65%, #475569 100%);
+      border-color: #334155;
+    }
+    .pad.lifted-pad {
+      background: #2b1414;
+      border: 2px dashed #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+    }
+
+    .component-slot.unseated {
+      opacity: 0.72;
+      filter: drop-shadow(0 0 6px #f59e0b);
+    }
+
+    .solder-bridge-fx {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(90deg, #cbd5e1, #f8fafc, #94a3b8);
+      border: 1px solid #475569;
+      border-radius: 999px;
+      box-shadow: 0 0 8px rgba(248, 250, 252, 0.7);
+      pointer-events: none;
+      z-index: 13;
+      display: none;
+    }
+    .solder-bridge-fx.visible {
+      display: block;
+    }
+
+    /* Cartão Laminado Físico na Bancada (Tabela de Cores de Resistores) */
+    .desk-color-card {
+      margin-top: 14px;
+      width: 660px;
+      max-width: 100%;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 8px 12px;
+      z-index: 14;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .desk-color-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .desk-color-strip {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
+    }
+    .dc-chip {
+      border-radius: 5px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.2;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
   </style>
 </head>
 <body>
@@ -1845,7 +1915,23 @@
           <span class="tool-icon">🔥</span>
           <div class="tool-info">
             <span class="tool-name">Ferro de Solda</span>
-            <span class="tool-desc">Dessoldar peça defeituosa</span>
+            <span class="tool-desc">Dessoldar ou soldar peça encaixada</span>
+          </div>
+        </button>
+
+        <button class="tool-btn" data-tool="wick" onclick="selectTool('wick')">
+          <span class="tool-icon">🧻</span>
+          <div class="tool-info">
+            <span class="tool-name">Malha Dessoldadora</span>
+            <span class="tool-desc">Limpar solda velha / remover ponte</span>
+          </div>
+        </button>
+
+        <button class="tool-btn" data-tool="jumper" onclick="selectTool('jumper')">
+          <span class="tool-icon">🪢</span>
+          <div class="tool-info">
+            <span class="tool-name">Fio Jumper</span>
+            <span class="tool-desc">Reconstruir pad arrancado</span>
           </div>
         </button>
 
@@ -2031,6 +2117,13 @@
           <div class="pad" id="pad-OUT_12V" style="left: 555px; top: 145px;" title="Saída +12V DC" onclick="clickPad('OUT_12V')"></div>
           <div class="pad" id="pad-OUT_GND" style="left: 555px; top: 215px;" title="Saída GND" onclick="clickPad('OUT_GND')"></div>
 
+          <!-- PONTES DE SOLDA (PAD COLADO) -->
+          <div id="bridge-fx-F1" class="solder-bridge-fx" style="left: 155px; top: 145px; width: 82px; height: 8px;"></div>
+          <div id="bridge-fx-BR1" class="solder-bridge-fx" style="left: 255px; top: 180px; width: 10px; height: 40px;"></div>
+          <div id="bridge-fx-C1" class="solder-bridge-fx" style="left: 405px; top: 180px; width: 10px; height: 72px;"></div>
+          <div id="bridge-fx-R1" class="solder-bridge-fx" style="left: 485px; top: 162px; width: 10px; height: 36px;"></div>
+          <div id="bridge-fx-LED1" class="solder-bridge-fx" style="left: 485px; top: 197px; width: 10px; height: 36px;"></div>
+
           <!-- EFEITO VISUAL DE FAÍSCA -->
           <svg id="spark-fx" style="left: 155px; top: 145px;" viewBox="0 0 100 100">
             <polygon points="50,5 60,35 95,30 68,52 90,82 55,65 40,95 38,62 5,65 32,45 12,18 42,36" fill="#fde047" stroke="#ef4444" stroke-width="3"/>
@@ -2051,6 +2144,27 @@
           <div class="screw screw-tr" onclick="unscrew(1, this)" title="Parafuso 2"></div>
           <div class="screw screw-bl" onclick="unscrew(2, this)" title="Parafuso 3"></div>
           <div class="screw screw-br" onclick="unscrew(3, this)" title="Parafuso 4"></div>
+        </div>
+      </div>
+
+      <!-- CARTÃO LAMINADO NA BANCADA: TABELA DE CORES DE RESISTORES -->
+      <div class="desk-color-card" title="Referência rápida de bancada (4 faixas)">
+        <div class="desk-color-title">
+          <span>🎨 Cartão de Bancada — Código de Cores (Resistores 4 Faixas)</span>
+          <span style="color:#94a3b8; font-weight:600;">1ª · 2ª · Multiplicador</span>
+        </div>
+        <div class="desk-color-strip">
+          <div class="dc-chip" style="background:#111827; color:#fff;">Preto<br>0 | ×1</div>
+          <div class="dc-chip" style="background:#78350f; color:#fff;">Marrom<br>1 | ×10</div>
+          <div class="dc-chip" style="background:#dc2626; color:#fff;">Verm.<br>2 | ×100</div>
+          <div class="dc-chip" style="background:#f97316; color:#111;">Laran.<br>3 | ×1k</div>
+          <div class="dc-chip" style="background:#eab308; color:#111;">Amar.<br>4 | ×10k</div>
+          <div class="dc-chip" style="background:#16a34a; color:#fff;">Verde<br>5 | ×100k</div>
+          <div class="dc-chip" style="background:#2563eb; color:#fff;">Azul<br>6 | ×1M</div>
+          <div class="dc-chip" style="background:#9333ea; color:#fff;">Viol.<br>7 | ×10M</div>
+          <div class="dc-chip" style="background:#6b7280; color:#fff;">Cinza<br>8 | —</div>
+          <div class="dc-chip" style="background:#f8fafc; color:#111;">Branco<br>9 | —</div>
+          <div class="dc-chip" style="background:#d97706; color:#111;">Dour.<br>±5%</div>
         </div>
       </div>
 
@@ -2482,6 +2596,9 @@
       polarityMarked: true,
       capCharge: 0,
       dirt: { F1: false, BR1: false, C1: true, R1: false, LED1: false },
+      padStatus: { F1: 'soldered', BR1: 'soldered', C1: 'soldered', R1: 'soldered', LED1: 'soldered' },
+      solderBridge: { F1: false, BR1: false, C1: false, R1: false, LED1: false },
+      heatStress: { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 },
       reclosingMode: false,
       testedWorking: false,
 
@@ -2691,6 +2808,8 @@
       multimeter: 'Multímetro Digital',
       discharge: 'Descarregador 1kΩ',
       solder: 'Ferro de Solda',
+      wick: 'Malha Dessoldadora',
+      jumper: 'Fio Jumper',
       cleaner: 'Álcool Isopropílico',
       place_fuse: 'Fusível Vidro 2A (Novo)',
       place_cap: 'Capacitor 1000µF 25V (Novo)',
@@ -2820,29 +2939,81 @@
       // 1. LUPA DE INSPEÇÃO
       if (tool === 'magnifier') {
         playClick(640);
-        const dirtMsg = state.dirt[compId] ? ' [Com fluxo/resíduo — limpar]' : ' [Limpo]';
+        const dirtMsg = state.dirt[compId] ? ' [Fluxo]' : '';
+        const st = state.padStatus[compId];
+        const statusMsg = st === 'old_solder' ? ' [Solda antiga nos pads]'
+          : st === 'seated' ? ' [⚠️ Apenas encaixado — falta soldar!]'
+          : st === 'lifted' ? ' [💥 PAD ARRANCADO!]' : '';
+        const bridgeMsg = state.solderBridge[compId] ? ' [💥 PONTE DE SOLDA / PAD COLADO!]' : '';
+        const extra = statusMsg + bridgeMsg + dirtMsg;
+
         if (compId === 'F1') {
-          if (state.f1 === 'blown') addLog('🔍 F1 (Fusível 2A): Vidro escurecido e filamento ROMPIDO!' + dirtMsg, 'warn');
-          else if (state.f1 === 'missing') addLog('🔍 F1: Pads vazios aguardando um fusível novo.' + dirtMsg, 'info');
-          else addLog('🔍 F1 (Fusível 2A): Filamento íntegro.' + dirtMsg, 'success');
+          if (state.f1 === 'blown') addLog('🔍 F1 (Fusível 2A): Vidro escurecido e filamento ROMPIDO!' + extra, 'warn');
+          else if (state.f1 === 'missing') addLog('🔍 F1: Pads vazios.' + extra, 'info');
+          else addLog('🔍 F1 (Fusível 2A): Filamento íntegro.' + extra, 'success');
         } else if (compId === 'BR1') {
-          if (state.br1 === 'shorted') addLog('🔍 BR1 (Ponte KBP206): Corpo escurecido/trincado! Suspeita de curto interno!' + dirtMsg, 'warn');
-          else if (state.br1 === 'missing') addLog('🔍 BR1: Pads vazios aguardando Ponte KBP206.' + dirtMsg, 'info');
-          else addLog('🔍 BR1 (Ponte KBP206): Aparência íntegra.' + dirtMsg, 'success');
+          if (state.br1 === 'shorted') addLog('🔍 BR1 (Ponte KBP206): Corpo escurecido/trincado!' + extra, 'warn');
+          else if (state.br1 === 'missing') addLog('🔍 BR1: Pads vazios.' + extra, 'info');
+          else addLog('🔍 BR1 (Ponte KBP206): Aparência íntegra.' + extra, 'success');
         } else if (compId === 'C1') {
           const chargeMsg = state.capCharge > 1 ? ` ⚡ CARREGADO (${state.capCharge.toFixed(1)}V)!` : '';
-          if (state.c1 === 'shorted') addLog('🔍 C1 (1000µF 25V): Topo ESTUFADO e vazamento de eletrólito!' + dirtMsg, 'warn');
-          else if (state.c1 === 'missing') addLog('🔍 C1: Pads vazios (topo = +12V, base = GND).' + dirtMsg, 'info');
-          else addLog(`🔍 C1 (1000µF 25V): Topo plano (${state.c1Reversed ? '⚠️ INVERTIDO!' : 'Polaridade OK'}).${chargeMsg}${dirtMsg}`, state.c1Reversed ? 'error' : 'success');
+          if (state.c1 === 'shorted') addLog('🔍 C1 (1000µF 25V): Topo ESTUFADO e vazamento!' + extra, 'warn');
+          else if (state.c1 === 'missing') addLog('🔍 C1: Pads vazios.' + extra, 'info');
+          else addLog(`🔍 C1 (1000µF 25V): Topo plano (${state.c1Reversed ? '⚠️ INVERTIDO!' : 'Polaridade OK'}).${chargeMsg}${extra}`, state.c1Reversed ? 'error' : 'success');
         } else if (compId === 'R1') {
-          if (state.r1 === 'open') addLog('🔍 R1 (1kΩ): Corpo chamuscado! Meça a resistência entre +12V e o pad central.' + dirtMsg, 'warn');
-          else if (state.r1 === 'missing') addLog('🔍 R1: Pads vazios aguardando Resistor 1kΩ.' + dirtMsg, 'info');
-          else addLog('🔍 R1 (1kΩ - Marrom/Preto/Vermelho): Aparência íntegra.' + dirtMsg, 'success');
+          if (state.r1 === 'open') addLog('🔍 R1 (1kΩ): Corpo chamuscado!' + extra, 'warn');
+          else if (state.r1 === 'missing') addLog('🔍 R1: Pads vazios.' + extra, 'info');
+          else addLog('🔍 R1 (1kΩ - Marrom/Preto/Vermelho): Aparência íntegra.' + extra, 'success');
         } else if (compId === 'LED1') {
-          if (state.led1 === 'blown') addLog('🔍 LED1 (Verde 5mm): Cápsula escurecida por dentro (queimado)!' + dirtMsg, 'warn');
-          else if (state.led1 === 'missing') addLog('🔍 LED1: Pads vazios aguardando LED Verde 5mm.' + dirtMsg, 'info');
-          else addLog('🔍 LED1 (Verde 5mm): Íntegro.' + dirtMsg, 'success');
+          if (state.led1 === 'blown') addLog('🔍 LED1 (Verde 5mm): Cápsula queimada!' + extra, 'warn');
+          else if (state.led1 === 'missing') addLog('🔍 LED1: Pads vazios.' + extra, 'info');
+          else addLog('🔍 LED1 (Verde 5mm): Íntegro.' + extra, 'success');
         }
+        return;
+      }
+
+      // 1D. MALHA DESSOLDADORA (LIMPAR SOLDA VELHA / PONTE DE SOLDA)
+      if (tool === 'wick') {
+        if (state.poweredOn) {
+          addLog('⚠️ Desligue da tomada antes de usar a Malha Dessoldadora!', 'error');
+          return;
+        }
+        if (state.solderBridge[compId]) {
+          state.solderBridge[compId] = false;
+          state.dirt[compId] = true;
+          playSolderSound();
+          renderComponents();
+          updateMultimeterReading();
+          addLog(`🧻 Ponte de solda (pad colado) removida de ${compId} com sucesso!`, 'success');
+          return;
+        }
+        if (state.padStatus[compId] === 'old_solder') {
+          state.padStatus[compId] = 'clean';
+          playSolderSound();
+          renderComponents();
+          updateTutorial();
+          addLog(`🧻 Solda antiga removida de ${compId}! Pads de cobre limpos e prontos para a peça nova.`, 'success');
+          return;
+        }
+        addLog(`Não há solda velha ou ponte de solda para limpar em ${compId}.`, 'info');
+        return;
+      }
+
+      // 1E. FIO JUMPER (RECONSTRUIR PAD ARRANCADO)
+      if (tool === 'jumper') {
+        if (state.poweredOn) {
+          addLog('⚠️ Desligue da tomada antes de fazer jumper!', 'error');
+          return;
+        }
+        if (state.padStatus[compId] !== 'lifted') {
+          addLog(`Os pads de ${compId} estão íntegros — não precisam de Fio Jumper.`, 'info');
+          return;
+        }
+        state.padStatus[compId] = 'clean';
+        state.heatStress[compId] = 0;
+        playClick(620);
+        renderComponents();
+        addLog(`🪢 Trilha/pad de ${compId} reconstruído com Fio Jumper! Já pode encaixar a peça nova.`, 'success');
         return;
       }
 
@@ -2904,16 +3075,58 @@
         const stateKey = keyMap[compId];
         if (!stateKey) return;
 
-        if (state[stateKey] === 'missing') {
-          addLog(`Os pads de ${compId} já estão vazios.`, 'info');
+        // Caso A: Peça nova encaixada -> SOLDAR os pinos!
+        if (state[stateKey] !== 'missing' && state.padStatus[compId] === 'seated') {
+          state.padStatus[compId] = 'soldered';
+          state.dirt[compId] = true;
+          state.testedWorking = false;
+
+          // 25% de chance de criar ponte de solda (pad colado) ao soldar
+          if (Math.random() < 0.25) {
+            state.solderBridge[compId] = true;
+            playClick(300, 0.08);
+            addLog(`⚠️ PONTE DE SOLDA em ${compId}! O excesso de estanho colou os pads — remova com a 🧻 Malha Dessoldadora antes de ligar!`, 'error');
+          } else {
+            playSolderSound();
+            addLog(`🔥 Terminais de ${compId} soldados nos pads com sucesso!`, 'success');
+          }
+          renderComponents();
+          updateMultimeterReading();
+          updateTutorial();
           return;
         }
+
+        // Caso B: Pad vazio -> risco de arrancar o pad por excesso de calor!
+        if (state[stateKey] === 'missing') {
+          if (state.padStatus[compId] === 'lifted') {
+            addLog(`💥 O pad de ${compId} já está arrancado! Use o 🪢 Fio Jumper para reconstruir.`, 'error');
+            return;
+          }
+          state.heatStress[compId]++;
+          if (state.heatStress[compId] === 1) {
+            playClick(320);
+            addLog(`⚠️ CUIDADO! Aquecer pads vazios de ${compId} sem necessidade pode arrancar o cobre da placa!`, 'warn');
+          } else {
+            state.padStatus[compId] = 'lifted';
+            playSparkSound();
+            renderComponents();
+            addLog(`💥 PAD ARRANCADO PELO CALOR! O cobre de ${compId} soltou da PCB! Use o 🪢 Fio Jumper para reconstruir.`, 'error');
+          }
+          return;
+        }
+
+        // Caso C: Peça instalada e soldada -> DESSOLDAR!
         state[stateKey] = 'missing';
         if (compId === 'C1') state.c1Reversed = false;
+        if (compId === 'BR1') state.br1Reversed = false;
+        if (compId === 'LED1') state.led1Reversed = false;
+        state.padStatus[compId] = 'old_solder';
+        state.solderBridge[compId] = false;
+        state.heatStress[compId] = 0;
         state.dirt[compId] = true;
         state.testedWorking = false;
         playSolderSound();
-        addLog(`🔥 ${compId} dessoldado e removido da placa (deixou resíduo de fluxo no local).`, 'info');
+        addLog(`🔥 ${compId} dessoldado! Use a 🧻 Malha Dessoldadora para limpar a solda antiga dos pads.`, 'info');
 
         renderComponents();
         updateMultimeterReading();
@@ -2954,6 +3167,14 @@
       }
       if (state.stock[cfg.stock] <= 0) {
         addLog(`Sem ${cfg.label} no estoque! Compre na Loja Virtual (🏢 Oficina / Loja).`, 'error');
+        return;
+      }
+      if (state.padStatus[cfg.comp] === 'lifted') {
+        addLog(`💥 O pad de ${cfg.comp} está arrancado! Reconstrua com 🪢 Fio Jumper antes de encaixar a peça.`, 'error');
+        return;
+      }
+      if (state.padStatus[cfg.comp] === 'old_solder') {
+        addLog(`🧻 Limpe a solda antiga de ${cfg.comp} com a Malha Dessoldadora antes de encaixar a peça nova!`, 'warn');
         return;
       }
 
@@ -3051,7 +3272,7 @@
       state.stock[d.stock]--;
       state.partsCostThisCase += d.cost;
       state[d.key] = 'good';
-      state.dirt[d.comp] = true;
+      state.padStatus[d.comp] = 'seated';
       state.testedWorking = false;
 
       const isReversed = (d.angle !== 0) && ['C1', 'BR1', 'LED1'].includes(d.comp);
@@ -3059,8 +3280,8 @@
       if (d.comp === 'BR1') state.br1Reversed = isReversed;
       if (d.comp === 'LED1') state.led1Reversed = isReversed;
 
-      playSolderSound();
-      addLog(`✅ ${d.label} soldado em ${d.comp} (Rotação: ${d.angle}°).`, 'success');
+      playClick(580);
+      addLog(`📌 ${d.label} encaixado em ${d.comp} (${d.angle}°). Agora use o 🔥 Ferro de Solda para soldar os pinos!`, 'info');
       closeSolderModal();
       saveProgress();
       renderComponents();
@@ -3112,6 +3333,30 @@
       Object.keys(state.dirt).forEach(k => {
         const el = document.getElementById(`dirt-${k}`);
         if (el) el.classList.toggle('dirty', state.dirt[k]);
+      });
+
+      // Atualiza status visual dos pads, peças não soldadas e pontes de solda
+      const COMP_PADS = {
+        F1: ['F1_IN', 'F1_OUT'],
+        BR1: ['BR1_AC1', 'BR1_AC2', 'BR1_POS', 'BR1_NEG'],
+        C1: ['C1_POS', 'C1_NEG'],
+        R1: ['R1_IN', 'R1_LED'],
+        LED1: ['R1_LED', 'LED_GND']
+      };
+      document.querySelectorAll('.pad').forEach(p => p.classList.remove('old-solder', 'lifted-pad'));
+      Object.entries(COMP_PADS).forEach(([comp, pads]) => {
+        const st = state.padStatus[comp];
+        const slotEl = document.getElementById(`slot-${comp}`);
+        if (slotEl) slotEl.classList.toggle('unseated', st === 'seated');
+        const brEl = document.getElementById(`bridge-fx-${comp}`);
+        if (brEl) brEl.classList.toggle('visible', !!state.solderBridge[comp]);
+
+        pads.forEach(pid => {
+          const padEl = document.getElementById(`pad-${pid}`);
+          if (!padEl) return;
+          if (st === 'old_solder') padEl.classList.add('old-solder');
+          if (st === 'lifted') padEl.classList.add('lifted-pad');
+        });
       });
 
       const qtyMap = { fuse: 'qty-fuse', cap: 'qty-cap', bridge: 'qty-bridge', res: 'qty-res', led: 'qty-led' };
@@ -3252,28 +3497,32 @@
 
       // Fusível F1: AC_L <-> AC_FUSED
       if ((netA === 'AC_L' && netB === 'AC_FUSED') || (netA === 'AC_FUSED' && netB === 'AC_L')) {
-        return state.f1 === 'good' ? 0.2 : Infinity;
+        if (state.solderBridge.F1) return 0.1;
+        return (state.f1 === 'good' && state.padStatus.F1 === 'soldered') ? 0.2 : Infinity;
       }
 
-      // Ponte Retificadora BR1 em curto entre AC_FUSED e V12/GND
-      if (state.br1 === 'shorted' && (netA === 'AC_FUSED' || netB === 'AC_FUSED')) {
+      // Ponte Retificadora BR1 em curto ou com ponte de solda
+      if ((state.br1 === 'shorted' || state.solderBridge.BR1) && (netA === 'AC_FUSED' || netB === 'AC_FUSED')) {
         if (netA === 'V12' || netB === 'V12' || netA === 'GND' || netB === 'GND') return 0.4;
       }
 
       // Resistor R1: V12 <-> R1_LED
       if ((netA === 'V12' && netB === 'R1_LED') || (netA === 'R1_LED' && netB === 'V12')) {
-        return state.r1 === 'good' ? 1000 : Infinity;
+        if (state.solderBridge.R1) return 0.1;
+        return (state.r1 === 'good' && state.padStatus.R1 === 'soldered') ? 1000 : Infinity;
       }
 
       // LED1: R1_LED <-> GND
       if ((netA === 'R1_LED' && netB === 'GND') || (netA === 'GND' && netB === 'R1_LED')) {
-        return state.led1 === 'good' ? 450 : Infinity;
+        if (state.solderBridge.LED1) return 0.1;
+        return (state.led1 === 'good' && state.padStatus.LED1 === 'soldered') ? 450 : Infinity;
       }
 
       // Barramento DC: V12 <-> GND
       if ((netA === 'V12' && netB === 'GND') || (netA === 'GND' && netB === 'V12')) {
-        if (state.c1 === 'shorted' || state.br1 === 'shorted') return 0.3; // Curto-circuito!
-        if (state.r1 === 'good' && state.led1 === 'good') return 1450; // R1 + LED1
+        if (state.c1 === 'shorted' || state.br1 === 'shorted' || state.solderBridge.C1 || state.solderBridge.BR1) return 0.3; // Curto-circuito!
+        if (state.solderBridge.R1 && state.solderBridge.LED1) return 0.2;
+        if (state.r1 === 'good' && state.padStatus.R1 === 'soldered' && state.led1 === 'good' && state.padStatus.LED1 === 'soldered') return 1450;
         return Infinity;
       }
 
@@ -3402,6 +3651,32 @@
       btn.textContent = '🔌 Desligar da Tomada';
       statusTxt.textContent = 'ENERGIZADA (127V)';
       statusTxt.style.color = 'var(--accent-amber)';
+
+      // Caso -2: Alguma peça encaixada sem soldar ou com ponte de solda (pad colado)!
+      const unseated = Object.keys(state.padStatus).find(k => state.padStatus[k] === 'seated');
+      if (unseated) {
+        playClick(300);
+        addLog(`⚠️ O componente ${unseated} está apenas encaixado nos pads! Use o 🔥 Ferro de Solda para soldá-lo antes de testar.`, 'warn');
+        renderComponents();
+        return;
+      }
+      if (state.solderBridge.C1 || state.solderBridge.BR1 || (state.solderBridge.R1 && state.solderBridge.LED1)) {
+        state.f1 = 'blown';
+        state.testedWorking = false;
+        triggerSparkEffect();
+        playSparkSound();
+        addLog('💥 CURTO POR PONTE DE SOLDA! Você ligou a placa com pads colados e o fusível F1 queimou! Limpe com a 🧻 Malha Dessoldadora.', 'error');
+        renderComponents();
+        updateMultimeterReading();
+        updateTutorial();
+        return;
+      }
+      if (state.solderBridge.F1 || state.solderBridge.R1 || state.solderBridge.LED1) {
+        playClick(320);
+        addLog('⚠️ Há uma PONTE DE SOLDA (pad colado) na placa! Remova com a 🧻 Malha Dessoldadora antes de aprovar o reparo.', 'error');
+        renderComponents();
+        return;
+      }
 
       // Caso -1: Ponte Retificadora BR1 em curto ou soldada invertida -> QUEIMA F1!
       if (state.f1 === 'good' && (state.br1 === 'shorted' || state.br1Reversed)) {
@@ -3586,25 +3861,25 @@
       },
       {
         badge: 'PASSO 4 / 6',
-        title: 'Dessoldar Componentes Defeituosos',
-        desc: 'Selecione o Ferro de Solda e clique em F1 e C1 para removê-los. (Se trocar só o fusível, o curto de C1 queimará o fusível novo!)'
+        title: 'Dessoldar & Limpar Solda Antiga',
+        desc: 'Use o Ferro de Solda para remover F1 e C1. Depois, use a 🧻 Malha Dessoldadora nos pads para limpar a solda antiga antes de encaixar peças novas.'
       },
       {
         badge: 'PASSO 5 / 6',
-        title: 'Soldar Peças Novas do Estoque',
-        desc: 'Selecione o Fusível 2A no Estoque e clique em F1. Depois selecione o Capacitor 1000µF 25V e clique em C1.'
+        title: 'Encaixar, Soldar & Limpar Fluxo',
+        desc: 'Encaixe F1 e C1 (girando para alinhar + e −), solde os pinos com o 🔥 Ferro de Solda (se colar os pads, limpe com a Malha!) e limpe o fluxo com 🧹 Álcool Isopropílico.'
       },
       {
         badge: 'PASSO 6 / 6',
-        title: 'Testar na Tomada e Medir Tensão',
-        desc: 'Clique em "Testar na Tomada (127V AC)"! O LED verde deve acender. Você também pode medir +12V e GND no modo V DC.'
+        title: 'Testar, Fechar Tampa & Entregar',
+        desc: 'Clique em "Testar na Tomada", desligue da tomada, recoloque a tampa com os 4 parafusos e clique em "Entregar ao Cliente"!'
       }
     ];
 
     function updateTutorial() {
       let stepIdx = 0;
 
-      if (!state.coverRemoved) {
+      if (!state.coverRemoved && !state.testedWorking) {
         stepIdx = 0;
       } else if (state.f1 === 'blown' && state.c1 === 'shorted') {
         const measuredC1 =
@@ -3619,7 +3894,7 @@
         else stepIdx = 1;
       } else if (state.f1 === 'blown' || state.c1 === 'shorted') {
         stepIdx = 3;
-      } else if (state.f1 === 'missing' || state.c1 === 'missing') {
+      } else if (state.f1 === 'missing' || state.c1 === 'missing' || state.padStatus.F1 === 'seated' || state.padStatus.C1 === 'seated') {
         stepIdx = 4;
       } else {
         stepIdx = 5;
@@ -3944,6 +4219,9 @@
         R1: c.initialR1 === 'open',
         LED1: c.initialLed1 === 'blown'
       };
+      state.padStatus = { F1: 'soldered', BR1: 'soldered', C1: 'soldered', R1: 'soldered', LED1: 'soldered' };
+      state.solderBridge = { F1: false, BR1: false, C1: false, R1: false, LED1: false };
+      state.heatStress = { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 };
       state.probes = { red: null, black: null };
 
       document.getElementById('active-case-tag').textContent = `${c.code}: ${c.title}`;

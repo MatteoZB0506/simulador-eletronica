@@ -2052,8 +2052,8 @@
           <div class="silk" style="left: 392px; top: 118px;">C1</div>
           <div class="silk" id="silk-c1-pos" style="left: 417px; top: 138px; color:#fca5a5;">+</div>
           <div class="silk" id="silk-c1-neg" style="left: 417px; top: 206px; color:#7dd3fc;">−</div>
-          <div class="silk" style="left: 472px; top: 118px;">R1 / LED1</div>
-          <div class="silk" style="left: 530px; top: 118px;">SAÍDA</div>
+          <div class="silk" style="left: 460px; top: 118px;">R1 / LED1</div>
+          <div class="silk" style="left: 540px; top: 118px;">SAÍDA</div>
 
           <!-- BORNE DE ENTRADA AC -->
           <div class="component-slot" style="left: 48px; top: 180px;" onclick="inspectComponent('AC_IN')">
@@ -2465,6 +2465,21 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE POSICIONAMENTO & SOLDA DE COMPONENTE -->
+  <div id="solder-modal">
+    <div class="solder-card">
+      <h3 id="solder-modal-title" style="color:var(--accent-amber); font-size:16px;">Soldar Componente</h3>
+      <p id="solder-modal-desc" style="font-size:12px; color:#9aa5b5; margin-top:4px;">Gire o componente até alinhar os pinos aos pads corretos da placa.</p>
+      <div class="solder-preview-stage" id="solder-preview-stage"></div>
+      <div id="solder-angle-label" style="font-family:monospace; font-size:12px; color:#cbd5e1; margin-bottom:12px;">Rotação: 0°</div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-ui" onclick="rotateSolderPreview()">🔄 Girar (R)</button>
+        <button class="btn-power" style="width:auto; padding:8px 16px; font-size:13px;" onclick="confirmSolderPlacement()">🔥 Soldar Aqui</button>
+        <button class="btn-ui" onclick="closeSolderModal()">✖ Cancelar</button>
       </div>
     </div>
   </div>
@@ -4391,19 +4406,5 @@
     loadProgress();
     loadCase(state.activeCaseId, false);
   </script>
-  <!-- MODAL DE POSICIONAMENTO & SOLDA DE COMPONENTE -->
-  <div id="solder-modal">
-    <div class="solder-card">
-      <h3 id="solder-modal-title" style="color:var(--accent-amber); font-size:16px;">Soldar Componente</h3>
-      <p id="solder-modal-desc" style="font-size:12px; color:#9aa5b5; margin-top:4px;">Gire o componente até alinhar os pinos aos pads corretos da placa.</p>
-      <div class="solder-preview-stage" id="solder-preview-stage"></div>
-      <div id="solder-angle-label" style="font-family:monospace; font-size:12px; color:#cbd5e1; margin-bottom:12px;">Rotação: 0°</div>
-      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-        <button class="btn-ui" onclick="rotateSolderPreview()">🔄 Girar (R)</button>
-        <button class="btn-power" style="width:auto; padding:8px 16px; font-size:13px;" onclick="confirmSolderPlacement()">🔥 Soldar Aqui</button>
-        <button class="btn-ui" onclick="closeSolderModal()">✖ Cancelar</button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>

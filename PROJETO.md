@@ -1,0 +1,37 @@
+# Bancada Eletrônica — Documento Mestre de Desenvolvimento
+
+## 1. Visão Geral e Conceito
+- **Título:** Bancada Eletrônica (MVP)
+- **Gênero:** Simulador técnico e didático de diagnóstico e reparo de eletrônicos em 2D (vista superior da bancada), inspirado em *PC Building Simulator*, *Electrician Simulator* e *Papers, Please*, porém com investigação elétrica real (sem apenas clicar em peças destacadas em vermelho).
+- **Objetivo Didático:** Ensinar eletrônica prática do zero por meio de casos progressivos, mostrando por que um componente queima e como diagnosticar falhas usando instrumentos reais de bancada.
+- **Stack Técnica:** HTML5, CSS3 e JavaScript puro (sem engines pesadas), com Web Audio API para efeitos sonoros (bip do multímetro, estalo de fusível queimando, clique de ferramentas) e compatibilidade direta com GitHub Pages.
+
+## 2. Mecânicas Principais Implementadas (MVP 1.0)
+- **Caso 01 (Tutorial Guiado — Fonte Chaveada / Linear 12V DC Inoperante):**
+  - **Desmontagem:** Uso de chave Philips para remover os 4 parafusos da tampa acrílica e expor a PCB (entrada AC 127V/220V -> Fusível F1 -> Ponte Retificadora -> Barramento 12V DC e GND -> Capacitor Eletrolítico C1 -> LED indicador de saída).
+  - **Inspeção Visual:** Identificação de fusível rompido e capacitor eletrolítico estufado.
+  - **Multímetro Digital Interativo:**
+    - Pontas de prova Vermelha (+) e Preta (COM) posicionáveis nos pads dos componentes.
+    - Modos: **Continuidade** (bip sonoro quando resistência < 50 Ω), **Resistência (Ω)** e **Tensão DC (V)**.
+  - **Armadilha Realista de Bancada:** O fusível F1 abriu porque o capacitor C1 está em curto-circuito na linha de 12V com o GND. Se o jogador trocar apenas o fusível sem medir e substituir C1, ao clicar em "Testar na Tomada" o novo fusível queima imediatamente com efeito visual e sonoro de faísca.
+  - **Retrabalho e Estoque:** Ferro de solda para remover peças defeituosas e estoque de componentes novos para soldar nos pads.
+  - **Modo Tutorial Toggle:** Painel passo a passo no topo da tela explicando a lógica do diagnóstico (pode ser ativado ou desativado a qualquer momento).
+
+## 3. Roadmap de Evolução (Próximas Etapas)
+- **Etapa 01 (Concluída no MVP):** Bancada base 2D, desmontagem de parafusos, multímetro (continuidade, resistência, tensão), ferro de solda, troca de peças e Caso 01 (Fonte 12V com fusível aberto + capacitor em curto).
+- **Etapa 02 (Concluída no MVP):** Painel de tutorial interativo guiado e documentação do projeto.
+- **Etapa 03 (Próxima — Sistema de Oficina e Ordens de Serviço):** Caixa de entrada com e-mails/pedidos de clientes descrevendo sintomas vagos, sistema financeiro (saldo em R$, custo de compra de componentes na loja virtual, lucro por reparo entregue) e tela de seleção de casos.
+- **Etapa 04 (Novas Ferramentas de Bancada):**
+  - **Fonte de Bancada Assimétrica (Injeção de Tensão + Visão Térmica):** Limitar corrente e injetar tensão em linhas em curto para fazer componentes SMD defeituosos aquecerem e ficarem visíveis no modo câmera térmica.
+  - **Soprador Térmico (Estação de Ar Quente):** Para remoção e soldagem de CIs SMD.
+  - **Osciloscópio:** Análise de ripple em fontes chaveadas, sinal PWM e clock de microcontroladores.
+- **Etapa 05 (Campanha Progressiva de Placas):**
+  - Caso 02: Controle de videogame / placa lógica com botão tátil oxidado e trilha rompida (reparo com jumper de fio).
+  - Caso 03: Placa com curto invisível em capacitor cerâmico SMD (uso obrigatório da fonte de bancada + câmera térmica).
+  - Caso 04: Regulador de tensão chaveado com ripple alto ou MOSFET em curto (uso do osciloscópio).
+
+## 4. Regras de Fluxo de Trabalho para o Agente
+- Sempre ler este arquivo `PROJETO.md` antes de implementar novas funcionalidades.
+- Ao concluir qualquer etapa ou alteração solicitada, atualizar a seção "Roadmap de Evolução" neste arquivo marcando o que foi concluído e registrando decisões técnicas.
+- Manter o código limpo, comentado em português e funcional para abertura direta no navegador (GitHub Pages).
+- Sempre fazer `git add .`, `git commit` e `git push` para o repositório remoto ao finalizar uma tarefa aprovada.

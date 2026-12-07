@@ -20,8 +20,8 @@
 ## 3. Roadmap de Evolução (Próximas Etapas)
 - **Etapa 01 (Concluída no MVP):** Bancada base 2D, desmontagem de parafusos, multímetro (continuidade, resistência, tensão), ferro de solda, troca de peças e Caso 01 (Fonte 12V com fusível aberto + capacitor em curto).
 - **Etapa 02 (Concluída no MVP):** Painel de tutorial interativo guiado e documentação do projeto.
-- **Etapa 03 (Próxima — Sistema de Oficina e Ordens de Serviço):** Caixa de entrada com e-mails/pedidos de clientes descrevendo sintomas vagos, sistema financeiro (saldo em R$, custo de compra de componentes na loja virtual, lucro por reparo entregue) e tela de seleção de casos.
-- **Etapa 04 (Novas Ferramentas de Bancada):**
+- **Etapa 03 (Concluída — Sistema de Oficina e Ordens de Serviço):** Caixa de entrada com e-mails/pedidos de clientes descrevendo sintomas vagos (`OS #001`, `OS #002`, `OS #003`), sistema financeiro (saldo inicial de R$ 150,00, loja virtual de componentes com compra unitária ou em kits, pagamento por reparo entregue), persistência em `localStorage` e tela de seleção de casos (incluindo prévia bloqueada da Etapa 05).
+- **Etapa 04 (Próxima — Novas Ferramentas de Bancada):**
   - **Fonte de Bancada Assimétrica (Injeção de Tensão + Visão Térmica):** Limitar corrente e injetar tensão em linhas em curto para fazer componentes SMD defeituosos aquecerem e ficarem visíveis no modo câmera térmica.
   - **Soprador Térmico (Estação de Ar Quente):** Para remoção e soldagem de CIs SMD.
   - **Osciloscópio:** Análise de ripple em fontes chaveadas, sinal PWM e clock de microcontroladores.

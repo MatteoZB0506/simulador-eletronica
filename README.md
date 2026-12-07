@@ -5,7 +5,9 @@ Um simulador técnico e didático de eletrônica em 2D (vista superior da bancad
 ## 🎯 Sobre o Jogo
 Inspirado em *PC Building Simulator*, *Electrician Simulator* e *Papers, Please*, o **Bancada Eletrônica** coloca você no papel de um técnico de bancada que precisa investigar falhas elétricas reais usando instrumentos de medição — sem depender apenas de "peças destacadas em vermelho".
 
-### ✨ Recursos do MVP 1.0
+### ✨ Recursos Implementados (Até a Etapa 03)
+- **Sistema de Oficina e Ordens de Serviço:** Caixa de entrada com e-mails de clientes descrevendo sintomas vagos, tela de seleção de casos (`OS #001` a `OS #003`), saldo financeiro em `R$` e persistência automática em `localStorage`.
+- **Loja Virtual de Componentes:** Compre fusíveis e capacitores (avulsos ou em kits) usando o saldo da oficina para repor seu estoque.
 - **Bancada 2D Vista Superior:** Tapete antiestático (ESD), placa de circuito impresso (PCB) detalhada, caixa de ferramentas e estoque de componentes.
 - **Desmontagem Realista:** Use a Chave Philips para remover os parafusos da tampa acrílica e expor o circuito.
 - **Multímetro Digital Interativo:**

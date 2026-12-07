@@ -557,6 +557,19 @@
       box-shadow: 0 4px 8px rgba(0,0,0,0.5);
     }
 
+    .bridge-ic.shorted {
+      background: radial-gradient(circle, #3f1d1d 10%, #18181b 75%);
+      border-color: #991b1b;
+      color: #fca5a5;
+    }
+
+    .bridge-ic.missing {
+      background: rgba(0,0,0,0.2);
+      border: 2px dashed rgba(255,255,255,0.4);
+      box-shadow: none;
+    }
+    .bridge-ic.missing span { opacity: 0; }
+
     /* Capacitor Eletrolítico C1 (Vista Superior) */
     .cap-body {
       width: 58px;
@@ -630,6 +643,17 @@
       height: 100%;
     }
 
+    .resistor-body.open {
+      background: radial-gradient(circle, #451a03 20%, #78350f 80%);
+      border-color: #1c1917;
+    }
+    .resistor-body.missing {
+      background: rgba(0,0,0,0.2);
+      border: 2px dashed rgba(255,255,255,0.4);
+      box-shadow: none;
+    }
+    .resistor-body.missing .res-band { opacity: 0; }
+
     /* LED1 de Saída */
     .led-body {
       width: 28px;
@@ -639,6 +663,16 @@
       border: 2px solid #052e16;
       box-shadow: inset 0 0 6px rgba(0,0,0,0.6);
       transition: all 0.2s ease;
+    }
+
+    .led-body.blown {
+      background: radial-gradient(circle at 40% 40%, #1c1917, #292524 70%);
+      border-color: #44403c;
+    }
+    .led-body.missing {
+      background: rgba(0,0,0,0.2);
+      border: 2px dashed rgba(255,255,255,0.4);
+      box-shadow: none;
     }
 
     .led-body.on {
@@ -1422,22 +1456,40 @@
       50% { transform: scale(1.1); }
     }
 
-    /* Sujeira / Fluxo de Solda na PCB */
-    #pcb-dirt {
+    /* Sujeira / Fluxo de Solda localizada por componente */
+    .pcb-dirt-spot {
       position: absolute;
-      left: 365px;
-      top: 135px;
-      width: 86px;
-      height: 92px;
+      width: 78px;
+      height: 78px;
+      transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(161, 98, 7, 0.55) 15%, rgba(113, 63, 18, 0.25) 55%, transparent 75%);
+      background: radial-gradient(circle, rgba(161, 98, 7, 0.58) 18%, rgba(113, 63, 18, 0.28) 55%, transparent 76%);
       pointer-events: none;
       z-index: 8;
       opacity: 0;
       transition: opacity 0.35s ease;
     }
-    #pcb-dirt.dirty {
+    .pcb-dirt-spot.dirty {
       opacity: 1;
+    }
+
+    /* Indicação clara de parafuso aguardando aperto */
+    .screw.needs-screw {
+      opacity: 0.9 !important;
+      transform: scale(1) !important;
+      pointer-events: auto !important;
+      background: rgba(56, 189, 248, 0.22);
+      border: 2px dashed #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+      animation: pulseScrew 1.1s infinite;
+    }
+    .screw.needs-screw::before,
+    .screw.needs-screw::after {
+      background: #7dd3fc;
+    }
+    @keyframes pulseScrew {
+      0%, 100% { box-shadow: 0 0 6px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 16px rgba(56, 189, 248, 0.95); }
     }
 
     /* Resumo rápido da OS na bancada */
@@ -1657,6 +1709,33 @@
           <span class="stock-qty" id="qty-cap">1x</span>
         </button>
 
+        <button class="tool-btn" data-tool="place_bridge" onclick="selectTool('place_bridge')">
+          <span class="tool-icon">🔲</span>
+          <div class="tool-info">
+            <span class="tool-name">Ponte KBP206</span>
+            <span class="tool-desc">Soldar nos pads de BR1</span>
+          </div>
+          <span class="stock-qty" id="qty-bridge">1x</span>
+        </button>
+
+        <button class="tool-btn" data-tool="place_res" onclick="selectTool('place_res')">
+          <span class="tool-icon">〰️</span>
+          <div class="tool-info">
+            <span class="tool-name">Resistor 1kΩ</span>
+            <span class="tool-desc">Soldar nos pads de R1</span>
+          </div>
+          <span class="stock-qty" id="qty-res">1x</span>
+        </button>
+
+        <button class="tool-btn" data-tool="place_led" onclick="selectTool('place_led')">
+          <span class="tool-icon">🟢</span>
+          <div class="tool-info">
+            <span class="tool-name">LED Verde 5mm</span>
+            <span class="tool-desc">Soldar nos pads de LED1</span>
+          </div>
+          <span class="stock-qty" id="qty-led">1x</span>
+        </button>
+
         <div class="polarity-row">
           <span>Polaridade C1:</span>
           <button id="btn-cap-polarity" class="polarity-btn" onclick="toggleCapPolarity()" title="Alinha o pino negativo (−) do capacitor">
@@ -1726,8 +1805,8 @@
           </div>
 
           <!-- PONTE RETIFICADORA BR1 -->
-          <div class="component-slot" style="left: 280px; top: 180px;" onclick="inspectComponent('BR1')">
-            <div class="bridge-ic">
+          <div class="component-slot" id="slot-BR1" style="left: 280px; top: 180px;" onclick="interactComponent('BR1')">
+            <div class="bridge-ic" id="visual-BR1">
               <span>KBP206</span>
               <span style="font-size:9px; color:#71717a;">+ ~ ~ -</span>
             </div>
@@ -1741,12 +1820,16 @@
             <span class="cap-charge-badge" id="cap-charge-badge">⚡12V</span>
           </div>
 
-          <!-- SUJEIRA / FLUXO NA PCB -->
-          <div id="pcb-dirt" class="dirty"></div>
+          <!-- MANCHAS DE FLUXO / SUJEIRA POR COMPONENTE -->
+          <div id="dirt-F1" class="pcb-dirt-spot" style="left: 155px; top: 145px;"></div>
+          <div id="dirt-BR1" class="pcb-dirt-spot" style="left: 280px; top: 180px;"></div>
+          <div id="dirt-C1" class="pcb-dirt-spot dirty" style="left: 405px; top: 180px;"></div>
+          <div id="dirt-R1" class="pcb-dirt-spot" style="left: 485px; top: 162px;"></div>
+          <div id="dirt-LED1" class="pcb-dirt-spot" style="left: 485px; top: 196px;"></div>
 
           <!-- RESISTOR R1 -->
-          <div class="component-slot" style="left: 485px; top: 162px;" onclick="inspectComponent('R1')">
-            <div class="resistor-body">
+          <div class="component-slot" id="slot-R1" style="left: 485px; top: 162px;" onclick="interactComponent('R1')">
+            <div class="resistor-body" id="visual-R1">
               <div class="res-band" style="background:#78350f;"></div>
               <div class="res-band" style="background:#111827;"></div>
               <div class="res-band" style="background:#dc2626;"></div>
@@ -1755,7 +1838,7 @@
           </div>
 
           <!-- LED INDICADOR -->
-          <div class="component-slot" style="left: 485px; top: 196px;" onclick="inspectComponent('LED1')">
+          <div class="component-slot" id="slot-LED1" style="left: 485px; top: 196px;" onclick="interactComponent('LED1')">
             <div class="led-body" id="visual-LED1"></div>
           </div>
 
@@ -1765,6 +1848,8 @@
 
           <div class="pad" id="pad-C1_POS" style="left: 405px; top: 145px;" title="Pad C1 (+12V)" onclick="clickPad('C1_POS')"></div>
           <div class="pad" id="pad-C1_NEG" style="left: 405px; top: 215px;" title="Pad C1 (GND)" onclick="clickPad('C1_NEG')"></div>
+
+          <div class="pad" id="pad-R1_LED" style="left: 485px; top: 180px;" title="Pad entre R1 e LED1" onclick="clickPad('R1_LED')"></div>
 
           <div class="pad" id="pad-OUT_12V" style="left: 555px; top: 145px;" title="Saída +12V DC" onclick="clickPad('OUT_12V')"></div>
           <div class="pad" id="pad-OUT_GND" style="left: 555px; top: 215px;" title="Saída GND" onclick="clickPad('OUT_GND')"></div>
@@ -1783,7 +1868,7 @@
         <div id="acrylic-cover">
           <div class="cover-label">
             🛡️ Tampa Acrílica de Proteção<br>
-            <span style="font-size:11px; color:#94a3b8;">Remova os 4 parafusos com a Chave Philips</span>
+            <span id="cover-sublabel" style="font-size:11px; color:#94a3b8;">Remova os 4 parafusos com a Chave Philips</span>
           </div>
           <div class="screw screw-tl" onclick="unscrew(0, this)" title="Parafuso 1"></div>
           <div class="screw screw-tr" onclick="unscrew(1, this)" title="Parafuso 2"></div>
@@ -1979,7 +2064,10 @@
         emailBody: 'Olá técnico! Ontem deu uma piscada forte na energia aqui na padaria e a caixinha da fonte 12V parou de acender a luzinha verde. Preciso muito dela funcionando hoje!',
         reward: 120,
         initialF1: 'blown',
+        initialBr1: 'good',
         initialC1: 'shorted',
+        initialR1: 'good',
+        initialLed1: 'good',
         tutorialDefault: true,
         summaryHtml: '• <strong>Causa Raiz:</strong> O capacitor <code>C1</code> entrou em curto-circuito entre <code>+12V</code> e <code>GND</code>.<br>• <strong>Efeito Secundário:</strong> O curto fez o fusível <code>F1</code> abrir.<br>• <strong>Lição:</strong> Sempre investigue a linha após o fusível antes de religar!'
       },
@@ -1992,7 +2080,10 @@
         emailBody: 'Boa tarde! A fonte 12V que alimenta a vitrine da loja apagou depois de um raio aqui perto. Um amigo disse que pode ser só o fusível, mas não tenho certeza. Consegue diagnosticar sem trocar peça boa à toa?',
         reward: 95,
         initialF1: 'blown',
+        initialBr1: 'good',
         initialC1: 'good',
+        initialR1: 'good',
+        initialLed1: 'good',
         tutorialDefault: false,
         summaryHtml: '• <strong>Diagnóstico:</strong> Apenas o fusível <code>F1</code> abriu devido ao surto elétrico.<br>• <strong>Capacitor C1:</strong> Estava íntegro (~1.00 kΩ na linha DC). Medir antes evita gastar dinheiro trocando peças boas!'
       },
@@ -2005,9 +2096,44 @@
         emailBody: 'E aí colega! Liguei minha fonte 12V numa carga pesada ontem, senti um cheiro estranho e ela morreu de vez. Já tentei ligar na tomada hoje e nada do LED acender. Te pago bem se resolver rápido!',
         reward: 150,
         initialF1: 'blown',
+        initialBr1: 'good',
         initialC1: 'shorted',
+        initialR1: 'good',
+        initialLed1: 'good',
         tutorialDefault: false,
         summaryHtml: '• <strong>Diagnóstico:</strong> Sobrecarga levou o capacitor <code>C1</code> ao curto-circuito, rompendo o fusível <code>F1</code>.<br>• <strong>Resultado:</strong> Ambos substituídos e fonte estabilizada em 12,04 V DC.'
+      },
+      {
+        id: 'os04',
+        code: 'OS #004',
+        title: 'Fonte 12V Aquário (Ana Paula)',
+        client: 'Ana Paula — Aquário Marinho',
+        subject: 'LED indicador apagou, mas acho que tem energia',
+        emailBody: 'Oi! A luzinha verde da minha fonte parou de acender e não sei se ela ainda está mandando 12V ou se queimou de vez. Pode checar o circuito do LED e garantir que está tudo 100%?',
+        reward: 110,
+        initialF1: 'good',
+        initialBr1: 'good',
+        initialC1: 'good',
+        initialR1: 'open',
+        initialLed1: 'good',
+        tutorialDefault: false,
+        summaryHtml: '• <strong>Diagnóstico:</strong> A fonte tinha <code>+12,04 V</code> na saída, mas o resistor limitador <code>R1 (1kΩ)</code> estava aberto (<code>OL</code>), impedindo o LED de acender.<br>• <strong>Lição:</strong> Nem sempre LED apagado significa fusível queimado!'
+      },
+      {
+        id: 'os05',
+        code: 'OS #005',
+        title: 'Fonte 12V Automação (Roberto Silva)',
+        client: 'Roberto Silva — RS Automação',
+        subject: 'Já troquei 2 fusíveis e continuam queimando!',
+        emailBody: 'Preciso de ajuda profissional! Troquei o fusível duas vezes e ele queima na hora que ligo na tomada. Olhei o capacitor grandão e ele parece normal... O que pode estar em curto antes dele?',
+        reward: 165,
+        initialF1: 'blown',
+        initialBr1: 'shorted',
+        initialC1: 'good',
+        initialR1: 'good',
+        initialLed1: 'good',
+        tutorialDefault: false,
+        summaryHtml: '• <strong>Diagnóstico:</strong> A ponte retificadora <code>BR1 (KBP206)</code> entrou em curto interno entre a entrada AC e o barramento DC, rompendo <code>F1</code>.<br>• <strong>Lição:</strong> Sempre teste diodos/pontes retificadoras quando o capacitor de filtro estiver bom!'
       }
     ];
 
@@ -2021,7 +2147,10 @@
       { id: 'fuse_1', name: 'Fusível Vidro 2A (Unidade)', desc: 'Reposição padrão para entrada AC (F1).', type: 'fuse', qty: 1, price: 8, icon: '⚡' },
       { id: 'fuse_3', name: 'Kit 3x Fusível Vidro 2A', desc: 'Pacote econômico para prevenir prejuízos em curtos.', type: 'fuse', qty: 3, price: 20, icon: '⚡' },
       { id: 'cap_1',  name: 'Capacitor 1000µF 25V (Unidade)', desc: 'Capacitor eletrolítico de filtragem DC (C1).', type: 'cap', qty: 1, price: 15, icon: '🔋' },
-      { id: 'cap_3',  name: 'Kit 3x Capacitor 1000µF 25V', desc: 'Pacote econômico para estoque da oficina.', type: 'cap', qty: 3, price: 38, icon: '🔋' }
+      { id: 'cap_3',  name: 'Kit 3x Capacitor 1000µF 25V', desc: 'Pacote econômico para estoque da oficina.', type: 'cap', qty: 3, price: 38, icon: '🔋' },
+      { id: 'br_1',   name: 'Ponte Retificadora KBP206', desc: 'Ponte de diodos 2A para retificação AC/DC (BR1).', type: 'bridge', qty: 1, price: 12, icon: '🔲' },
+      { id: 'res_1',  name: 'Resistor 1kΩ 1/4W', desc: 'Resistor limitador de corrente do LED (R1).', type: 'res', qty: 1, price: 3, icon: '〰️' },
+      { id: 'led_1',  name: 'LED Verde 5mm', desc: 'LED indicador de saída energizada (LED1).', type: 'led', qty: 1, price: 4, icon: '🟢' }
     ];
 
     /* ==========================================================================
@@ -2049,18 +2178,24 @@
 
       // Estado dos componentes e bancada (Etapa 3.5)
       f1: 'blown',   // 'blown' | 'missing' | 'good'
+      br1: 'good',   // 'good' | 'shorted' | 'missing'
       c1: 'shorted', // 'shorted' | 'missing' | 'good'
+      r1: 'good',    // 'good' | 'open' | 'missing'
+      led1: 'good',  // 'good' | 'blown' | 'missing'
       c1Reversed: false,
       capPolarityReversed: false,
       capCharge: 0,
-      pcbDirty: true,
+      dirt: { F1: false, BR1: false, C1: true, R1: false, LED1: false },
       reclosingMode: false,
       testedWorking: false,
 
       // Estoque inicial (incentiva uso da loja virtual)
       stock: {
         fuse: 1,
-        cap: 1
+        cap: 1,
+        bridge: 1,
+        res: 1,
+        led: 1
       },
 
       // Multímetro
@@ -2079,6 +2214,7 @@
       F1_OUT:  { x: 195, y: 145, net: 'AC_FUSED' },
       C1_POS:  { x: 405, y: 145, net: 'V12' },
       C1_NEG:  { x: 405, y: 215, net: 'GND' },
+      R1_LED:  { x: 485, y: 180, net: 'R1_LED' },
       OUT_12V: { x: 555, y: 145, net: 'V12' },
       OUT_GND: { x: 555, y: 215, net: 'GND' }
     };
@@ -2255,7 +2391,10 @@
       solder: 'Ferro de Solda',
       cleaner: 'Álcool Isopropílico',
       place_fuse: 'Fusível Vidro 2A (Novo)',
-      place_cap: 'Capacitor 1000µF 25V (Novo)'
+      place_cap: 'Capacitor 1000µF 25V (Novo)',
+      place_bridge: 'Ponte KBP206 (Nova)',
+      place_res: 'Resistor 1kΩ (Novo)',
+      place_led: 'LED Verde 5mm (Novo)'
     };
 
     function selectTool(tool) {
@@ -2300,14 +2439,19 @@
       } else {
         if (!state.screwsRemoved[index]) return;
         state.screwsRemoved[index] = false;
-        el.classList.remove('unscrewed');
+        el.classList.remove('unscrewed', 'needs-screw');
+        el.style.transform = 'rotate(-360deg)';
+        setTimeout(() => { el.style.transform = ''; }, 260);
         playClick(680, 0.06);
 
         const remaining = state.screwsRemoved.filter(s => s).length;
+        const sub = document.getElementById('cover-sublabel');
         if (remaining === 0) {
           state.reclosingMode = false;
+          sub.textContent = 'Tampa fechada e aparafusada (4/4)';
           addLog('✅ Tampa fechada e os 4 parafusos apertados! Pronto para entregar ao cliente.', 'success');
         } else {
+          sub.textContent = `Aperte os 4 parafusos com a Chave Philips (${4 - remaining}/4)`;
           addLog(`Parafuso apertado (${4 - remaining}/4).`, 'info');
         }
       }
@@ -2324,16 +2468,22 @@
       state.screwsRemoved = [true, true, true, true];
       document.getElementById('acrylic-cover').classList.remove('removed');
       document.getElementById('btn-reclose-cover').classList.remove('visible');
-      document.querySelectorAll('.screw').forEach(s => s.classList.add('unscrewed'));
-      // Deixa os parafusos semi-visíveis para clicar e apertar
+      document.getElementById('cover-sublabel').textContent = 'Aperte os 4 parafusos com a Chave Philips (0/4)';
       document.querySelectorAll('.screw').forEach(s => {
-        s.style.opacity = '0.45';
-        s.style.transform = 'scale(0.85)';
-        s.style.pointerEvents = 'auto';
+        s.classList.remove('unscrewed');
+        s.classList.add('needs-screw');
       });
       selectTool('screwdriver');
-      addLog('🛡️ Tampa posicionada! Clique nos 4 parafusos com a Chave Philips para fechar.', 'info');
+      addLog('🛡️ Tampa posicionada! Clique nos 4 anéis azuis com a Chave Philips para aparafusar.', 'info');
       playClick(520);
+    }
+
+    function hasAnyDirt() {
+      return Object.values(state.dirt).some(Boolean);
+    }
+
+    function clearAllDirt() {
+      Object.keys(state.dirt).forEach(k => { state.dirt[k] = false; });
     }
 
     /* ==========================================================================
@@ -2367,16 +2517,28 @@
       // 1. LUPA DE INSPEÇÃO
       if (tool === 'magnifier') {
         playClick(640);
-        const dirtMsg = state.pcbDirty ? ' [Placa com resíduo/fluxo — precisa limpar]' : ' [Placa limpa]';
+        const dirtMsg = state.dirt[compId] ? ' [Com fluxo/resíduo — limpar]' : ' [Limpo]';
         if (compId === 'F1') {
           if (state.f1 === 'blown') addLog('🔍 F1 (Fusível 2A): Vidro escurecido e filamento ROMPIDO!' + dirtMsg, 'warn');
-          else if (state.f1 === 'missing') addLog('🔍 F1: Pads vazios aguardando um fusível novo.', 'info');
-          else addLog('🔍 F1 (Fusível 2A): Filamento íntegro.', 'success');
+          else if (state.f1 === 'missing') addLog('🔍 F1: Pads vazios aguardando um fusível novo.' + dirtMsg, 'info');
+          else addLog('🔍 F1 (Fusível 2A): Filamento íntegro.' + dirtMsg, 'success');
+        } else if (compId === 'BR1') {
+          if (state.br1 === 'shorted') addLog('🔍 BR1 (Ponte KBP206): Corpo escurecido/trincado! Suspeita de curto interno!' + dirtMsg, 'warn');
+          else if (state.br1 === 'missing') addLog('🔍 BR1: Pads vazios aguardando Ponte KBP206.' + dirtMsg, 'info');
+          else addLog('🔍 BR1 (Ponte KBP206): Aparência íntegra.' + dirtMsg, 'success');
         } else if (compId === 'C1') {
           const chargeMsg = state.capCharge > 1 ? ` ⚡ CARREGADO (${state.capCharge.toFixed(1)}V)!` : '';
           if (state.c1 === 'shorted') addLog('🔍 C1 (1000µF 25V): Topo ESTUFADO e vazamento de eletrólito!' + dirtMsg, 'warn');
           else if (state.c1 === 'missing') addLog('🔍 C1: Pads vazios (topo = +12V, base = GND).' + dirtMsg, 'info');
           else addLog(`🔍 C1 (1000µF 25V): Topo plano (${state.c1Reversed ? '⚠️ INVERTIDO!' : 'Polaridade OK'}).${chargeMsg}${dirtMsg}`, state.c1Reversed ? 'error' : 'success');
+        } else if (compId === 'R1') {
+          if (state.r1 === 'open') addLog('🔍 R1 (1kΩ): Corpo chamuscado! Meça a resistência entre +12V e o pad central.' + dirtMsg, 'warn');
+          else if (state.r1 === 'missing') addLog('🔍 R1: Pads vazios aguardando Resistor 1kΩ.' + dirtMsg, 'info');
+          else addLog('🔍 R1 (1kΩ - Marrom/Preto/Vermelho): Aparência íntegra.' + dirtMsg, 'success');
+        } else if (compId === 'LED1') {
+          if (state.led1 === 'blown') addLog('🔍 LED1 (Verde 5mm): Cápsula escurecida por dentro (queimado)!' + dirtMsg, 'warn');
+          else if (state.led1 === 'missing') addLog('🔍 LED1: Pads vazios aguardando LED Verde 5mm.' + dirtMsg, 'info');
+          else addLog('🔍 LED1 (Verde 5mm): Íntegro.' + dirtMsg, 'success');
         }
         return;
       }
@@ -2408,14 +2570,14 @@
           addLog('⚠️ Desligue da tomada antes de aplicar álcool isopropílico!', 'error');
           return;
         }
-        if (!state.pcbDirty) {
+        if (!hasAnyDirt()) {
           addLog('🧹 A placa já está limpa e sem resíduos de fluxo!', 'info');
           return;
         }
-        state.pcbDirty = false;
+        clearAllDirt();
         playSolderSound();
         renderComponents();
-        addLog('🧹 PCB limpa com Álcool Isopropílico! Resíduos de fluxo e eletrólito removidos.', 'success');
+        addLog('🧹 PCB limpa com Álcool Isopropílico! Todos os resíduos de fluxo e eletrólito foram removidos.', 'success');
         return;
       }
 
@@ -2434,92 +2596,66 @@
           addLog('⚡ FAÍSCA! O capacitor C1 ainda estava carregado com 12V! Use o Descarregador 1kΩ antes de soldar.', 'error');
           return;
         }
-        if (compId === 'F1') {
-          if (state.f1 === 'missing') {
-            addLog('Os pads de F1 já estão vazios.', 'info');
-            return;
-          }
-          state.f1 = 'missing';
-          state.pcbDirty = true;
-          state.testedWorking = false;
-          playSolderSound();
-          addLog('🔥 Fusível F1 dessoldado e removido da placa.', 'info');
-        } else if (compId === 'C1') {
-          if (state.c1 === 'missing') {
-            addLog('Os pads de C1 já estão vazios.', 'info');
-            return;
-          }
-          state.c1 = 'missing';
-          state.c1Reversed = false;
-          state.pcbDirty = true;
-          state.testedWorking = false;
-          playSolderSound();
-          addLog('🔥 Capacitor C1 dessoldado e removido da placa.', 'info');
+
+        const keyMap = { F1: 'f1', BR1: 'br1', C1: 'c1', R1: 'r1', LED1: 'led1' };
+        const stateKey = keyMap[compId];
+        if (!stateKey) return;
+
+        if (state[stateKey] === 'missing') {
+          addLog(`Os pads de ${compId} já estão vazios.`, 'info');
+          return;
         }
+        state[stateKey] = 'missing';
+        if (compId === 'C1') state.c1Reversed = false;
+        state.dirt[compId] = true;
+        state.testedWorking = false;
+        playSolderSound();
+        addLog(`🔥 ${compId} dessoldado e removido da placa (deixou resíduo de fluxo no local).`, 'info');
+
         renderComponents();
         updateMultimeterReading();
         updateTutorial();
         return;
       }
 
-      // 3. SOLDAR FUSÍVEL NOVO
-      if (tool === 'place_fuse') {
-        if (compId !== 'F1') {
-          addLog('Um fusível só pode ser instalado nos pads de F1!', 'warn');
-          return;
-        }
-        if (state.poweredOn) {
-          addLog('⚠️ Desligue a fonte da tomada antes de soldar!', 'error');
-          return;
-        }
-        if (state.f1 !== 'missing') {
-          addLog('Dessolde o fusível antigo de F1 antes de colocar um novo.', 'warn');
-          return;
-        }
-        if (state.stock.fuse <= 0) {
-          addLog('Sem fusíveis no estoque! Compre mais na Loja Virtual (🏢 Oficina / Loja).', 'error');
-          return;
-        }
-        state.stock.fuse--;
-        state.partsCostThisCase += 8;
-        state.f1 = 'good';
-        state.pcbDirty = true;
-        state.testedWorking = false;
-        playSolderSound();
-        addLog('⚡ Novo Fusível 2A soldado em F1.', 'success');
-        saveProgress();
-        renderComponents();
-        updateMultimeterReading();
-        updateTutorial();
-        return;
-      }
+      // 3. SOLDAR PEÇA NOVA DO ESTOQUE
+      const placeMap = {
+        place_fuse: { comp: 'F1', key: 'f1', stock: 'fuse', cost: 8, label: 'Fusível 2A' },
+        place_cap:  { comp: 'C1', key: 'c1', stock: 'cap',  cost: 15, label: 'Capacitor 1000µF 25V' },
+        place_bridge: { comp: 'BR1', key: 'br1', stock: 'bridge', cost: 12, label: 'Ponte KBP206' },
+        place_res:  { comp: 'R1', key: 'r1', stock: 'res',  cost: 3, label: 'Resistor 1kΩ' },
+        place_led:  { comp: 'LED1', key: 'led1', stock: 'led', cost: 4, label: 'LED Verde 5mm' }
+      };
 
-      // 4. SOLDAR CAPACITOR NOVO
-      if (tool === 'place_cap') {
-        if (compId !== 'C1') {
-          addLog('Este capacitor eletrolítico pertence aos pads de C1!', 'warn');
+      if (placeMap[tool]) {
+        const cfg = placeMap[tool];
+        if (compId !== cfg.comp) {
+          addLog(`${cfg.label} só pode ser soldado nos pads de ${cfg.comp}!`, 'warn');
           return;
         }
         if (state.poweredOn) {
           addLog('⚠️ Desligue a fonte da tomada antes de soldar!', 'error');
           return;
         }
-        if (state.c1 !== 'missing') {
-          addLog('Dessolde o capacitor antigo de C1 antes de colocar um novo.', 'warn');
+        if (state[cfg.key] !== 'missing') {
+          addLog(`Dessolde o componente antigo de ${cfg.comp} antes de soldar um novo.`, 'warn');
           return;
         }
-        if (state.stock.cap <= 0) {
-          addLog('Sem capacitores no estoque! Compre mais na Loja Virtual (🏢 Oficina / Loja).', 'error');
+        if (state.stock[cfg.stock] <= 0) {
+          addLog(`Sem ${cfg.label} no estoque! Compre na Loja Virtual (🏢 Oficina / Loja).`, 'error');
           return;
         }
-        state.stock.cap--;
-        state.partsCostThisCase += 15;
-        state.c1 = 'good';
-        state.c1Reversed = state.capPolarityReversed;
-        state.pcbDirty = true;
+        state.stock[cfg.stock]--;
+        state.partsCostThisCase += cfg.cost;
+        state[cfg.key] = 'good';
+        if (cfg.comp === 'C1') state.c1Reversed = state.capPolarityReversed;
+        state.dirt[cfg.comp] = true;
         state.testedWorking = false;
         playSolderSound();
-        addLog(`🔋 Capacitor 1000µF 25V soldado em C1 (${state.c1Reversed ? '⚠️ POLARIDADE INVERTIDA!' : 'Polaridade correta'}).`, state.c1Reversed ? 'warn' : 'success');
+        const extra = cfg.comp === 'C1'
+          ? ` (${state.c1Reversed ? '⚠️ POLARIDADE INVERTIDA!' : 'Polaridade correta'})`
+          : '';
+        addLog(`✅ Novo ${cfg.label} soldado em ${cfg.comp}${extra}.`, state.c1Reversed && cfg.comp === 'C1' ? 'warn' : 'success');
         saveProgress();
         renderComponents();
         updateMultimeterReading();
@@ -2544,23 +2680,45 @@
       if (state.f1 === 'blown') f1El.classList.add('blown');
       if (state.f1 === 'missing') f1El.classList.add('missing');
 
+      const br1El = document.getElementById('visual-BR1');
+      br1El.className = 'bridge-ic';
+      if (state.br1 === 'shorted') br1El.classList.add('shorted');
+      if (state.br1 === 'missing') br1El.classList.add('missing');
+
       const c1El = document.getElementById('visual-C1');
       c1El.className = 'cap-body';
       if (state.c1 === 'shorted') c1El.classList.add('bulged');
       if (state.c1 === 'missing') c1El.classList.add('missing');
       if (state.c1 === 'good' && state.c1Reversed) c1El.classList.add('reversed');
 
-      document.getElementById('cap-charge-badge').classList.toggle('visible', state.capCharge > 1 && state.c1 === 'good');
-      document.getElementById('pcb-dirt').classList.toggle('dirty', state.pcbDirty);
+      const r1El = document.getElementById('visual-R1');
+      r1El.className = 'resistor-body';
+      if (state.r1 === 'open') r1El.classList.add('open');
+      if (state.r1 === 'missing') r1El.classList.add('missing');
 
       const ledEl = document.getElementById('visual-LED1');
-      const outputActive = state.poweredOn && state.f1 === 'good' && state.c1 !== 'shorted' && !state.c1Reversed;
-      ledEl.classList.toggle('on', outputActive);
+      ledEl.className = 'led-body';
+      if (state.led1 === 'blown') ledEl.classList.add('blown');
+      if (state.led1 === 'missing') ledEl.classList.add('missing');
 
-      document.getElementById('qty-fuse').textContent = `${state.stock.fuse}x`;
-      document.getElementById('qty-cap').textContent = `${state.stock.cap}x`;
-      document.getElementById('qty-fuse').classList.toggle('empty', state.stock.fuse === 0);
-      document.getElementById('qty-cap').classList.toggle('empty', state.stock.cap === 0);
+      const outputActive = state.poweredOn && state.f1 === 'good' && state.br1 === 'good' && state.c1 !== 'shorted' && !state.c1Reversed;
+      const ledLit = outputActive && state.r1 === 'good' && state.led1 === 'good';
+      ledEl.classList.toggle('on', ledLit);
+
+      document.getElementById('cap-charge-badge').classList.toggle('visible', state.capCharge > 1 && state.c1 === 'good');
+      Object.keys(state.dirt).forEach(k => {
+        const el = document.getElementById(`dirt-${k}`);
+        if (el) el.classList.toggle('dirty', state.dirt[k]);
+      });
+
+      const qtyMap = { fuse: 'qty-fuse', cap: 'qty-cap', bridge: 'qty-bridge', res: 'qty-res', led: 'qty-led' };
+      Object.entries(qtyMap).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = `${state.stock[k]}x`;
+          el.classList.toggle('empty', state.stock[k] === 0);
+        }
+      });
 
       document.getElementById('btn-deliver-os').disabled = !state.testedWorking;
     }
@@ -2682,10 +2840,26 @@
         return state.f1 === 'good' ? 0.2 : Infinity;
       }
 
+      // Ponte Retificadora BR1 em curto entre AC_FUSED e V12/GND
+      if (state.br1 === 'shorted' && (netA === 'AC_FUSED' || netB === 'AC_FUSED')) {
+        if (netA === 'V12' || netB === 'V12' || netA === 'GND' || netB === 'GND') return 0.4;
+      }
+
+      // Resistor R1: V12 <-> R1_LED
+      if ((netA === 'V12' && netB === 'R1_LED') || (netA === 'R1_LED' && netB === 'V12')) {
+        return state.r1 === 'good' ? 1000 : Infinity;
+      }
+
+      // LED1: R1_LED <-> GND
+      if ((netA === 'R1_LED' && netB === 'GND') || (netA === 'GND' && netB === 'R1_LED')) {
+        return state.led1 === 'good' ? 450 : Infinity;
+      }
+
       // Barramento DC: V12 <-> GND
       if ((netA === 'V12' && netB === 'GND') || (netA === 'GND' && netB === 'V12')) {
-        if (state.c1 === 'shorted') return 0.3; // Curto no capacitor!
-        return 1000; // Resistência do ramo do resistor R1 + LED (~1kΩ)
+        if (state.c1 === 'shorted' || state.br1 === 'shorted') return 0.3; // Curto-circuito!
+        if (state.r1 === 'good' && state.led1 === 'good') return 1450; // R1 + LED1
+        return Infinity;
       }
 
       return Infinity;
@@ -2732,7 +2906,7 @@
 
       // MODO TENSÃO DC
       if (state.mmMode === 'vdc') {
-        const hasPower = state.poweredOn && state.f1 === 'good' && state.c1 !== 'shorted' && !state.c1Reversed;
+        const hasPower = state.poweredOn && state.f1 === 'good' && state.br1 === 'good' && state.c1 !== 'shorted' && !state.c1Reversed;
         const dcAvailable = hasPower ? 12.04 : (state.c1 === 'good' && !state.c1Reversed ? state.capCharge : 0);
         if (dcAvailable <= 0.1) {
           display.textContent = '0.00 V';
@@ -2807,12 +2981,25 @@
       statusTxt.textContent = 'ENERGIZADA (127V)';
       statusTxt.style.color = 'var(--accent-amber)';
 
+      // Caso -1: Ponte Retificadora BR1 em curto -> QUEIMA F1!
+      if (state.f1 === 'good' && state.br1 === 'shorted') {
+        state.f1 = 'blown';
+        state.testedWorking = false;
+        triggerSparkEffect();
+        playSparkSound();
+        addLog('💥 CURTO NA PONTE RETIFICADORA! A ponte BR1 está em curto interno e queimou o fusível F1!', 'error');
+        renderComponents();
+        updateMultimeterReading();
+        updateTutorial();
+        return;
+      }
+
       // Caso 0: Capacitor soldado com polaridade invertida -> EXPLODE!
       if (state.f1 === 'good' && state.c1 === 'good' && state.c1Reversed) {
         state.c1 = 'shorted';
         state.c1Reversed = false;
         state.f1 = 'blown';
-        state.pcbDirty = true;
+        state.dirt.C1 = true;
         state.testedWorking = false;
         triggerSparkEffect();
         playSparkSound();
@@ -2836,24 +3023,32 @@
         return;
       }
 
-      // Caso 2: Fusível aberto ou ausente
-      if (state.f1 !== 'good') {
+      // Caso 2: Fusível ou Ponte ausente
+      if (state.f1 !== 'good' || state.br1 !== 'good') {
         playClick(420);
-        addLog('🔌 Placa energizada, mas não há tensão DC na saída porque F1 está aberto/ausente.', 'warn');
+        addLog('🔌 Placa energizada, mas não há tensão DC na saída (verifique F1 e BR1).', 'warn');
         renderComponents();
         updateMultimeterReading();
         return;
       }
 
-      // Caso 3: F1 bom e C1 bom (polaridade correta)!
+      // Caso 3: Tensão +12V presente! Verificar R1 e LED1
       state.capCharge = 12.0;
-      state.testedWorking = true;
-      renderComponents();
-      updateMultimeterReading();
+      if (state.r1 !== 'good' || state.led1 !== 'good') {
+        state.testedWorking = false;
+        renderComponents();
+        updateMultimeterReading();
+        playClick(480);
+        addLog('⚡ Há +12.04V na saída, mas o LED indicador não acendeu! Investigue R1 e LED1.', 'warn');
+        return;
+      }
 
-      if (state.f1 === 'good' && state.c1 === 'good') {
+      if (state.c1 === 'good') {
+        state.testedWorking = true;
+        renderComponents();
+        updateMultimeterReading();
         playSuccessChord();
-        addLog('✅ Fonte operando em 12.04V DC! Desligue da tomada, limpe a placa (se necessário), feche a tampa e clique em "Entregar ao Cliente".', 'success');
+        addLog('✅ Fonte operando em 12.04V DC e LED aceso! Desligue da tomada, limpe a placa, feche a tampa e entregue ao cliente.', 'success');
         updateTutorial();
       }
     }
@@ -2867,8 +3062,8 @@
         addLog('⚠️ Desligue a fonte da tomada antes de entregar ao cliente!', 'warn');
         return;
       }
-      if (state.pcbDirty) {
-        addLog('🧹 A placa ainda está suja de fluxo/eletrólito! Limpe com Álcool Isopropílico antes de fechar e entregar.', 'warn');
+      if (hasAnyDirt()) {
+        addLog('🧹 Ainda há fluxo/sujeira na placa! Limpe com Álcool Isopropílico antes de fechar e entregar.', 'warn');
         return;
       }
       const isClosed = !state.coverRemoved && !state.reclosingMode && state.screwsRemoved.every(s => !s);
@@ -3030,7 +3225,7 @@
         if (!raw) return;
         const data = JSON.parse(raw);
         if (typeof data.money === 'number') state.money = data.money;
-        if (data.stock) state.stock = data.stock;
+        if (data.stock) state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, ...data.stock };
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
         if (Array.isArray(data.readEmails)) state.readEmails = data.readEmails;
         if (Array.isArray(data.ledger)) state.ledger = data.ledger;
@@ -3044,7 +3239,7 @@
     function resetSaveData() {
       localStorage.removeItem(SAVE_KEY);
       state.money = 150;
-      state.stock = { fuse: 1, cap: 1 };
+      state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1 };
       state.completedCases = [];
       state.readEmails = ['os01'];
       state.selectedEmailId = 'os01';
@@ -3064,7 +3259,7 @@
       document.getElementById('money-display').textContent = formatBRL(state.money);
       document.getElementById('office-money-display').textContent = formatBRL(state.money);
       document.getElementById('store-stock-summary').textContent =
-        `${state.stock.fuse}x Fusível | ${state.stock.cap}x Capacitor`;
+        `${state.stock.fuse}x Fusível | ${state.stock.cap}x Cap. | ${state.stock.bridge}x Ponte | ${state.stock.res}x Res. | ${state.stock.led}x LED`;
 
       const unreadCount = CASES.filter(c => !state.readEmails.includes(c.id)).length;
       ['inbox-badge', 'tab-inbox-badge'].forEach(id => {
@@ -3282,18 +3477,28 @@
       state.testedWorking = false;
       state.partsCostThisCase = 0;
       state.f1 = c.initialF1;
+      state.br1 = c.initialBr1 || 'good';
       state.c1 = c.initialC1;
+      state.r1 = c.initialR1 || 'good';
+      state.led1 = c.initialLed1 || 'good';
       state.c1Reversed = false;
       state.capCharge = 0;
-      state.pcbDirty = (c.initialC1 === 'shorted');
+      state.dirt = {
+        F1: false,
+        BR1: c.initialBr1 === 'shorted',
+        C1: c.initialC1 === 'shorted',
+        R1: c.initialR1 === 'open',
+        LED1: c.initialLed1 === 'blown'
+      };
       state.probes = { red: null, black: null };
 
       document.getElementById('active-case-tag').textContent = `${c.code}: ${c.title}`;
       document.getElementById('os-quick-bar').textContent = `📋 ${c.code} (${c.client.split('—')[0].trim()}): "${c.subject}"`;
       document.getElementById('acrylic-cover').classList.remove('removed');
+      document.getElementById('cover-sublabel').textContent = 'Remova os 4 parafusos com a Chave Philips';
       document.getElementById('btn-reclose-cover').classList.remove('visible');
       document.querySelectorAll('.screw').forEach(s => {
-        s.classList.remove('unscrewed');
+        s.classList.remove('unscrewed', 'needs-screw');
         s.style.opacity = '';
         s.style.transform = '';
         s.style.pointerEvents = '';

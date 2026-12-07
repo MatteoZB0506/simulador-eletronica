@@ -6,8 +6,8 @@ Um simulador técnico e didático de eletrônica em 2D (vista superior da bancad
 Inspirado em *PC Building Simulator*, *Electrician Simulator* e *Papers, Please*, o **Bancada Eletrônica** coloca você no papel de um técnico de bancada que precisa investigar falhas elétricas reais usando instrumentos de medição — sem depender apenas de "peças destacadas em vermelho".
 
 ### ✨ Recursos Implementados (Até a Etapa 3.5)
-- **Sistema de Oficina e Ordens de Serviço:** Caixa de entrada com e-mails de clientes descrevendo sintomas vagos, tela de seleção de casos (`OS #001` a `OS #003`), extrato financeiro, relatório de lucro líquido e persistência automática em `localStorage`.
-- **Erros Clássicos & Realismo de Bancada:** Polaridade real ao soldar capacitores, capacitor carregado (exigindo uso do **Descarregador 1kΩ**), queima do fusível do multímetro ao medir tensão no modo **Amperímetro (`A DC`)**, limpeza de fluxo com **Álcool Isopropílico** e fechamento da tampa com os 4 parafusos antes da entrega.
+- **Sistema de Oficina e Ordens de Serviço:** Caixa de entrada com e-mails de clientes descrevendo sintomas vagos, tela de seleção de casos (`OS #001` a `OS #005`), extrato financeiro, relatório de lucro líquido e persistência automática em `localStorage`.
+- **Erros Clássicos & Realismo de Bancada:** Polaridade real ao soldar capacitores, capacitor carregado (exigindo uso do **Descarregador 1kΩ**), queima do fusível do multímetro ao medir tensão no modo **Amperímetro (`A DC`)**, defeitos variados (`F1`, `BR1`, `C1`, `R1`, `LED1`), limpeza de fluxo localizado com **Álcool Isopropílico** e fechamento guiado com os 4 parafusos antes da entrega.
 - **Loja Virtual de Componentes:** Compre fusíveis e capacitores (avulsos ou em kits) usando o saldo da oficina para repor seu estoque.
 - **Bancada 2D Vista Superior:** Tapete antiestático (ESD), placa de circuito impresso (PCB) detalhada, caixa de ferramentas e estoque de componentes.
 - **Desmontagem Realista:** Use a Chave Philips para remover os parafusos da tampa acrílica e expor o circuito.

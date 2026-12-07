@@ -20,7 +20,7 @@
 ## 3. Roadmap de Evolução (Próximas Etapas)
 - **Etapa 01 (Concluída no MVP):** Bancada base 2D, desmontagem de parafusos, multímetro (continuidade, resistência, tensão), ferro de solda, troca de peças e Caso 01 (Fonte 12V com fusível aberto + capacitor em curto).
 - **Etapa 02 (Concluída no MVP):** Painel de tutorial interativo guiado e documentação do projeto.
-- **Etapa 03 (Concluída — Sistema de Oficina e Ordens de Serviço):** Caixa de entrada com e-mails/pedidos de clientes descrevendo sintomas vagos (`OS #001`, `OS #002`, `OS #003`), sistema financeiro (saldo inicial de R$ 150,00, loja virtual de componentes com compra unitária ou em kits, pagamento por reparo entregue), persistência em `localStorage` e tela de seleção de casos (incluindo prévia bloqueada da Etapa 05).
+- **Etapa 03 (Concluída — Sistema de Oficina "BancadaOS" & Ordens de Serviço):** Interface em estilo desktop Windows (`BancadaOS`) com ícones na área de trabalho e barra de tarefas: **CorreioTech** (pedidos reais `OS #001` a `OS #007` + e-mails de SPAM descartáveis), **BancoTech** (saldo inicial de R$ 150,00 e extrato), **ElectroShop** (loja virtual de componentes e insumos), **Ordens (OS)**, **Bloco de Notas (`notas.txt`)** editável e **Lixeira**, tudo persistido em `localStorage`.
 - **Etapa 3.5 (Concluída — Realismo de Bancada, Erros Clássicos & Acabamento):**
   - **Entrega Manual & Lucro Líquido:** Botão "Entregar ao Cliente" com validação de placa limpa, desligada e tampa fechada, gerando relatório de Receita − Custo de Peças = Lucro Líquido.
   - **Extrato Financeiro:** Aba de extrato na Central da Oficina registrando todas as entradas e saídas.

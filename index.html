@@ -1176,71 +1176,143 @@
     }
 
     .office-card {
-      background: #131822;
-      border: 1px solid #334155;
+      background: linear-gradient(135deg, #0b2545 0%, #134074 55%, #0b132b 100%);
+      border: 3px solid #334155;
       border-radius: 14px;
       width: 100%;
-      max-width: 920px;
-      max-height: 88vh;
+      max-width: 980px;
+      height: 84vh;
+      max-height: 680px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
     }
 
-    .office-header {
-      background: #0f131b;
-      border-bottom: 1px solid var(--border-ui);
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    /* Desktop OS (Estilo Windows) */
+    .os-desktop {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      gap: 14px;
+      padding: 14px;
+      overflow: hidden;
+      position: relative;
     }
 
-    .office-header h2 {
-      font-size: 17px;
+    .os-icons-col {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
+      overflow-y: auto;
     }
 
-    .office-tabs {
-      display: flex;
-      gap: 6px;
-      background: #0d1117;
-      padding: 10px 20px;
-      border-bottom: 1px solid var(--border-ui);
-    }
-
-    .office-tab-btn {
+    .os-icon-btn {
       background: transparent;
-      color: var(--text-muted);
       border: 1px solid transparent;
-      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
+      padding: 8px 4px;
+      color: #e2e8f0;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      position: relative;
       transition: all 0.15s;
     }
 
-    .office-tab-btn:hover {
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.04);
+    .os-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
-    .office-tab-btn.active {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent-blue);
-      border-color: rgba(56, 189, 248, 0.4);
+    .os-icon-btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .os-icon-glyph {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .os-window {
+      background: #131822;
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .os-win-titlebar {
+      background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 65%, #1e40af 100%);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .os-win-close {
+      background: #dc2626;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 4px;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .os-taskbar {
+      background: #0f172a;
+      border-top: 2px solid #1e293b;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .os-start-pill {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .notepad-area {
+      width: 100%;
+      height: 360px;
+      background: #fefce8;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
     }
 
     .office-body {
-      padding: 18px 20px;
+      padding: 16px 18px;
       overflow-y: auto;
       flex: 1;
     }
@@ -2369,82 +2441,135 @@
     </div>
   </div>
 
-  <!-- MODAL DA OFICINA (CAIXA DE ENTRADA, LOJA VIRTUAL, SELEÇÃO DE CASOS) -->
+  <!-- MODAL DA OFICINA: BANCADAOS (DESKTOP ESTILO WINDOWS) -->
   <div id="office-modal">
     <div class="office-card">
-      <div class="office-header">
-        <h2>🏢 Central da Oficina — Gestão &amp; Ordens de Serviço</h2>
+      <div class="os-desktop">
+        <!-- ÍCONES DA ÁREA DE TRABALHO -->
+        <div class="os-icons-col">
+          <button class="os-icon-btn active" data-tab="inbox" onclick="switchOfficeTab('inbox')">
+            <span class="os-icon-glyph">📩</span>
+            <span>Correio</span>
+            <span class="badge-count" id="tab-inbox-badge" style="position:absolute; top:4px; right:10px;">2</span>
+          </button>
+          <button class="os-icon-btn" data-tab="ledger" onclick="switchOfficeTab('ledger')">
+            <span class="os-icon-glyph">🏦</span>
+            <span>BancoTech</span>
+          </button>
+          <button class="os-icon-btn" data-tab="store" onclick="switchOfficeTab('store')">
+            <span class="os-icon-glyph">🛒</span>
+            <span>ElectroShop</span>
+          </button>
+          <button class="os-icon-btn" data-tab="cases" onclick="switchOfficeTab('cases')">
+            <span class="os-icon-glyph">📋</span>
+            <span>Ordens (OS)</span>
+          </button>
+          <button class="os-icon-btn" data-tab="notepad" onclick="switchOfficeTab('notepad')">
+            <span class="os-icon-glyph">📝</span>
+            <span>Bloco de Notas</span>
+          </button>
+          <button class="os-icon-btn" data-tab="trash" onclick="switchOfficeTab('trash')">
+            <span class="os-icon-glyph">🗑️</span>
+            <span>Lixeira (<span id="trash-count">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- JANELA ATIVA DO SISTEMA -->
+        <div class="os-window">
+          <div class="os-win-titlebar">
+            <span id="os-win-title">📩 CorreioTech — Caixa de Entrada</span>
+            <button class="os-win-close" onclick="closeOffice()" title="Voltar para a bancada">✖</button>
+          </div>
+
+          <div class="office-body">
+            <!-- APP 1: CORREIO (CLIENTES + SPAMS) -->
+            <div class="tab-pane active" id="tab-inbox">
+              <div class="inbox-layout">
+                <div class="email-list" id="email-list"></div>
+                <div class="email-viewer" id="email-viewer"></div>
+              </div>
+            </div>
+
+            <!-- APP 2: ELECTROSHOP (LOJA VIRTUAL) -->
+            <div class="tab-pane" id="tab-store">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <h3 style="font-size:15px; color:#fff;">🛒 ElectroShop — Componentes &amp; Insumos</h3>
+                  <p style="font-size:12px; color:var(--text-muted);">Entrega imediata na sua bancada com débito automático no BancoTech.</p>
+                </div>
+                <div style="font-size:12px; color:#cbd5e1;">
+                  Estoque: <strong id="store-stock-summary">1x Fusível | 1x Cap.</strong>
+                </div>
+              </div>
+              <div class="store-grid" id="store-grid"></div>
+            </div>
+
+            <!-- APP 3: ORDENS DE SERVIÇO (SELEÇÃO DE CASOS) -->
+            <div class="tab-pane" id="tab-cases">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <div>
+                  <h3 style="font-size:15px; color:#fff;">📋 Prancheta de Ordens de Serviço</h3>
+                  <p style="font-size:12px; color:var(--text-muted);">Escolha qual equipamento colocar na bancada agora.</p>
+                </div>
+                <button class="btn-ui" onclick="resetSaveData()" style="font-size:12px; color:#fca5a5;">
+                  🗑️ Resetar Save
+                </button>
+              </div>
+              <div class="cases-grid" id="cases-grid"></div>
+            </div>
+
+            <!-- APP 4: BANCOTECH (EXTRATO) -->
+            <div class="tab-pane" id="tab-ledger">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:15px; color:#fff;">🏦 BancoTech — Internet Banking</h3>
+                <div class="money-pill">Saldo: <span id="bank-balance-display">R$ 150,00</span></div>
+              </div>
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Descrição</th>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- APP 5: BLOCO DE NOTAS (notas.txt) -->
+            <div class="tab-pane" id="tab-notepad">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:13px; color:#cbd5e1; font-weight:700;">📝 notas.txt — Anotações do Técnico (salvo automaticamente)</span>
+                <button class="btn-ui" onclick="clearNotepad()" style="font-size:11px; padding:4px 10px;">Limpar Notas</button>
+              </div>
+              <textarea id="os-notepad-text" class="notepad-area" oninput="saveNotepad()" placeholder="Anote aqui medições, suspeitas de curto, valores de resistores..."></textarea>
+            </div>
+
+            <!-- APP 6: LIXEIRA -->
+            <div class="tab-pane" id="tab-trash">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div>
+                  <h3 style="font-size:15px; color:#fff;">🗑️ Lixeira do Sistema</h3>
+                  <p style="font-size:12px; color:var(--text-muted);">E-mails de SPAM e mensagens descartadas.</p>
+                </div>
+                <button class="btn-ui" onclick="emptyTrash()" style="font-size:12px;">🧹 Esvaziar Lixeira</button>
+              </div>
+              <div id="trash-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA DE TAREFAS DO BANCADAOS -->
+      <div class="os-taskbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="os-start-pill">🪟 BancadaOS</span>
+          <span id="os-taskbar-active" style="color:#94a3b8;">CorreioTech</span>
+        </div>
         <div style="display:flex; align-items:center; gap:12px;">
-          <div class="money-pill">💰 <span id="office-money-display">R$ 150,00</span></div>
-          <button class="btn-ui" onclick="closeOffice()">✖ Fechar</button>
-        </div>
-      </div>
-
-      <div class="office-tabs">
-        <button class="office-tab-btn active" data-tab="inbox" onclick="switchOfficeTab('inbox')">
-          📩 Caixa de Entrada <span class="badge-count" id="tab-inbox-badge">2</span>
-        </button>
-        <button class="office-tab-btn" data-tab="store" onclick="switchOfficeTab('store')">
-          🛒 Loja Virtual (Peças)
-        </button>
-        <button class="office-tab-btn" data-tab="cases" onclick="switchOfficeTab('cases')">
-          🗂️ Seleção de Casos
-        </button>
-        <button class="office-tab-btn" data-tab="ledger" onclick="switchOfficeTab('ledger')">
-          📊 Extrato
-        </button>
-      </div>
-
-      <div class="office-body">
-        <!-- ABA 1: CAIXA DE ENTRADA -->
-        <div class="tab-pane active" id="tab-inbox">
-          <div class="inbox-layout">
-            <div class="email-list" id="email-list"></div>
-            <div class="email-viewer" id="email-viewer"></div>
-          </div>
-        </div>
-
-        <!-- ABA 2: LOJA VIRTUAL -->
-        <div class="tab-pane" id="tab-store">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-            <div>
-              <h3 style="font-size:15px; color:#fff;">🛒 Eletrônica Express — Peças de Reposição</h3>
-              <p style="font-size:12px; color:var(--text-muted);">Compre componentes com o saldo da oficina para manter seu estoque abastecido.</p>
-            </div>
-            <div style="font-size:12px; color:#cbd5e1;">
-              Estoque atual: <strong id="store-stock-summary">1x Fusível | 1x Capacitor</strong>
-            </div>
-          </div>
-          <div class="store-grid" id="store-grid"></div>
-        </div>
-
-        <!-- ABA 3: SELEÇÃO DE CASOS -->
-        <div class="tab-pane" id="tab-cases">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-            <div>
-              <h3 style="font-size:15px; color:#fff;">🗂️ Ordens de Serviço &amp; Campanha</h3>
-              <p style="font-size:12px; color:var(--text-muted);">Selecione qualquer placa disponível para colocar na bancada.</p>
-            </div>
-            <button class="btn-ui" onclick="resetSaveData()" style="font-size:12px; color:#fca5a5;">
-              🗑️ Resetar Progresso
-            </button>
-          </div>
-          <div class="cases-grid" id="cases-grid"></div>
-        </div>
-
-        <!-- ABA 4: EXTRATO FINANCEIRO -->
-        <div class="tab-pane" id="tab-ledger">
-          <h3 style="font-size:15px; color:#fff; margin-bottom:10px;">📊 Extrato Financeiro da Oficina</h3>
-          <table class="ledger-table">
-            <thead>
-              <tr>
-                <th>Descrição</th>
-                <th>Tipo</th>
-                <th>Valor</th>
-              </tr>
-            </thead>
-            <tbody id="ledger-tbody"></tbody>
-          </table>
+          <span class="money-pill" style="padding:3px 9px; font-size:12px;">💰 <span id="office-money-display">R$ 150,00</span></span>
+          <span id="os-clock" style="color:#cbd5e1; font-family:monospace;">19:52</span>
+          <button class="btn-ui" onclick="closeOffice()" style="padding:4px 10px; font-size:12px;">🔌 Voltar à Bancada</button>
         </div>
       </div>
     </div>
@@ -2719,6 +2844,27 @@
       { id: 'wick_8', name: 'Malha de Cobre (8 usos)', desc: 'Insumo para limpar solda velha e remover pontes de solda.', type: 'wick', qty: 8, price: 10, icon: '🧻' }
     ];
 
+    const SPAM_EMAILS = [
+      {
+        id: 'spam01',
+        sender: 'Príncipe Eletrônico',
+        subject: '👑 HERANÇA DE 5.000 CAPACITORES!!',
+        body: 'Caro técnico, sou o Príncipe da Ilha do Silício e tenho 5.000 capacitores 1000µF retidos na alfândega. Envie apenas 1 fusível 2A para liberar o contêiner e receba sua parte!!'
+      },
+      {
+        id: 'spam02',
+        sender: 'MegaTech Promo',
+        subject: '⚡ Aumente a voltagem do seu Multímetro em 1 clique!',
+        body: 'Cansado de medir só 12V? Baixe nosso firmware milagroso e transforme seu DMM-830 em um osciloscópio quântico! (Aviso: não nos responsabilizamos por fusíveis queimados).'
+      },
+      {
+        id: 'spam03',
+        sender: 'SoldaMágica.com',
+        subject: '🔥 Estanho Invisível que solda sozinho — 99% OFF!',
+        body: 'Chega de ferro de solda! Nosso estanho telepático se alinha sozinho nos pads sem nunca dar solda fria ou ponte de solda! Clique aqui antes que acabe!!'
+      }
+    ];
+
     /* ==========================================================================
        ESTADO GLOBAL DO SIMULADOR (ETAPA 03)
        ========================================================================== */
@@ -2737,7 +2883,9 @@
       partsCostThisCase: 0,
       completedCases: [],
       readEmails: ['os01'],
+      deletedSpams: [],
       selectedEmailId: 'os01',
+      notepadText: '=== BLOCO DE NOTAS DA OFICINA ===\n• Lembrar de sempre descarregar C1 antes de medir resistência!\n• R1 padrão: Marrom-Preto-Vermelho = 1 kΩ\n• Nunca medir tensão no modo Amperímetro (A DC)!',
       ledger: [
         { desc: 'Capital inicial da oficina', type: 'Entrada', amount: 150 }
       ],
@@ -4148,7 +4296,9 @@
           readEmails: state.readEmails,
           activeCaseId: state.activeCaseId,
           ledger: state.ledger,
-          mmFuseBlown: state.mmFuseBlown
+          mmFuseBlown: state.mmFuseBlown,
+          deletedSpams: state.deletedSpams,
+          notepadText: state.notepadText
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) { /* Ignora erro de storage se bloqueado */ }
@@ -4163,6 +4313,8 @@
         if (data.stock) state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 8, wick: 5, ...data.stock };
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
         if (Array.isArray(data.readEmails)) state.readEmails = data.readEmails;
+        if (Array.isArray(data.deletedSpams)) state.deletedSpams = data.deletedSpams;
+        if (typeof data.notepadText === 'string') state.notepadText = data.notepadText;
         if (Array.isArray(data.ledger)) state.ledger = data.ledger;
         if (typeof data.mmFuseBlown === 'boolean') state.mmFuseBlown = data.mmFuseBlown;
         if (data.activeCaseId && CASES.some(c => c.id === data.activeCaseId)) {
@@ -4177,6 +4329,7 @@
       state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 8, wick: 5 };
       state.completedCases = [];
       state.readEmails = ['os01'];
+      state.deletedSpams = [];
       state.selectedEmailId = 'os01';
       state.mmFuseBlown = false;
       state.ledger = [{ desc: 'Capital inicial da oficina', type: 'Entrada', amount: 150 }];
@@ -4187,21 +4340,28 @@
       renderOfficeStore();
       renderOfficeCases();
       renderOfficeLedger();
+      renderOfficeTrash();
       addLog('🗑️ Progresso da oficina resetado para o início.', 'warn');
     }
 
     function updateFinanceUI() {
       document.getElementById('money-display').textContent = formatBRL(state.money);
       document.getElementById('office-money-display').textContent = formatBRL(state.money);
+      const bankEl = document.getElementById('bank-balance-display');
+      if (bankEl) bankEl.textContent = formatBRL(state.money);
       document.getElementById('store-stock-summary').textContent =
         `${state.stock.fuse}x Fusível | ${state.stock.cap}x Cap. | ${state.stock.bridge}x Ponte | ${state.stock.tin}x Estanho | ${state.stock.wick}x Malha`;
 
       const unreadCount = CASES.filter(c => !state.readEmails.includes(c.id)).length;
       ['inbox-badge', 'tab-inbox-badge'].forEach(id => {
         const el = document.getElementById(id);
-        el.textContent = unreadCount;
-        el.classList.toggle('hidden', unreadCount === 0);
+        if (el) {
+          el.textContent = unreadCount;
+          el.classList.toggle('hidden', unreadCount === 0);
+        }
       });
+      const trashEl = document.getElementById('trash-count');
+      if (trashEl) trashEl.textContent = state.deletedSpams.length;
     }
 
     function openOffice(tab = 'inbox') {
@@ -4209,6 +4369,7 @@
       document.getElementById('office-modal').classList.add('open');
       switchOfficeTab(tab);
       updateFinanceUI();
+      updateOsClock();
     }
 
     function closeOffice() {
@@ -4216,17 +4377,53 @@
       document.getElementById('office-modal').classList.remove('open');
     }
 
+    const WIN_TITLES = {
+      inbox:   ['📩 CorreioTech — Caixa de Entrada', 'CorreioTech'],
+      ledger:  ['🏦 BancoTech — Internet Banking', 'BancoTech'],
+      store:   ['🛒 ElectroShop — Loja Virtual', 'ElectroShop'],
+      cases:   ['📋 Prancheta de Ordens de Serviço', 'Ordens (OS)'],
+      notepad: ['📝 Bloco de Notas — notas.txt', 'Bloco de Notas'],
+      trash:   ['🗑️ Lixeira do Sistema', 'Lixeira']
+    };
+
     function switchOfficeTab(tab) {
-      document.querySelectorAll('.office-tab-btn').forEach(b => {
+      document.querySelectorAll('.os-icon-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tab);
       });
       document.querySelectorAll('.tab-pane').forEach(p => {
         p.classList.toggle('active', p.id === `tab-${tab}`);
       });
+      if (WIN_TITLES[tab]) {
+        document.getElementById('os-win-title').textContent = WIN_TITLES[tab][0];
+        document.getElementById('os-taskbar-active').textContent = WIN_TITLES[tab][1];
+      }
       if (tab === 'inbox') renderOfficeInbox();
       if (tab === 'store') renderOfficeStore();
       if (tab === 'cases') renderOfficeCases();
       if (tab === 'ledger') renderOfficeLedger();
+      if (tab === 'trash') renderOfficeTrash();
+      if (tab === 'notepad') {
+        document.getElementById('os-notepad-text').value = state.notepadText || '';
+      }
+    }
+
+    function saveNotepad() {
+      state.notepadText = document.getElementById('os-notepad-text').value;
+      saveProgress();
+    }
+
+    function clearNotepad() {
+      state.notepadText = '';
+      document.getElementById('os-notepad-text').value = '';
+      saveProgress();
+    }
+
+    function updateOsClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const el = document.getElementById('os-clock');
+      if (el) el.textContent = `${hh}:${mm}`;
     }
 
     function renderOfficeLedger() {
@@ -4272,13 +4469,28 @@
         listEl.appendChild(btn);
       });
 
+      // E-mails de SPAM engraçadinhos
+      SPAM_EMAILS.filter(s => !state.deletedSpams.includes(s.id)).forEach(s => {
+        const btn = document.createElement('button');
+        btn.className = `email-item ${state.selectedEmailId === s.id ? 'selected' : ''}`;
+        btn.onclick = () => selectEmail(s.id);
+        btn.innerHTML = `
+          <div class="email-sender">
+            <span>${s.sender}</span>
+            <span class="email-status-pill" style="background:rgba(239,68,68,0.18); color:#fca5a5;">SPAM</span>
+          </div>
+          <div class="email-subject">${s.subject}</div>
+        `;
+        listEl.appendChild(btn);
+      });
+
       renderEmailViewer();
     }
 
-    function selectEmail(caseId) {
-      state.selectedEmailId = caseId;
-      if (!state.readEmails.includes(caseId)) {
-        state.readEmails.push(caseId);
+    function selectEmail(emailId) {
+      state.selectedEmailId = emailId;
+      if (emailId.startsWith('os') && !state.readEmails.includes(emailId)) {
+        state.readEmails.push(emailId);
         saveProgress();
       }
       playClick(500);
@@ -4287,11 +4499,34 @@
     }
 
     function renderEmailViewer() {
+      const viewer = document.getElementById('email-viewer');
+      const spam = SPAM_EMAILS.find(s => s.id === state.selectedEmailId && !state.deletedSpams.includes(s.id));
+      if (spam) {
+        viewer.innerHTML = `
+          <div>
+            <div class="email-meta">
+              <h3>${spam.subject}</h3>
+              <span><strong>De:</strong> ${spam.sender} &lt;nao-responda@spamtech.biz&gt;</span>
+              <span style="color:#fca5a5;"><strong>Classificação:</strong> Suspeita de SPAM / Golpe</span>
+            </div>
+            <div class="email-content" style="margin-top:14px;">
+              "${spam.body}"
+            </div>
+          </div>
+          <div class="email-footer">
+            <span style="font-size:12px; color:var(--text-muted);">Parece bom demais para ser verdade...</span>
+            <button class="btn-ui" style="color:#fca5a5; border-color:#ef4444;" onclick="deleteSpam('${spam.id}')">
+              🗑️ Mover para Lixeira
+            </button>
+          </div>
+        `;
+        return;
+      }
+
       const c = CASES.find(x => x.id === state.selectedEmailId) || CASES[0];
       const isDone = state.completedCases.includes(c.id);
       const isActive = state.activeCaseId === c.id;
 
-      const viewer = document.getElementById('email-viewer');
       viewer.innerHTML = `
         <div>
           <div class="email-meta">
@@ -4312,6 +4547,46 @@
           </button>
         </div>
       `;
+    }
+
+    function deleteSpam(spamId) {
+      if (!state.deletedSpams.includes(spamId)) {
+        state.deletedSpams.push(spamId);
+      }
+      state.selectedEmailId = 'os01';
+      playClick(380);
+      saveProgress();
+      updateFinanceUI();
+      renderOfficeInbox();
+    }
+
+    function renderOfficeTrash() {
+      const list = document.getElementById('trash-list');
+      list.innerHTML = '';
+      if (state.deletedSpams.length === 0) {
+        list.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">A Lixeira está vazia.</div>';
+        return;
+      }
+      state.deletedSpams.forEach(id => {
+        const s = SPAM_EMAILS.find(x => x.id === id);
+        if (!s) return;
+        const div = document.createElement('div');
+        div.className = 'email-item';
+        div.style.cursor = 'default';
+        div.innerHTML = `
+          <div class="email-sender"><span>${s.sender}</span><span class="email-status-pill" style="background:rgba(239,68,68,0.18); color:#fca5a5;">LIXO</span></div>
+          <div class="email-subject">${s.subject}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function emptyTrash() {
+      state.deletedSpams = [];
+      playClick(420);
+      saveProgress();
+      updateFinanceUI();
+      renderOfficeTrash();
     }
 
     function renderOfficeStore() {

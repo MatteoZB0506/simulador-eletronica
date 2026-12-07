@@ -1982,10 +1982,7 @@
         💰 <span id="money-display">R$ 150,00</span>
       </div>
       <button id="btn-office" class="btn-ui" onclick="openOffice('inbox')">
-        🏢 Oficina / Loja <span class="badge-count" id="inbox-badge">2</span>
-      </button>
-      <button class="btn-ui" onclick="openGuide('datasheets')">
-        📚 Datasheets &amp; Cores
+        💻 Computador <span class="badge-count" id="inbox-badge">2</span>
       </button>
       <button id="btn-tutorial-toggle" class="btn-ui active" onclick="toggleTutorial()">
         📘 Tutorial: ON
@@ -2463,6 +2460,10 @@
             <span class="os-icon-glyph">📋</span>
             <span>Ordens (OS)</span>
           </button>
+          <button class="os-icon-btn" data-tab="browser" onclick="switchOfficeTab('browser')">
+            <span class="os-icon-glyph">🌐</span>
+            <span>Navegador</span>
+          </button>
           <button class="os-icon-btn" data-tab="notepad" onclick="switchOfficeTab('notepad')">
             <span class="os-icon-glyph">📝</span>
             <span>Bloco de Notas</span>
@@ -2555,6 +2556,63 @@
               </div>
               <div id="trash-list" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
+
+            <!-- APP 7: NAVEGADOR (BIBLIOTECA DE DATASHEETS) -->
+            <div class="tab-pane" id="tab-browser">
+              <div style="background:#0d1117; border:1px solid #334155; border-radius:8px; padding:8px 12px; display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+                <span style="font-size:12px; color:#4ade80; font-family:monospace;">🔒 https://datalib.tech/</span>
+                <input id="browser-search" type="text" oninput="renderBrowserDatasheets()" placeholder="🔍 Pesquisar componente, código (ex: KBP206, F1, 1000µF)..." style="flex:1; min-width:180px; background:#1e293b; border:1px solid #475569; border-radius:6px; padding:6px 10px; color:#fff; font-size:12.5px; outline:none;" />
+              </div>
+
+              <div id="browser-cats" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+                <button class="btn-ui active" data-cat="Todos" onclick="setBrowserCat('Todos', this)" style="padding:5px 10px; font-size:12px;">📚 Todos</button>
+                <button class="btn-ui" data-cat="Proteção" onclick="setBrowserCat('Proteção', this)" style="padding:5px 10px; font-size:12px;">⚡ Proteção</button>
+                <button class="btn-ui" data-cat="Semicondutores" onclick="setBrowserCat('Semicondutores', this)" style="padding:5px 10px; font-size:12px;">🔲 Semicondutores</button>
+                <button class="btn-ui" data-cat="Capacitores" onclick="setBrowserCat('Capacitores', this)" style="padding:5px 10px; font-size:12px;">🔋 Capacitores</button>
+                <button class="btn-ui" data-cat="Resistores" onclick="setBrowserCat('Resistores', this)" style="padding:5px 10px; font-size:12px;">〰️ Resistores</button>
+              </div>
+
+              <div id="browser-res-calc" class="res-calc-box" style="display:none;">
+                <div style="font-size:12.5px; color:#fff; font-weight:700;">🧮 Calculadora de Resistores (4 Faixas):</div>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <select id="rc-b1" class="res-calc-select" onchange="calcResistorColor()">
+                    <option value="1" selected>1 - Marrom</option>
+                    <option value="2">2 - Vermelho</option>
+                    <option value="3">3 - Laranja</option>
+                    <option value="4">4 - Amarelo</option>
+                    <option value="5">5 - Verde</option>
+                    <option value="6">6 - Azul</option>
+                    <option value="7">7 - Violeta</option>
+                    <option value="8">8 - Cinza</option>
+                    <option value="9">9 - Branco</option>
+                  </select>
+                  <select id="rc-b2" class="res-calc-select" onchange="calcResistorColor()">
+                    <option value="0" selected>0 - Preto</option>
+                    <option value="1">1 - Marrom</option>
+                    <option value="2">2 - Vermelho</option>
+                    <option value="3">3 - Laranja</option>
+                    <option value="4">4 - Amarelo</option>
+                    <option value="5">5 - Verde</option>
+                    <option value="6">6 - Azul</option>
+                    <option value="7">7 - Violeta</option>
+                    <option value="8">8 - Cinza</option>
+                    <option value="9">9 - Branco</option>
+                  </select>
+                  <select id="rc-mult" class="res-calc-select" onchange="calcResistorColor()">
+                    <option value="1">×1 Ω (Preto)</option>
+                    <option value="10">×10 Ω (Marrom)</option>
+                    <option value="100" selected>×100 Ω (Vermelho)</option>
+                    <option value="1000">×1 kΩ (Laranja)</option>
+                    <option value="10000">×10 kΩ (Amarelo)</option>
+                    <option value="100000">×100 kΩ (Verde)</option>
+                    <option value="1000000">×1 MΩ (Azul)</option>
+                  </select>
+                </div>
+                <div id="rc-result" style="font-family:monospace; font-size:15px; font-weight:800; color:#4ade80;">= 1.00 kΩ (±5%)</div>
+              </div>
+
+              <div class="datasheet-grid" id="browser-results"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -2569,122 +2627,6 @@
           <span class="money-pill" style="padding:3px 9px; font-size:12px;">💰 <span id="office-money-display">R$ 150,00</span></span>
           <span id="os-clock" style="color:#cbd5e1; font-family:monospace;">19:52</span>
           <button class="btn-ui" onclick="closeOffice()" style="padding:4px 10px; font-size:12px;">🔌 Voltar à Bancada</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE DATASHEETS E TABELA DE CORES DE RESISTORES -->
-  <div id="guide-modal">
-    <div class="office-card">
-      <div class="office-header">
-        <h2>📚 Manual Técnico — Datasheets &amp; Código de Cores</h2>
-        <button class="btn-ui" onclick="closeGuide()">✖ Fechar</button>
-      </div>
-
-      <div class="office-tabs">
-        <button class="office-tab-btn active" data-gtab="datasheets" onclick="switchGuideTab('datasheets')">
-          📄 Datasheets dos Componentes
-        </button>
-        <button class="office-tab-btn" data-gtab="resistors" onclick="switchGuideTab('resistors')">
-          🎨 Tabela de Cores (Resistores)
-        </button>
-      </div>
-
-      <div class="office-body">
-        <div class="tab-pane active" id="gtab-datasheets">
-          <div class="datasheet-grid">
-            <div class="ds-card">
-              <h4>⚡ Fusível de Vidro 2A (F1)</h4>
-              • <strong>Função:</strong> Proteção contra sobrecorrente na entrada AC.<br>
-              • <strong>Polaridade:</strong> Não possui.<br>
-              • <strong>Teste (Multímetro):</strong> Continuidade/Ω deve dar <code>&lt; 1 Ω</code> (bipa). Se der <code>OL</code>, está rompido.
-            </div>
-            <div class="ds-card">
-              <h4>🔲 Ponte Retificadora KBP206 (BR1)</h4>
-              • <strong>Função:</strong> Converte 127V AC em DC pulsante.<br>
-              • <strong>Pinagem:</strong> Pinos <code>~</code> na entrada AC; pino <code>+</code> no barramento <code>+12V</code>; pino <code>−</code> no <code>GND</code>.<br>
-              • <strong>Atenção:</strong> Soldar o pino <code>+</code> no lado AC causa curto imediato!
-            </div>
-            <div class="ds-card">
-              <h4>🔋 Capacitor Eletrolítico 1000µF 25V (C1)</h4>
-              • <strong>Função:</strong> Filtra e estabiliza a tensão DC.<br>
-              • <strong>Polaridade:</strong> <strong>POLARIZADO!</strong> A faixa branca lateral indica o pino <code>− (GND)</code>.<br>
-              • <strong>Risco:</strong> Retém carga (<code>12V</code>) se não houver carga/LED para descarregar. Inverter explode!
-            </div>
-            <div class="ds-card">
-              <h4>〰️ Resistor 1kΩ 1/4W (R1)</h4>
-              • <strong>Função:</strong> Limita a corrente que passa pelo LED1.<br>
-              • <strong>Polaridade:</strong> Não possui.<br>
-              • <strong>Código 4 Faixas:</strong> Marrom (1) · Preto (0) · Vermelho (×100) · Dourado (±5%) = <code>1.000 Ω (1 kΩ)</code>.
-            </div>
-            <div class="ds-card">
-              <h4>🟢 LED Verde 5mm (LED1)</h4>
-              • <strong>Função:</strong> Indicador visual de saída +12V ativa.<br>
-              • <strong>Polaridade:</strong> <strong>POLARIZADO!</strong> Anodo (<code>+</code>) no pad central após R1; Catodo (<code>−</code>) no <code>GND</code>.<br>
-              • <strong>Obs:</strong> Se soldado invertido, não acende.
-            </div>
-          </div>
-        </div>
-
-        <div class="tab-pane" id="gtab-resistors">
-          <div class="res-calc-box">
-            <div style="font-size:13px; color:#fff; font-weight:700;">🧮 Calculadora Rápida (4 Faixas):</div>
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <select id="rc-b1" class="res-calc-select" onchange="calcResistorColor()">
-                <option value="1" selected>1 - Marrom</option>
-                <option value="2">2 - Vermelho</option>
-                <option value="3">3 - Laranja</option>
-                <option value="4">4 - Amarelo</option>
-                <option value="5">5 - Verde</option>
-                <option value="6">6 - Azul</option>
-                <option value="7">7 - Violeta</option>
-                <option value="8">8 - Cinza</option>
-                <option value="9">9 - Branco</option>
-              </select>
-              <select id="rc-b2" class="res-calc-select" onchange="calcResistorColor()">
-                <option value="0" selected>0 - Preto</option>
-                <option value="1">1 - Marrom</option>
-                <option value="2">2 - Vermelho</option>
-                <option value="3">3 - Laranja</option>
-                <option value="4">4 - Amarelo</option>
-                <option value="5">5 - Verde</option>
-                <option value="6">6 - Azul</option>
-                <option value="7">7 - Violeta</option>
-                <option value="8">8 - Cinza</option>
-                <option value="9">9 - Branco</option>
-              </select>
-              <select id="rc-mult" class="res-calc-select" onchange="calcResistorColor()">
-                <option value="1">×1 Ω (Preto)</option>
-                <option value="10">×10 Ω (Marrom)</option>
-                <option value="100" selected>×100 Ω (Vermelho)</option>
-                <option value="1000">×1 kΩ (Laranja)</option>
-                <option value="10000">×10 kΩ (Amarelo)</option>
-                <option value="100000">×100 kΩ (Verde)</option>
-                <option value="1000000">×1 MΩ (Azul)</option>
-              </select>
-            </div>
-            <div id="rc-result" style="font-family:monospace; font-size:16px; font-weight:800; color:#4ade80;">= 1.00 kΩ (±5%)</div>
-          </div>
-
-          <table class="color-table">
-            <thead>
-              <tr><th>Cor</th><th>Dígito (1ª/2ª Faixa)</th><th>Multiplicador (3ª Faixa)</th><th>Tolerância</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><span class="color-swatch" style="background:#111827;"></span>Preto</td><td>0</td><td>×1 Ω</td><td>—</td></tr>
-              <tr><td><span class="color-swatch" style="background:#78350f;"></span>Marrom</td><td>1</td><td>×10 Ω</td><td>±1%</td></tr>
-              <tr><td><span class="color-swatch" style="background:#dc2626;"></span>Vermelho</td><td>2</td><td>×100 Ω</td><td>±2%</td></tr>
-              <tr><td><span class="color-swatch" style="background:#f97316;"></span>Laranja</td><td>3</td><td>×1 kΩ</td><td>—</td></tr>
-              <tr><td><span class="color-swatch" style="background:#eab308;"></span>Amarelo</td><td>4</td><td>×10 kΩ</td><td>—</td></tr>
-              <tr><td><span class="color-swatch" style="background:#16a34a;"></span>Verde</td><td>5</td><td>×100 kΩ</td><td>±0.5%</td></tr>
-              <tr><td><span class="color-swatch" style="background:#2563eb;"></span>Azul</td><td>6</td><td>×1 MΩ</td><td>±0.25%</td></tr>
-              <tr><td><span class="color-swatch" style="background:#9333ea;"></span>Violeta</td><td>7</td><td>×10 MΩ</td><td>±0.1%</td></tr>
-              <tr><td><span class="color-swatch" style="background:#6b7280;"></span>Cinza</td><td>8</td><td>—</td><td>—</td></tr>
-              <tr><td><span class="color-swatch" style="background:#f8fafc;"></span>Branco</td><td>9</td><td>—</td><td>—</td></tr>
-              <tr><td><span class="color-swatch" style="background:#d97706;"></span>Dourado</td><td>—</td><td>×0.1 Ω</td><td>±5%</td></tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </div>
@@ -4474,6 +4416,7 @@
       ledger:  ['🏦 BancoTech — Internet Banking', 'BancoTech'],
       store:   ['🛒 ElectroShop — Loja Virtual', 'ElectroShop'],
       cases:   ['📋 Prancheta de Ordens de Serviço', 'Ordens (OS)'],
+      browser: ['🌐 DataLib — Biblioteca de Datasheets', 'Navegador'],
       notepad: ['📝 Bloco de Notas — notas.txt', 'Bloco de Notas'],
       trash:   ['🗑️ Lixeira do Sistema', 'Lixeira']
     };
@@ -4494,6 +4437,7 @@
       if (tab === 'cases') renderOfficeCases();
       if (tab === 'ledger') renderOfficeLedger();
       if (tab === 'trash') renderOfficeTrash();
+      if (tab === 'browser') renderBrowserDatasheets();
       if (tab === 'notepad') {
         document.getElementById('os-notepad-text').value = state.notepadText || '';
       }
@@ -4858,25 +4802,88 @@
     }
 
     /* ==========================================================================
-       MANUAL TÉCNICO: DATASHEETS & CALCULADORA DE RESISTORES
+       NAVEGADOR DATALIB: BIBLIOTECA DE DATASHEETS & CALCULADORA DE RESISTORES
        ========================================================================== */
-    function openGuide(tab = 'datasheets') {
-      playClick(520);
-      document.getElementById('guide-modal').classList.add('open');
-      switchGuideTab(tab);
+    const DATASHEET_LIBRARY = [
+      {
+        id: 'ds_f1',
+        cat: 'Proteção',
+        title: '⚡ Fusível de Vidro 2A (F1)',
+        keywords: 'fusivel f1 2a vidro protecao ac',
+        body: '• <strong>Função:</strong> Proteção contra sobrecorrente na entrada AC (250V / 2A).<br>• <strong>Polaridade:</strong> Não possui.<br>• <strong>Teste (Multímetro):</strong> Continuidade/Ω deve dar <code>&lt; 1 Ω</code> (bipa). Se der <code>OL</code>, está rompido.'
+      },
+      {
+        id: 'ds_br1',
+        cat: 'Semicondutores',
+        title: '🔲 Ponte Retificadora KBP206 (BR1)',
+        keywords: 'ponte retificadora kbp206 br1 diodo ac dc',
+        body: '• <strong>Função:</strong> Converte 127V AC em DC pulsante (600V / 2A).<br>• <strong>Pinagem:</strong> Pinos <code>~</code> na entrada AC; pino <code>+</code> no barramento <code>+12V</code>; pino <code>−</code> no <code>GND</code>.<br>• <strong>Atenção:</strong> Soldar invertido fecha curto imediato!'
+      },
+      {
+        id: 'ds_led1',
+        cat: 'Semicondutores',
+        title: '🟢 LED Verde 5mm (LED1)',
+        keywords: 'led verde led1 diodo emissor anodo catodo',
+        body: '• <strong>Função:</strong> Indicador visual de saída +12V ativa (~2,1V Vf).<br>• <strong>Polaridade:</strong> <strong>POLARIZADO!</strong> Anodo (<code>+</code>) após R1; Catodo (<code>−</code>) no <code>GND</code>.<br>• <strong>Obs:</strong> Se soldado invertido, não acende.'
+      },
+      {
+        id: 'ds_c1',
+        cat: 'Capacitores',
+        title: '🔋 Capacitor Eletrolítico 1000µF 25V (C1)',
+        keywords: 'capacitor eletrolitico 1000uf 25v c1 filtro polarizado carga',
+        body: '• <strong>Função:</strong> Filtra e estabiliza a tensão DC.<br>• <strong>Polaridade:</strong> <strong>POLARIZADO!</strong> Faixa branca lateral indica o pino <code>− (GND)</code>.<br>• <strong>Risco:</strong> Retém carga (<code>12V</code>) se não houver carga para drenar. Inverter explode!'
+      },
+      {
+        id: 'ds_r1',
+        cat: 'Resistores',
+        title: '〰️ Resistor 1kΩ 1/4W (R1)',
+        keywords: 'resistor 1k 1000 r1 marrom preto vermelho dourado',
+        body: '• <strong>Função:</strong> Limita a corrente que passa pelo LED1.<br>• <strong>Polaridade:</strong> Não possui.<br>• <strong>Código 4 Faixas:</strong> Marrom (1) · Preto (0) · Vermelho (×100) · Dourado (±5%) = <code>1.000 Ω (1 kΩ)</code>.'
+      }
+    ];
+
+    let activeBrowserCat = 'Todos';
+
+    function setBrowserCat(cat, btnEl) {
+      activeBrowserCat = cat;
+      document.querySelectorAll('#browser-cats .btn-ui').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      playClick(480);
+      renderBrowserDatasheets();
     }
 
-    function closeGuide() {
-      playClick(420);
-      document.getElementById('guide-modal').classList.remove('open');
-    }
+    function renderBrowserDatasheets() {
+      const q = (document.getElementById('browser-search')?.value || '').trim().toLowerCase();
+      const grid = document.getElementById('browser-results');
+      if (!grid) return;
 
-    function switchGuideTab(tab) {
-      document.querySelectorAll('#guide-modal .office-tab-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.gtab === tab);
+      const calcBox = document.getElementById('browser-res-calc');
+      if (calcBox) {
+        calcBox.style.display = (activeBrowserCat === 'Todos' || activeBrowserCat === 'Resistores' || q.includes('res') || q.includes('cor')) ? 'flex' : 'none';
+      }
+
+      const items = DATASHEET_LIBRARY.filter(ds => {
+        const matchCat = activeBrowserCat === 'Todos' || ds.cat === activeBrowserCat;
+        const matchText = !q || ds.title.toLowerCase().includes(q) || ds.keywords.includes(q) || ds.cat.toLowerCase().includes(q);
+        return matchCat && matchText;
       });
-      document.getElementById('gtab-datasheets').classList.toggle('active', tab === 'datasheets');
-      document.getElementById('gtab-resistors').classList.toggle('active', tab === 'resistors');
+
+      grid.innerHTML = '';
+      if (items.length === 0) {
+        grid.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">Nenhum datasheet encontrado para esta busca.</div>';
+        return;
+      }
+
+      items.forEach(ds => {
+        const card = document.createElement('div');
+        card.className = 'ds-card';
+        card.innerHTML = `
+          <div style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:4px;">${ds.cat}</div>
+          <h4>${ds.title}</h4>
+          ${ds.body}
+        `;
+        grid.appendChild(card);
+      });
     }
 
     function calcResistorColor() {

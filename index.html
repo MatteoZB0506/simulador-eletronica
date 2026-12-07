@@ -2682,6 +2682,22 @@
         initialPadStatus: { BR1: 'cold_solder' },
         tutorialDefault: false,
         summaryHtml: '• <strong>Diagnóstico:</strong> A ponte <code>BR1</code> apresentava <strong>Solda Fria / Trincada</strong> (aspecto opaco/esbranquiçado), interrompendo a alimentação sem queimar nenhum componente.<br>• <strong>Lição:</strong> Inspecione os pads! Nem todo defeito exige trocar peças — às vezes basta refazer a solda!'
+      },
+      {
+        id: 'os07',
+        code: 'OS #007',
+        title: 'Fonte 12V Portão (Carla Dias)',
+        client: 'Carla Dias — Condomínio Solar',
+        subject: 'Luzinha verde queimou e tomei um choque leve ao abrir!',
+        emailBody: 'Oi técnico! A fonte do módulo do portão parou de acender o LED verde depois de um pico. Quando abri pra olhar, encostei sem querer atrás da placa e senti um estalo! Dá uma olhada com cuidado.',
+        reward: 115,
+        initialF1: 'good',
+        initialBr1: 'good',
+        initialC1: 'good',
+        initialR1: 'good',
+        initialLed1: 'blown',
+        tutorialDefault: false,
+        summaryHtml: '• <strong>Diagnóstico:</strong> O <code>LED1</code> queimou, eliminando o caminho de descarga do capacitor <code>C1</code>, que ficou retendo <code>12,0 V</code>.<br>• <strong>Lição:</strong> Sempre verifique se há tensão residual no capacitor antes de medir resistência ou soldar!'
       }
     ];
 
@@ -4406,9 +4422,14 @@
       state.solderDraft = null;
       document.getElementById('solder-modal').classList.remove('open');
       state.polarityMarked = (c.id === 'os01' || c.id === 'os02') ? true : Math.random() < 0.5;
-      // Capacitor íntegro sem caminho de descarga pelo LED pode chegar carregado aleatoriamente
+      // Capacitor íntegro sem caminho de descarga pelo LED chega 100% carregado (12V);
+      // com LED intacto, ainda pode ter carga residual (~4.5V) em 50% dos casos
       const noBleedPath = (state.r1 !== 'good' || state.led1 !== 'good');
-      state.capCharge = (state.c1 === 'good' && noBleedPath && Math.random() < 0.75) ? 11.8 : 0;
+      if (state.c1 === 'good') {
+        state.capCharge = noBleedPath ? 12.0 : (Math.random() < 0.5 ? 4.5 : 0);
+      } else {
+        state.capCharge = 0;
+      }
       state.dirt = {
         F1: false,
         BR1: c.initialBr1 === 'shorted',

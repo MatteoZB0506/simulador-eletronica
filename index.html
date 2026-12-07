@@ -1274,14 +1274,15 @@
       line-height: 1;
     }
 
-    /* Barra de Abas do Navegador (CorreioTech | ElectroShop | DataLib | BancoTech) */
+    /* Barra de Abas Estilo Google Chrome */
     .browser-tabstrip {
       background: #0b111b;
       border-bottom: 1px solid #263244;
       padding: 6px 10px 0 10px;
       display: none;
-      gap: 5px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
     }
     .browser-tabstrip.visible {
       display: flex;
@@ -1291,14 +1292,16 @@
       color: #94a3b8;
       border: 1px solid #263244;
       border-bottom: none;
-      border-radius: 7px 7px 0 0;
-      padding: 6px 12px;
-      font-size: 12px;
+      border-radius: 8px 8px 0 0;
+      padding: 6px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 170px;
+      white-space: nowrap;
       transition: all 0.12s;
     }
     .browser-tab:hover {
@@ -1310,6 +1313,64 @@
       color: #38bdf8;
       border-color: #3b82f6;
       box-shadow: inset 0 2px 0 #38bdf8;
+    }
+    .btab-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btab-close {
+      font-size: 12px;
+      color: #64748b;
+      padding: 0 3px;
+      border-radius: 4px;
+      line-height: 1;
+    }
+    .btab-close:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+    .btab-add {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .btab-add:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+    .chrome-navbar {
+      background: #131822;
+      border-bottom: 1px solid #263244;
+      padding: 6px 12px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .chrome-navbar.visible {
+      display: flex;
+    }
+    .chrome-url-pill {
+      flex: 1;
+      background: #0d1117;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: monospace;
+      font-size: 11.5px;
+      color: #4ade80;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .os-taskbar {
@@ -2519,15 +2580,44 @@
             <button class="os-win-close" onclick="closeOffice()" title="Voltar para a bancada">✖</button>
           </div>
 
-          <!-- ABAS DO NAVEGADOR WEB INTEGRADO -->
-          <div class="browser-tabstrip visible" id="browser-tabstrip">
-            <button class="browser-tab active" data-btab="inbox" onclick="switchOfficeTab('inbox')">📩 CorreioTech</button>
-            <button class="browser-tab" data-btab="store" onclick="switchOfficeTab('store')">🛒 ElectroShop</button>
-            <button class="browser-tab" data-btab="browser" onclick="switchOfficeTab('browser')">📚 DataLib (Wiki)</button>
-            <button class="browser-tab" data-btab="ledger" onclick="switchOfficeTab('ledger')">🏦 BancoTech</button>
+          <!-- ABAS ESTILO GOOGLE CHROME (DINÂMICAS: +, ×, MÚLTIPLAS ABAS) -->
+          <div class="browser-tabstrip visible" id="browser-tabstrip"></div>
+          <div class="chrome-navbar visible" id="chrome-navbar">
+            <button class="btn-ui" onclick="navigateCurrentTab('newtab')" title="Página Inicial / Nova Guia" style="padding:3px 8px; font-size:12px;">🏠</button>
+            <div class="chrome-url-pill" id="chrome-url-bar">🔒 https://correio.tech/caixa-de-entrada</div>
           </div>
 
           <div class="office-body">
+            <!-- APP 0: NOVA GUIA (FAVORITOS DO CHROME) -->
+            <div class="tab-pane" id="tab-newtab">
+              <div style="text-align:center; padding:18px 10px;">
+                <h3 style="font-size:18px; color:#fff; margin-bottom:6px;">🌐 TechWeb — Nova Guia</h3>
+                <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:20px;">Escolha um site favorito ou abra várias abas ao mesmo tempo usando o <strong>+</strong>.</p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; max-width:620px; margin:0 auto;">
+                  <button class="store-card" style="cursor:pointer; align-items:center; text-align:center;" onclick="navigateCurrentTab('inbox')">
+                    <span style="font-size:28px;">📩</span>
+                    <h4>CorreioTech</h4>
+                    <p>Pedidos &amp; Clientes</p>
+                  </button>
+                  <button class="store-card" style="cursor:pointer; align-items:center; text-align:center;" onclick="navigateCurrentTab('store')">
+                    <span style="font-size:28px;">🛒</span>
+                    <h4>ElectroShop</h4>
+                    <p>Comprar Peças &amp; Insumos</p>
+                  </button>
+                  <button class="store-card" style="cursor:pointer; align-items:center; text-align:center;" onclick="navigateCurrentTab('browser')">
+                    <span style="font-size:28px;">📚</span>
+                    <h4>DataLib Wiki</h4>
+                    <p>Datasheets &amp; Pinouts</p>
+                  </button>
+                  <button class="store-card" style="cursor:pointer; align-items:center; text-align:center;" onclick="navigateCurrentTab('ledger')">
+                    <span style="font-size:28px;">🏦</span>
+                    <h4>BancoTech</h4>
+                    <p>Saldo &amp; Extrato</p>
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <!-- APP 1: CORREIO (CLIENTES + SPAMS) -->
             <div class="tab-pane active" id="tab-inbox">
               <div class="inbox-layout">
@@ -4468,42 +4558,194 @@
       trash:   ['🗑️ Lixeira do Sistema', 'Lixeira']
     };
 
-    const WEB_TABS = ['inbox', 'store', 'browser', 'ledger'];
+    const WEB_TABS = ['inbox', 'store', 'browser', 'ledger', 'newtab'];
+    let browserTabs = [
+      { id: 1, type: 'inbox', title: 'CorreioTech', icon: '📩' },
+      { id: 2, type: 'browser', title: 'DataLib Wiki', icon: '📚', dsId: null, cat: 'Todos', query: '' }
+    ];
+    let activeChromeTabId = 1;
+    let nextChromeTabId = 3;
+    let currentOfficeMode = 'inbox'; // 'web' | 'cases' | 'notepad' | 'trash'
 
-    function switchOfficeTab(tab) {
+    function getActiveChromeTab() {
+      return browserTabs.find(t => t.id === activeChromeTabId) || browserTabs[0];
+    }
+
+    function getTabUrl(tab) {
+      if (!tab) return 'techweb://nova-guia';
+      if (tab.type === 'inbox') return 'https://correio.tech/caixa-de-entrada';
+      if (tab.type === 'store') return 'https://electroshop.tech/catalogo';
+      if (tab.type === 'ledger') return 'https://bancotech.com.br/extrato';
+      if (tab.type === 'newtab') return 'techweb://nova-guia';
+      if (tab.type === 'browser') {
+        if (tab.dsId) {
+          const ds = DATASHEET_LIBRARY.find(d => d.id === tab.dsId);
+          if (ds) return `https://datalib.tech/ds/${ds.slug}`;
+        }
+        return 'https://datalib.tech/componentes';
+      }
+      return 'techweb://nova-guia';
+    }
+
+    function renderChromeBar() {
+      const strip = document.getElementById('browser-tabstrip');
+      const navbar = document.getElementById('chrome-navbar');
+      const urlBar = document.getElementById('chrome-url-bar');
+      const isWeb = currentOfficeMode === 'web';
+
+      if (strip) strip.classList.toggle('visible', isWeb);
+      if (navbar) navbar.classList.toggle('visible', isWeb);
+      if (!isWeb || !strip) return;
+
+      strip.innerHTML = '';
+      browserTabs.forEach(t => {
+        const btn = document.createElement('div');
+        btn.className = `browser-tab ${t.id === activeChromeTabId ? 'active' : ''}`;
+        btn.onclick = () => activateBrowserTab(t.id);
+        btn.innerHTML = `
+          <span>${t.icon}</span>
+          <span class="btab-title">${t.title}</span>
+          <span class="btab-close" onclick="closeBrowserTab(${t.id}, event)" title="Fechar aba">×</span>
+        `;
+        strip.appendChild(btn);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btab-add';
+      addBtn.textContent = '+';
+      addBtn.title = 'Nova Guia';
+      addBtn.onclick = () => addBrowserTab('newtab');
+      strip.appendChild(addBtn);
+
+      const cur = getActiveChromeTab();
+      if (urlBar && cur) urlBar.textContent = `🔒 ${getTabUrl(cur)}`;
+    }
+
+    function addBrowserTab(type = 'newtab', opts = {}) {
+      const meta = {
+        newtab:  { title: 'Nova Guia', icon: '🌐' },
+        inbox:   { title: 'CorreioTech', icon: '📩' },
+        store:   { title: 'ElectroShop', icon: '🛒' },
+        browser: { title: 'DataLib Wiki', icon: '📚' },
+        ledger:  { title: 'BancoTech', icon: '🏦' }
+      };
+      const m = meta[type] || meta.newtab;
+      const newTab = {
+        id: nextChromeTabId++,
+        type,
+        title: m.title,
+        icon: m.icon,
+        dsId: opts.dsId || null,
+        cat: opts.cat || 'Todos',
+        query: opts.query || ''
+      };
+      if (type === 'browser' && newTab.dsId) {
+        const ds = DATASHEET_LIBRARY.find(d => d.id === newTab.dsId);
+        if (ds) newTab.title = ds.title.replace(/^[^\w\s]+\s*/, '').slice(0, 18);
+      }
+      browserTabs.push(newTab);
+      playClick(540);
+      activateBrowserTab(newTab.id);
+    }
+
+    function activateBrowserTab(tabId) {
+      const tab = browserTabs.find(t => t.id === tabId);
+      if (!tab) return;
+      activeChromeTabId = tabId;
+      currentOfficeMode = 'web';
+
+      if (tab.type === 'browser') {
+        activeDatasheetId = tab.dsId || null;
+        activeBrowserCat = tab.cat || 'Todos';
+        const searchEl = document.getElementById('browser-search');
+        if (searchEl) searchEl.value = tab.query || '';
+      }
+      renderActiveOfficeView();
+    }
+
+    function closeBrowserTab(tabId, e) {
+      if (e) e.stopPropagation();
+      if (browserTabs.length <= 1) {
+        navigateCurrentTab('newtab');
+        return;
+      }
+      const idx = browserTabs.findIndex(t => t.id === tabId);
+      browserTabs = browserTabs.filter(t => t.id !== tabId);
+      if (activeChromeTabId === tabId) {
+        const next = browserTabs[Math.max(0, idx - 1)];
+        activeChromeTabId = next.id;
+      }
+      playClick(400);
+      activateBrowserTab(activeChromeTabId);
+    }
+
+    function navigateCurrentTab(type, opts = {}) {
+      const tab = getActiveChromeTab();
+      if (!tab) return;
+      const meta = {
+        newtab:  { title: 'Nova Guia', icon: '🌐' },
+        inbox:   { title: 'CorreioTech', icon: '📩' },
+        store:   { title: 'ElectroShop', icon: '🛒' },
+        browser: { title: 'DataLib Wiki', icon: '📚' },
+        ledger:  { title: 'BancoTech', icon: '🏦' }
+      };
+      const m = meta[type] || meta.newtab;
+      tab.type = type;
+      tab.title = m.title;
+      tab.icon = m.icon;
+      tab.dsId = opts.dsId || null;
+      tab.cat = opts.cat || 'Todos';
+      tab.query = opts.query || '';
+      activateBrowserTab(tab.id);
+    }
+
+    function renderActiveOfficeView() {
+      const isWeb = currentOfficeMode === 'web';
+      const activePane = isWeb ? (getActiveChromeTab()?.type || 'newtab') : currentOfficeMode;
+
       document.querySelectorAll('.os-icon-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tab);
+        b.classList.toggle('active', b.dataset.tab === activePane);
       });
       document.querySelectorAll('.tab-pane').forEach(p => {
-        p.classList.toggle('active', p.id === `tab-${tab}`);
+        p.classList.toggle('active', p.id === `tab-${activePane}`);
       });
 
-      const isWeb = WEB_TABS.includes(tab);
-      const strip = document.getElementById('browser-tabstrip');
-      if (strip) {
-        strip.classList.toggle('visible', isWeb);
-        strip.querySelectorAll('.browser-tab').forEach(b => {
-          b.classList.toggle('active', b.dataset.btab === tab);
-        });
+      renderChromeBar();
+
+      if (isWeb) {
+        const tab = getActiveChromeTab();
+        document.getElementById('os-win-title').textContent = `🌐 Google TechWeb — ${tab ? tab.title : 'Navegador'}`;
+        document.getElementById('os-taskbar-active').textContent = `Navegador (${browserTabs.length} abas)`;
+      } else if (WIN_TITLES[activePane]) {
+        document.getElementById('os-win-title').textContent = WIN_TITLES[activePane][0];
+        document.getElementById('os-taskbar-active').textContent = WIN_TITLES[activePane][1];
       }
 
-      if (WIN_TITLES[tab]) {
-        document.getElementById('os-win-title').textContent = isWeb
-          ? `🌐 Navegador TechWeb — ${WIN_TITLES[tab][1]}`
-          : WIN_TITLES[tab][0];
-        document.getElementById('os-taskbar-active').textContent = isWeb
-          ? `Navegador (${WIN_TITLES[tab][1]})`
-          : WIN_TITLES[tab][1];
-      }
-      if (tab === 'inbox') renderOfficeInbox();
-      if (tab === 'store') renderOfficeStore();
-      if (tab === 'cases') renderOfficeCases();
-      if (tab === 'ledger') renderOfficeLedger();
-      if (tab === 'trash') renderOfficeTrash();
-      if (tab === 'browser') renderBrowserDatasheets();
-      if (tab === 'notepad') {
+      if (activePane === 'inbox') renderOfficeInbox();
+      if (activePane === 'store') renderOfficeStore();
+      if (activePane === 'cases') renderOfficeCases();
+      if (activePane === 'ledger') renderOfficeLedger();
+      if (activePane === 'trash') renderOfficeTrash();
+      if (activePane === 'browser') renderBrowserDatasheets();
+      if (activePane === 'notepad') {
         document.getElementById('os-notepad-text').value = state.notepadText || '';
       }
+    }
+
+    function switchOfficeTab(tab) {
+      if (WEB_TABS.includes(tab)) {
+        currentOfficeMode = 'web';
+        const existing = browserTabs.find(t => t.type === tab);
+        if (existing) {
+          activateBrowserTab(existing.id);
+        } else {
+          addBrowserTab(tab);
+        }
+        return;
+      }
+      currentOfficeMode = tab;
+      playClick(480);
+      renderActiveOfficeView();
     }
 
     function saveNotepad() {
@@ -4699,8 +4941,8 @@
     }
 
     function openDatasheetFromStore(dsId) {
-      activeDatasheetId = dsId;
-      switchOfficeTab('browser');
+      currentOfficeMode = 'web';
+      addBrowserTab('browser', { dsId });
     }
 
     function renderOfficeStore() {
@@ -5033,21 +5275,41 @@
     function setBrowserCat(cat, btnEl) {
       activeBrowserCat = cat;
       activeDatasheetId = null;
+      const tab = getActiveChromeTab();
+      if (tab && tab.type === 'browser') {
+        tab.cat = cat;
+        tab.dsId = null;
+        tab.title = 'DataLib Wiki';
+      }
       document.querySelectorAll('#browser-cats .btn-ui').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       playClick(480);
+      renderChromeBar();
       renderBrowserDatasheets();
     }
 
     function openDatasheetPage(dsId) {
       activeDatasheetId = dsId;
+      const tab = getActiveChromeTab();
+      const ds = DATASHEET_LIBRARY.find(d => d.id === dsId);
+      if (tab && tab.type === 'browser' && ds) {
+        tab.dsId = dsId;
+        tab.title = ds.title.replace(/^[^\w\s]+\s*/, '').slice(0, 18);
+      }
       playClick(540);
+      renderChromeBar();
       renderBrowserDatasheets();
     }
 
     function backToBrowserList() {
       activeDatasheetId = null;
+      const tab = getActiveChromeTab();
+      if (tab && tab.type === 'browser') {
+        tab.dsId = null;
+        tab.title = 'DataLib Wiki';
+      }
       playClick(450);
+      renderChromeBar();
       renderBrowserDatasheets();
     }
 

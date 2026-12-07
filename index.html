@@ -4806,39 +4806,39 @@
        ========================================================================== */
     const DATASHEET_LIBRARY = [
       {
-        id: 'ds_f1',
+        id: 'ds_fuse',
         cat: 'Proteção',
-        title: '⚡ Fusível de Vidro 2A (F1)',
-        keywords: 'fusivel f1 2a vidro protecao ac',
-        body: '• <strong>Função:</strong> Proteção contra sobrecorrente na entrada AC (250V / 2A).<br>• <strong>Polaridade:</strong> Não possui.<br>• <strong>Teste (Multímetro):</strong> Continuidade/Ω deve dar <code>&lt; 1 Ω</code> (bipa). Se der <code>OL</code>, está rompido.'
+        title: '⚡ Fusível de Vidro 2A (5×20mm)',
+        keywords: 'fusivel 2a vidro protecao ac fast blow',
+        body: '• <strong>Tipo:</strong> Ação rápida (Fast-Blow)<br>• <strong>Corrente / Tensão Máx.:</strong> <code>2 A</code> / <code>250 V AC</code><br>• <strong>Polaridade:</strong> Não polarizado<br>• <strong>Referência Elétrica:</strong> <code>&lt; 0,5 Ω</code> (íntegro) | <code>OL</code> (rompido)'
       },
       {
-        id: 'ds_br1',
+        id: 'ds_bridge',
         cat: 'Semicondutores',
-        title: '🔲 Ponte Retificadora KBP206 (BR1)',
-        keywords: 'ponte retificadora kbp206 br1 diodo ac dc',
-        body: '• <strong>Função:</strong> Converte 127V AC em DC pulsante (600V / 2A).<br>• <strong>Pinagem:</strong> Pinos <code>~</code> na entrada AC; pino <code>+</code> no barramento <code>+12V</code>; pino <code>−</code> no <code>GND</code>.<br>• <strong>Atenção:</strong> Soldar invertido fecha curto imediato!'
+        title: '🔲 Ponte Retificadora KBP206 (DIP-4)',
+        keywords: 'ponte retificadora kbp206 diodo ac dc vrrm',
+        body: '• <strong>Tipo:</strong> Ponte de diodos monofásica<br>• <strong>VRRM / IF(AV):</strong> <code>600 V</code> / <code>2,0 A</code><br>• <strong>Pinagem:</strong> <code>+</code> (Saída DC Positiva) · <code>~ ~</code> (Entrada AC) · <code>−</code> (Saída DC Negativa)<br>• <strong>Queda Direta (VF):</strong> ~<code>1,0 V</code> por diodo'
       },
       {
-        id: 'ds_led1',
+        id: 'ds_led',
         cat: 'Semicondutores',
-        title: '🟢 LED Verde 5mm (LED1)',
-        keywords: 'led verde led1 diodo emissor anodo catodo',
-        body: '• <strong>Função:</strong> Indicador visual de saída +12V ativa (~2,1V Vf).<br>• <strong>Polaridade:</strong> <strong>POLARIZADO!</strong> Anodo (<code>+</code>) após R1; Catodo (<code>−</code>) no <code>GND</code>.<br>• <strong>Obs:</strong> Se soldado invertido, não acende.'
+        title: '🟢 LED Difuso Verde 5mm',
+        keywords: 'led verde diodo emissor anodo catodo vf',
+        body: '• <strong>Tensão Direta (VF):</strong> <code>2,0 – 2,2 V</code><br>• <strong>Corrente Nominal (IF):</strong> <code>10 – 20 mA</code> (requer resistor limitador)<br>• <strong>Polaridade:</strong> <strong>Polarizado</strong> — Anodo (<code>+</code>, terminal maior) / Catodo (<code>−</code>, chanfro na base)'
       },
       {
-        id: 'ds_c1',
+        id: 'ds_cap',
         cat: 'Capacitores',
-        title: '🔋 Capacitor Eletrolítico 1000µF 25V (C1)',
-        keywords: 'capacitor eletrolitico 1000uf 25v c1 filtro polarizado carga',
-        body: '• <strong>Função:</strong> Filtra e estabiliza a tensão DC.<br>• <strong>Polaridade:</strong> <strong>POLARIZADO!</strong> Faixa branca lateral indica o pino <code>− (GND)</code>.<br>• <strong>Risco:</strong> Retém carga (<code>12V</code>) se não houver carga para drenar. Inverter explode!'
+        title: '🔋 Capacitor Eletrolítico 1000µF 25V',
+        keywords: 'capacitor eletrolitico 1000uf 25v filtro polarizado carga',
+        body: '• <strong>Capacitância / Tolerância:</strong> <code>1000 µF</code> (<code>±20%</code>)<br>• <strong>Tensão Máxima:</strong> <code>25 V DC</code><br>• <strong>Polaridade:</strong> <strong>Polarizado</strong> — faixa lateral indica o terminal negativo (<code>−</code>)<br>• <strong>Característica:</strong> Retém carga elétrica (<code>Q = C·V</code>) quando sem caminho de descarga'
       },
       {
-        id: 'ds_r1',
+        id: 'ds_res',
         cat: 'Resistores',
-        title: '〰️ Resistor 1kΩ 1/4W (R1)',
-        keywords: 'resistor 1k 1000 r1 marrom preto vermelho dourado',
-        body: '• <strong>Função:</strong> Limita a corrente que passa pelo LED1.<br>• <strong>Polaridade:</strong> Não possui.<br>• <strong>Código 4 Faixas:</strong> Marrom (1) · Preto (0) · Vermelho (×100) · Dourado (±5%) = <code>1.000 Ω (1 kΩ)</code>.'
+        title: '〰️ Resistor Filme de Carbono 1kΩ (1/4W)',
+        keywords: 'resistor 1k 1000 marrom preto vermelho dourado 1/4w',
+        body: '• <strong>Resistência Nominal:</strong> <code>1.000 Ω</code> (<code>1 kΩ</code>)<br>• <strong>Potência / Tolerância:</strong> <code>0,25 W</code> / <code>±5%</code><br>• <strong>Código (4 Faixas):</strong> Marrom · Preto · Vermelho · Dourado<br>• <strong>Polaridade:</strong> Não polarizado'
       }
     ];
 

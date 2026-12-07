@@ -27,7 +27,7 @@
   - **Polaridade Real no Capacitor C1:** Seletor de orientação (`Normal` / `Invertido`) com faixa negativa visual; soldar invertido explode/curto-circuita ao energizar.
   - **Capacitor Carregado + Descarregador 1kΩ:** Após energizar, `C1` retém `12V`; soldar ou medir resistência/continuidade sem descarregar gera faísca e erro educativo.
   - **Armadilha do Amperímetro (`A DC`):** Medir tensão em paralelo com o multímetro em modo Amperímetro queima o fusível interno do multímetro (`FUSE ERR`, reposição por R$ 5,00).
-  - **Limpeza Localizada com Álcool Isopropílico & Fechamento Guiado:** Manchas de fluxo/eletrólito aparecem exatamente sobre cada componente soldado/danificado (`F1`, `BR1`, `C1`, `R1`, `LED1`). Ao recolocar a tampa acrílica, os 4 furos exibem anéis azuis pulsantes com contador `(X/4)` indicando os parafusos que faltam apertar.
+  - **Limpeza Localizada com Álcool Isopropílico & Fechamento Guiado:** Manchas de fluxo/eletrólito aparecem exatamente sobre cada componente soldado/danificado (`F1`, `BR1`, `C1`, `R1`, `LED1`). Energizar a placa sem limpar gera **45% de chance de curto por resíduo condutivo** (queimando `F1`). Ao recolocar a tampa acrílica, os 4 furos exibem anéis azuis pulsantes com contador `(X/4)` indicando os parafusos que faltam apertar.
   - **Variação de Defeitos na Fonte 12V (`BR1`, `R1`, `LED1`):** Além de `F1` e `C1`, agora a Ponte Retificadora `BR1`, o Resistor `R1 (1kΩ)` e o `LED1` são inspecionáveis, mensuráveis (com pad central `R1_LED`), dessoldáveis e vendáveis na Loja Virtual, alimentando as novas ordens `OS #004` e `OS #005`.
   - **UX da Bancada:** Botão "Soltar pontas" no multímetro e barra de resumo rápido da OS ativa.
 - **Etapa 04 (Próxima — Novas Ferramentas de Bancada):**

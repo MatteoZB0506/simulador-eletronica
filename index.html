@@ -3032,6 +3032,23 @@
         return;
       }
 
+      // Caso 2B: Risco de curto por sujeira / resíduo condutivo na PCB
+      if (hasAnyDirt()) {
+        if (Math.random() < 0.45) {
+          state.f1 = 'blown';
+          state.testedWorking = false;
+          triggerSparkEffect();
+          playSparkSound();
+          addLog('💥 CURTO POR RESÍDUO CONDUTIVO! Você ligou a placa sem limpar e o fluxo/eletrólito causou um curto, queimando F1! Limpe com Álcool Isopropílico antes de energizar.', 'error');
+          renderComponents();
+          updateMultimeterReading();
+          updateTutorial();
+          return;
+        } else {
+          addLog('⚠️ Atenção: Há resíduo de fluxo/eletrólito na placa — ligar sem limpar traz risco de curto-circuito!', 'warn');
+        }
+      }
+
       // Caso 3: Tensão +12V presente! Verificar R1 e LED1
       state.capCharge = 12.0;
       if (state.r1 !== 'good' || state.led1 !== 'good') {

@@ -354,41 +354,66 @@
       min-height: 30px;
     }
 
-    /* Bandeja 2D de Ferramentas & Insumos em cima do produto */
+    /* Objetos 2D vista superior apoiados diretamente no tapete ESD acima da placa */
     .desk-tool-tray {
       width: 660px;
       max-width: 100%;
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid #2b4553;
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      padding: 4px 6px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
       gap: 6px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 720px) {
-      .desk-tool-tray {
-        grid-template-columns: repeat(2, 1fr);
-      }
+    .desk-prop {
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      transition: transform 0.16s ease, filter 0.16s ease;
+      color: #cbd5e1;
     }
 
-    .desk-tool-item {
-      padding: 6px 8px !important;
-      gap: 7px !important;
-      border-radius: 7px !important;
+    .desk-prop:hover {
+      background: transparent !important;
+      border-color: transparent !important;
+      transform: translateY(-3px) scale(1.06);
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
     }
-    .desk-tool-item .tool-icon {
-      width: 26px;
-      height: 26px;
-      font-size: 16px;
+
+    .desk-prop.active {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      transform: translateY(-4px) scale(1.08);
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.85));
     }
-    .desk-tool-item .tool-name {
-      font-size: 11.5px;
+
+    .desk-prop-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
     }
-    .desk-tool-item .tool-desc {
-      display: none;
+
+    .desk-prop.active .desk-prop-label {
+      color: #38bdf8;
+    }
+
+    .desk-prop .stock-qty {
+      position: absolute;
+      top: 0px;
+      right: 2px;
+      font-size: 10px;
+      padding: 1px 5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
     }
 
     .esd-label {
@@ -1993,41 +2018,103 @@
         </div>
       </div>
 
-      <!-- BANDEJA DE FERRAMENTAS & INSUMOS NA BANCADA (ACIMA DO PRODUTO) -->
-      <div class="desk-tool-tray" title="Ferramentas e insumos básicos na bancada">
-        <button class="tool-btn desk-tool-item active" data-tool="screwdriver" onclick="selectTool('screwdriver')" title="Remover/apertar parafusos">
-          <span class="tool-icon">🪛</span>
-          <div class="tool-info"><span class="tool-name">Chave Philips</span></div>
+      <!-- OBJETOS 2D VISTA SUPERIOR APOIADOS NO TAPETE ESD (ACIMA DO PRODUTO) -->
+      <div class="desk-tool-tray" title="Clique nos objetos sobre a bancada para selecionar">
+        <!-- 1. Chave Philips -->
+        <button class="tool-btn desk-prop active" data-tool="screwdriver" onclick="selectTool('screwdriver')" title="Chave Philips — Remover/apertar parafusos">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <rect x="6" y="29" width="16" height="9" rx="4" transform="rotate(-45 14 33)" fill="#eab308" stroke="#713f12" stroke-width="1.5"/>
+            <line x1="19" y1="29" x2="38" y2="10" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="36" y1="8" x2="40" y2="12" stroke="#64748b" stroke-width="2"/>
+          </svg>
+          <span class="desk-prop-label">Chave Philips</span>
         </button>
-        <button class="tool-btn desk-tool-item" data-tool="magnifier" onclick="selectTool('magnifier')" title="Inspecionar componentes e soldas">
-          <span class="tool-icon">🔍</span>
-          <div class="tool-info"><span class="tool-name">Lupa</span></div>
+
+        <!-- 2. Lupa de Inspeção -->
+        <button class="tool-btn desk-prop" data-tool="magnifier" onclick="selectTool('magnifier')" title="Lupa — Inspecionar componentes e soldas">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <line x1="28" y1="28" x2="41" y2="41" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="20" cy="20" r="13" fill="rgba(56,189,248,0.28)" stroke="#94a3b8" stroke-width="3"/>
+            <path d="M 13 15 A 8 8 0 0 1 21 11" stroke="#e0f2fe" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="desk-prop-label">Lupa</span>
         </button>
-        <button class="tool-btn desk-tool-item" data-tool="multimeter" onclick="selectTool('multimeter')" title="Medir pads com multímetro">
-          <span class="tool-icon">📟</span>
-          <div class="tool-info"><span class="tool-name">Multímetro</span></div>
+
+        <!-- 3. Multímetro -->
+        <button class="tool-btn desk-prop" data-tool="multimeter" onclick="selectTool('multimeter')" title="Multímetro — Medir pads">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <rect x="12" y="5" width="24" height="38" rx="4" fill="#eab308" stroke="#713f12" stroke-width="1.8"/>
+            <rect x="16" y="9" width="16" height="10" rx="1.5" fill="#9db897" stroke="#374151" stroke-width="1"/>
+            <circle cx="24" cy="27" r="6" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+            <line x1="24" y1="27" x2="27" y2="23" stroke="#f8fafc" stroke-width="1.5"/>
+            <circle cx="18" cy="38" r="2.2" fill="#dc2626"/>
+            <circle cx="30" cy="38" r="2.2" fill="#0f172a"/>
+          </svg>
+          <span class="desk-prop-label">Multímetro</span>
         </button>
-        <button class="tool-btn desk-tool-item" data-tool="discharge" onclick="selectTool('discharge')" title="Descarregar capacitor C1 com segurança">
-          <span class="tool-icon">⚡</span>
-          <div class="tool-info"><span class="tool-name">Descarregador</span></div>
+
+        <!-- 4. Descarregador 1kΩ -->
+        <button class="tool-btn desk-prop" data-tool="discharge" onclick="selectTool('discharge')" title="Descarregador 1kΩ — Descarregar capacitor C1">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <line x1="8" y1="38" x2="18" y2="28" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+            <rect x="17" y="18" width="15" height="8" rx="3" transform="rotate(-45 24 22)" fill="#d6b88d" stroke="#8c6d46" stroke-width="1.5"/>
+            <line x1="30" y1="16" x2="40" y2="6" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span class="desk-prop-label">Descarregador</span>
         </button>
-        <button class="tool-btn desk-tool-item" data-tool="solder" onclick="selectTool('solder')" title="Dessoldar / soldar / refazer solda fria">
-          <span class="tool-icon">🔥</span>
-          <div class="tool-info"><span class="tool-name">Ferro+Estanho</span></div>
-          <span class="stock-qty" id="qty-tin">8x</span>
+
+        <!-- 5. Rolo de Estanho + Ferro -->
+        <button class="tool-btn desk-prop" data-tool="solder" onclick="selectTool('solder')" title="Ferro + Rolo de Estanho — Dessoldar / soldar / refazer solda fria">
+          <svg width="48" height="46" viewBox="0 0 48 48">
+            <!-- Carretel de Estanho visto de cima -->
+            <circle cx="20" cy="24" r="15" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+            <circle cx="20" cy="24" r="12" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="2 1"/>
+            <circle cx="20" cy="24" r="6" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+            <!-- Ponta do fio de estanho -->
+            <path d="M 33 17 Q 42 12 44 6" stroke="#e2e8f0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <!-- Ferro de solda apoiado ao lado -->
+            <line x1="34" y1="38" x2="44" y2="20" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+            <line x1="42" y1="23" x2="46" y2="15" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="stock-qty" id="qty-tin" title="Doses de Estanho">8x</span>
+          <span class="desk-prop-label">Estanho+Ferro</span>
         </button>
-        <button class="tool-btn desk-tool-item" data-tool="wick" onclick="selectTool('wick')" title="Limpar solda velha / remover ponte">
-          <span class="tool-icon">🧻</span>
-          <div class="tool-info"><span class="tool-name">Malha Cobre</span></div>
-          <span class="stock-qty" id="qty-wick">5x</span>
+
+        <!-- 6. Rolo de Malha de Cobre -->
+        <button class="tool-btn desk-prop" data-tool="wick" onclick="selectTool('wick')" title="Rolo de Malha de Cobre — Limpar solda velha / remover ponte">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <circle cx="22" cy="24" r="15" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+            <circle cx="22" cy="24" r="11" fill="none" stroke="#d97706" stroke-width="5" stroke-dasharray="3 1.5"/>
+            <circle cx="22" cy="24" r="5.5" fill="#1e293b" stroke="#92400e" stroke-width="1.2"/>
+            <path d="M 35 19 Q 42 15 44 10" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="stock-qty" id="qty-wick" title="Usos da Malha de Cobre">5x</span>
+          <span class="desk-prop-label">Malha Cobre</span>
         </button>
-        <button class="tool-btn desk-tool-item" data-tool="cleaner" onclick="selectTool('cleaner')" title="Limpar fluxo e resíduos da PCB">
-          <span class="tool-icon">🧹</span>
-          <div class="tool-info"><span class="tool-name">Álcool Isop.</span></div>
+
+        <!-- 7. Garrafa de Álcool Isopropílico -->
+        <button class="tool-btn desk-prop" data-tool="cleaner" onclick="selectTool('cleaner')" title="Garrafa de Álcool Isopropílico — Limpar fluxo da PCB">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <!-- Corpo do frasco visto de cima/inclinado -->
+            <rect x="13" y="13" width="22" height="28" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+            <rect x="15" y="21" width="18" height="13" rx="2" fill="#0284c7"/>
+            <text x="24" y="30" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="bold" font-family="sans-serif">IPA</text>
+            <!-- Tampa dosadora -->
+            <rect x="19" y="6" width="10" height="7" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+            <line x1="24" y1="6" x2="24" y2="3" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="desk-prop-label">Álcool Isop.</span>
         </button>
-        <button class="tool-btn desk-tool-item" data-tool="jumper" onclick="selectTool('jumper')" title="Reconstruir pad arrancado">
-          <span class="tool-icon">🪢</span>
-          <div class="tool-info"><span class="tool-name">Fio Jumper</span></div>
+
+        <!-- 8. Fio Jumper -->
+        <button class="tool-btn desk-prop" data-tool="jumper" onclick="selectTool('jumper')" title="Rolo de Fio Jumper — Reconstruir pad arrancado">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <circle cx="22" cy="24" r="14" fill="#14532d" stroke="#052e16" stroke-width="1.5"/>
+            <circle cx="22" cy="24" r="10" fill="none" stroke="#22c55e" stroke-width="4"/>
+            <circle cx="22" cy="24" r="5" fill="#0f172a"/>
+            <path d="M 34 20 Q 41 16 44 12" stroke="#4ade80" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="desk-prop-label">Fio Jumper</span>
         </button>
       </div>
 

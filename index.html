@@ -1752,13 +1752,13 @@
        SOLDA REALISTA: PRATA (SOLDADO), SOLDA VELHA, SOLDA FRIA, PONTE, ARRANCADO
        ========================================================================== */
     .pad.soldered-silver {
-      background: radial-gradient(circle at 35% 35%, #f8fafc 15%, #cbd5e1 50%, #64748b 100%);
+      background: radial-gradient(circle at 35% 35%, #ffffff 15%, #cbd5e1 55%, #64748b 100%);
       border-color: #475569;
-      box-shadow: 0 0 4px rgba(248, 250, 252, 0.35);
+      box-shadow: 0 0 5px rgba(248, 250, 252, 0.45);
     }
     .pad.old-solder {
-      background: radial-gradient(circle, #64748b 30%, #94a3b8 65%, #475569 100%);
-      border-color: #334155;
+      background: radial-gradient(circle, #44403c 25%, #78716c 48%, #b45309 78%);
+      border-color: #451a03;
     }
     .pad.cold-solder {
       background: radial-gradient(circle, #1e293b 18%, #9ca3af 55%, #4b5563 100%);
@@ -3425,10 +3425,19 @@
         pads.forEach(pid => {
           const padEl = document.getElementById(`pad-${pid}`);
           if (!padEl) return;
-          if (st === 'soldered') padEl.classList.add('soldered-silver');
-          if (st === 'old_solder') padEl.classList.add('old-solder');
-          if (st === 'cold_solder') padEl.classList.add('cold-solder');
-          if (st === 'lifted') padEl.classList.add('lifted-pad');
+          // Prioridade visual caso um pad seja compartilhado (ex: R1_LED)
+          if (st === 'lifted') {
+            padEl.classList.remove('soldered-silver', 'old-solder', 'cold-solder');
+            padEl.classList.add('lifted-pad');
+          } else if (st === 'cold_solder' && !padEl.classList.contains('lifted-pad')) {
+            padEl.classList.remove('soldered-silver', 'old-solder');
+            padEl.classList.add('cold-solder');
+          } else if (st === 'old_solder' && !padEl.classList.contains('lifted-pad') && !padEl.classList.contains('cold-solder')) {
+            padEl.classList.remove('soldered-silver');
+            padEl.classList.add('old-solder');
+          } else if (st === 'soldered' && !padEl.classList.contains('lifted-pad') && !padEl.classList.contains('cold-solder') && !padEl.classList.contains('old-solder')) {
+            padEl.classList.add('soldered-silver');
+          }
         });
       });
 

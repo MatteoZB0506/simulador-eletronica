@@ -3690,33 +3690,42 @@
       }
     });
 
+    function applySlotVisual(comp, part, slotStatus, opts = {}) {
+      const el = document.getElementById(`visual-${comp}`);
+      if (!el) return;
+
+      const EXPECTED_PART = { F1: 'fuse', BR1: 'bridge', C1: 'cap', R1: 'res', LED1: 'led' };
+      const PART_NAMES_SHORT = { fuse: 'Fusível 2A', cap: 'Cap. 1000µF', bridge: 'Ponte KBP206', res: 'Resistor 1kΩ', led: 'LED 5mm' };
+      const renderPart = (slotStatus === 'missing' || !part) ? EXPECTED_PART[comp] : part;
+      const isWrong = slotStatus !== 'missing' && part && part !== EXPECTED_PART[comp];
+
+      let cls = '';
+      let html = '';
+      if (renderPart === 'fuse') {
+        cls = 'fuse-body' + (slotStatus === 'missing' ? ' missing' : slotStatus === 'blown' ? ' blown' : '');
+        html = '<div class="fuse-cap"></div><div class="fuse-glass"><div class="fuse-wire"></div></div><div class="fuse-cap"></div>';
+      } else if (renderPart === 'bridge') {
+        cls = 'bridge-ic' + (slotStatus === 'missing' ? ' missing' : slotStatus === 'shorted' ? ' shorted' : '');
+        html = '<span>KBP206</span><span style="font-size:9px; color:#71717a;">+ ~ ~ -</span>';
+      } else if (renderPart === 'cap') {
+        cls = 'cap-body' + (slotStatus === 'missing' ? ' missing' : slotStatus === 'shorted' ? ' bulged' : (slotStatus === 'good' && opts.reversed ? ' reversed' : ''));
+        html = '<div class="cap-top"></div>';
+      } else if (renderPart === 'res') {
+        cls = 'resistor-body' + (slotStatus === 'missing' ? ' missing' : slotStatus === 'open' ? ' open' : '');
+        html = '<div class="res-band" style="background:#78350f;"></div><div class="res-band" style="background:#111827;"></div><div class="res-band" style="background:#dc2626;"></div><div class="res-band" style="background:#eab308;"></div>';
+      } else if (renderPart === 'led') {
+        cls = 'led-body' + (slotStatus === 'missing' ? ' missing' : (slotStatus === 'blown' || slotStatus === 'shorted') ? ' blown' : (opts.lit ? ' on' : ''));
+        html = '';
+      }
+
+      el.className = cls;
+      el.innerHTML = html;
+      el.style.outline = isWrong ? '2px dashed #f59e0b' : '';
+      el.style.outlineOffset = isWrong ? '3px' : '';
+      el.title = isWrong ? `⚠️ Peça instalada: ${PART_NAMES_SHORT[part]} (slot original: ${comp})` : '';
+    }
+
     function renderComponents() {
-      const f1El = document.getElementById('visual-F1');
-      f1El.className = 'fuse-body';
-      if (state.f1 === 'blown') f1El.classList.add('blown');
-      if (state.f1 === 'missing') f1El.classList.add('missing');
-
-      const br1El = document.getElementById('visual-BR1');
-      br1El.className = 'bridge-ic';
-      if (state.br1 === 'shorted') br1El.classList.add('shorted');
-      if (state.br1 === 'missing') br1El.classList.add('missing');
-
-      const c1El = document.getElementById('visual-C1');
-      c1El.className = 'cap-body';
-      if (state.c1 === 'shorted') c1El.classList.add('bulged');
-      if (state.c1 === 'missing') c1El.classList.add('missing');
-      if (state.c1 === 'good' && state.c1Reversed) c1El.classList.add('reversed');
-
-      const r1El = document.getElementById('visual-R1');
-      r1El.className = 'resistor-body';
-      if (state.r1 === 'open') r1El.classList.add('open');
-      if (state.r1 === 'missing') r1El.classList.add('missing');
-
-      const ledEl = document.getElementById('visual-LED1');
-      ledEl.className = 'led-body';
-      if (state.led1 === 'blown') ledEl.classList.add('blown');
-      if (state.led1 === 'missing') ledEl.classList.add('missing');
-
       const outputActive = state.poweredOn &&
         state.f1 === 'good' && state.slotPart.F1 === 'fuse' && areAllPads('F1', 'soldered') &&
         state.br1 === 'good' && state.slotPart.BR1 === 'bridge' && areAllPads('BR1', 'soldered') && !state.br1Reversed &&
@@ -3724,19 +3733,12 @@
       const ledLit = outputActive &&
         state.r1 === 'good' && state.slotPart.R1 === 'res' && areAllPads('R1', 'soldered') &&
         state.led1 === 'good' && state.slotPart.LED1 === 'led' && areAllPads('LED1', 'soldered') && !state.led1Reversed;
-      ledEl.classList.toggle('on', ledLit);
 
-      const EXPECTED_PART = { F1: 'fuse', BR1: 'bridge', C1: 'cap', R1: 'res', LED1: 'led' };
-      const PART_NAMES_SHORT = { fuse: 'Fusível 2A', cap: 'Cap. 1000µF', bridge: 'Ponte KBP206', res: 'Resistor 1kΩ', led: 'LED 5mm' };
-      Object.keys(EXPECTED_PART).forEach(comp => {
-        const el = document.getElementById(`visual-${comp}`);
-        if (!el) return;
-        const p = state.slotPart[comp];
-        const isWrong = p && p !== EXPECTED_PART[comp];
-        el.style.outline = isWrong ? '2px dashed #f59e0b' : '';
-        el.style.outlineOffset = isWrong ? '3px' : '';
-        el.title = isWrong ? `⚠️ Peça instalada: ${PART_NAMES_SHORT[p]} (slot original: ${comp})` : '';
-      });
+      applySlotVisual('F1', state.slotPart.F1, state.f1);
+      applySlotVisual('BR1', state.slotPart.BR1, state.br1, { reversed: state.br1Reversed });
+      applySlotVisual('C1', state.slotPart.C1, state.c1, { reversed: state.c1Reversed });
+      applySlotVisual('R1', state.slotPart.R1, state.r1);
+      applySlotVisual('LED1', state.slotPart.LED1, state.led1, { lit: ledLit, reversed: state.led1Reversed });
 
       document.getElementById('silk-c1-pos').classList.toggle('faded', !state.polarityMarked);
       document.getElementById('silk-c1-neg').classList.toggle('faded', !state.polarityMarked);

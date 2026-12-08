@@ -2667,6 +2667,14 @@
                   🗑️ Resetar Save
                 </button>
               </div>
+              <div id="cases-subtabs" style="display:flex; gap:8px; margin-bottom:12px;">
+                <button class="btn-ui active" id="cases-tab-active" onclick="setCasesSubTab('active')" style="padding:6px 12px; font-size:12px;">
+                  🛠️ Em Andamento (<span id="cases-active-count">0</span>)
+                </button>
+                <button class="btn-ui" id="cases-tab-done" onclick="setCasesSubTab('done')" style="padding:6px 12px; font-size:12px;">
+                  ✅ Finalizados (<span id="cases-done-count">0</span>)
+                </button>
+              </div>
               <div class="cases-grid" id="cases-grid"></div>
             </div>
 
@@ -4402,6 +4410,7 @@
 
       saveProgress();
       updateFinanceUI();
+      renderOfficeCases();
       updateTutorial();
 
       const descEl = document.getElementById('modal-success-desc');
@@ -4571,6 +4580,7 @@
       state.recentDatasheets = [];
       state.selectedEmailId = 'os01';
       state.mmFuseBlown = false;
+      casesSubTab = 'active';
       state.ledger = [{ desc: 'Capital inicial da oficina', type: 'Entrada', amount: 150 }];
       document.getElementById('btn-fix-mm-fuse').style.display = 'none';
       loadCase('os01', false);
@@ -5120,19 +5130,78 @@
       addLog(`🛒 Compra realizada: +${item.qty}x ${item.name} (-${formatBRL(item.price)}).`, 'info');
     }
 
+    let casesSubTab = 'active';
+
+    function setCasesSubTab(tab) {
+      casesSubTab = tab === 'done' ? 'done' : 'active';
+      playClick(460);
+      renderOfficeCases();
+    }
+
     function renderOfficeCases() {
       const grid = document.getElementById('cases-grid');
       grid.innerHTML = '';
 
-      const acceptedList = CASES.filter(c =>
-        state.acceptedCases.includes(c.id) ||
-        state.completedCases.includes(c.id) ||
-        state.activeCaseId === c.id
+      const doneList = CASES.filter(c => state.completedCases.includes(c.id));
+      const activeList = CASES.filter(c =>
+        !state.completedCases.includes(c.id) &&
+        (state.acceptedCases.includes(c.id) || state.activeCaseId === c.id)
       );
-      const pendingCount = CASES.length - acceptedList.length;
+      const pendingCount = CASES.filter(c =>
+        !state.completedCases.includes(c.id) &&
+        !state.acceptedCases.includes(c.id) &&
+        state.activeCaseId !== c.id
+      ).length;
 
-      acceptedList.forEach(c => {
-        const isDone = state.completedCases.includes(c.id);
+      const activeCountEl = document.getElementById('cases-active-count');
+      const doneCountEl = document.getElementById('cases-done-count');
+      if (activeCountEl) activeCountEl.textContent = activeList.length;
+      if (doneCountEl) doneCountEl.textContent = doneList.length;
+
+      const tabActiveBtn = document.getElementById('cases-tab-active');
+      const tabDoneBtn = document.getElementById('cases-tab-done');
+      if (tabActiveBtn) tabActiveBtn.classList.toggle('active', casesSubTab === 'active');
+      if (tabDoneBtn) tabDoneBtn.classList.toggle('active', casesSubTab === 'done');
+
+      if (casesSubTab === 'done') {
+        if (doneList.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'case-card';
+          empty.style.gridColumn = '1 / -1';
+          empty.innerHTML = `
+            <div>
+              <h4 style="color:#cbd5e1;">📭 Nenhuma OS finalizada ainda</h4>
+              <p style="margin-top:6px;">Quando você entregar uma placa reparada e receber o pagamento, ela será arquivada nesta aba.</p>
+            </div>
+          `;
+          grid.appendChild(empty);
+          return;
+        }
+
+        doneList.forEach(c => {
+          const isActive = state.activeCaseId === c.id;
+          const card = document.createElement('div');
+          card.className = 'case-card';
+          card.innerHTML = `
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:11px; font-weight:800; color:#4ade80;">${c.code}</span>
+                <span class="email-status-pill pill-done">FINALIZADA</span>
+              </div>
+              <h4>${c.title}</h4>
+              <p style="margin-top:4px;">${c.client}</p>
+              <p style="margin-top:6px; color:#4ade80; font-weight:700;">Recebido: ${formatBRL(c.reward)}</p>
+            </div>
+            <button class="btn-ui" style="justify-content:center;" onclick="loadCase('${c.id}', true)">
+              ${isActive ? '🔄 Reiniciar na Bancada' : '🔄 Reabrir na Bancada'}
+            </button>
+          `;
+          grid.appendChild(card);
+        });
+        return;
+      }
+
+      activeList.forEach(c => {
         const isActive = state.activeCaseId === c.id;
         const card = document.createElement('div');
         card.className = 'case-card';
@@ -5140,8 +5209,8 @@
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
               <span style="font-size:11px; font-weight:800; color:var(--accent-blue);">${c.code}</span>
-              <span class="email-status-pill ${isDone ? 'pill-done' : isActive ? 'pill-active' : 'pill-new'}">
-                ${isDone ? 'CONCLUÍDA' : isActive ? 'ATIVA' : formatBRL(c.reward)}
+              <span class="email-status-pill ${isActive ? 'pill-active' : 'pill-new'}">
+                ${isActive ? 'ATIVA' : formatBRL(c.reward)}
               </span>
             </div>
             <h4>${c.title}</h4>
@@ -5153,6 +5222,22 @@
         `;
         grid.appendChild(card);
       });
+
+      if (activeList.length === 0 && pendingCount === 0) {
+        const allDoneCard = document.createElement('div');
+        allDoneCard.className = 'case-card';
+        allDoneCard.innerHTML = `
+          <div>
+            <span style="font-size:11px; font-weight:800; color:#4ade80;">TUDO ENTREGUE</span>
+            <h4 style="margin-top:4px;">🎉 Nenhuma OS pendente!</h4>
+            <p style="margin-top:4px;">Todas as ordens aceitas já foram concluídas e movidas para Finalizados.</p>
+          </div>
+          <button class="btn-ui" style="justify-content:center;" onclick="setCasesSubTab('done')">
+            ✅ Ver Finalizados
+          </button>
+        `;
+        grid.appendChild(allDoneCard);
+      }
 
       if (pendingCount > 0) {
         const card = document.createElement('div');

@@ -2580,15 +2580,19 @@
         <span>🔥 Estação de Solda</span>
       </div>
       <div class="multimeter-box" id="solder-station-box" style="margin-bottom:10px;">
-        <div class="mm-header" style="margin-bottom:6px;">
-          <span>SOLDA STATION 936</span>
-          <span id="iron-status-badge" style="color:#94a3b8; font-weight:800;">DESLIGADA</span>
+        <div class="mm-header" style="margin-bottom:6px; gap:4px;">
+          <select id="select-iron-model" class="res-calc-select" onchange="setIronModel(this.value)" title="Ferro/Estação de Solda em uso" style="flex:1; font-size:10.5px; padding:2px 4px; font-weight:800;"></select>
+          <span id="iron-status-badge" style="color:#94a3b8; font-weight:800; font-size:10px;">DESLIGADA</span>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:6px 10px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:6px 10px; margin-bottom:6px;">
           <span id="iron-temp-display" style="font-family:monospace; font-size:18px; font-weight:800; color:#94a3b8;">25 °C</span>
           <button id="btn-iron-power" class="btn-ui" onclick="toggleSolderIron()" style="padding:5px 10px; font-size:11.5px; font-weight:800;">
             🔌 Ligar Ferro
           </button>
+        </div>
+        <div id="iron-temp-control-row" style="display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:11px; color:#cbd5e1; margin-bottom:6px;">
+          <span>Alvo: <strong id="iron-target-label">320°C (Fixo)</strong></span>
+          <input id="iron-temp-slider" type="range" min="200" max="480" step="10" value="350" oninput="setIronTargetTemp(this.value)" style="flex:1; accent-color:#f97316; display:none;" />
         </div>
         <div style="display:flex; justify-content:space-between; font-size:11px; color:#cbd5e1; margin-bottom:6px;">
           <span>Ponta: <strong id="iron-tip-health" style="color:#4ade80;">100%</strong></span>
@@ -3122,6 +3126,9 @@
       { id: 'wick_35',    cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Malha)', mount: 'Insumo', dsId: null, name: 'Malha de Cobre 3.5mm × 3.0m (30 usos)', desc: 'Larga: absorção rápida para capacitores e pontes grandes.', type: 'wick', qty: 30, wickWidth: '3.5mm', price: 16.00, icon: '🧻' },
       { id: 'tip_knife',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Pontas)', mount: 'Insumo', dsId: null, name: 'Ponta de Ferro Tipo Faca (T12-K)', desc: 'Reposição para ferro de solda — ótima transferência térmica.', type: 'tips', qty: 1, price: 18.00, icon: '✏️' },
       { id: 'tip_fine',   cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Pontas)', mount: 'Insumo', dsId: null, name: 'Ponta de Ferro Fina (T12-I)', desc: 'Reposição de precisão para pads próximos e SMD.', type: 'tips', qty: 1, price: 16.00, icon: '✏️' },
+      { id: 'iron_60w',   cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Ferros)', mount: 'Insumo', dsId: null, name: 'Ferro 60W c/ Dimmer Analógico', desc: 'Regula 250°C–420°C e aquece mais rápido que o de tomada.', type: 'iron', qty: 1, ironId: 'hikari_60w', price: 48.00, icon: '🔥' },
+      { id: 'iron_936',   cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Ferros)', mount: 'Insumo', dsId: null, name: 'Estação de Solda 936 (65W)', desc: 'Base com suporte: 200°C–450°C estável e metade do desgaste ocioso.', type: 'iron', qty: 1, ironId: 'station_936', price: 115.00, icon: '🎛️' },
+      { id: 'iron_t12',   cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Ferros)', mount: 'Insumo', dsId: null, name: 'Estação Digital T12 PID (75W)', desc: 'Aquecimento em ~2s, 180°C–480°C e Auto-Sleep (protege a ponta!).', type: 'iron', qty: 1, ironId: 'station_t12', price: 220.00, icon: '⚡' },
       { id: 'ipa_1',      cat: 'Ferramentas & Insumos', subCat: 'Química', mount: 'Insumo', dsId: null, name: 'Álcool Isopropílico 99% (Refil)', desc: 'Limpeza de fluxo e placas (uso livre na bancada).', demo: true, price: 14.00, icon: '🧴' }
     ];
 
@@ -3149,6 +3156,13 @@
     /* ==========================================================================
        ESTADO GLOBAL DO SIMULADOR (ETAPA 03)
        ========================================================================== */
+    const IRON_MODELS = {
+      basic_40w:   { name: 'Ferro Simples 40W (Tomada)', adjustable: false, min: 320, max: 320, defaultTemp: 320, heatStep: 9,  idleWearMult: 1.4, autoSleep: false },
+      hikari_60w:  { name: 'Ferro 60W c/ Dimmer',        adjustable: true,  min: 250, max: 420, defaultTemp: 350, heatStep: 15, idleWearMult: 1.0, autoSleep: false },
+      station_936: { name: 'Estação 936 (65W)',          adjustable: true,  min: 200, max: 450, defaultTemp: 350, heatStep: 22, idleWearMult: 0.5, autoSleep: false },
+      station_t12: { name: 'Estação Digital T12 PID',    adjustable: true,  min: 180, max: 480, defaultTemp: 350, heatStep: 42, idleWearMult: 0.1, autoSleep: true }
+    };
+
     const state = {
       tutorialOpen: true,
       soundEnabled: true,
@@ -3193,6 +3207,9 @@
       wickWidth: '2.5mm',
       ironOn: false,
       ironTemp: 25,
+      ironModel: 'basic_40w',
+      ownedIrons: ['basic_40w'],
+      ironTargetTemp: 320,
       tipHealth: 100,
       tipDirt: 0,
       lastSolderAt: 0,
@@ -4202,20 +4219,51 @@
       const btnTip = document.getElementById('btn-replace-tip');
       const selAlloy = document.getElementById('select-solder-alloy');
       const selWick = document.getElementById('select-wick-width');
+      const selIron = document.getElementById('select-iron-model');
+      const targetLbl = document.getElementById('iron-target-label');
+      const tempSlider = document.getElementById('iron-temp-slider');
+
+      const model = IRON_MODELS[state.ironModel] || IRON_MODELS.basic_40w;
+      const target = model.adjustable ? state.ironTargetTemp : model.defaultTemp;
+      const isSleeping = state.ironOn && model.autoSleep && state.lastSolderAt && (Date.now() - state.lastSolderAt > 12000);
+
+      if (selIron) {
+        const owned = state.ownedIrons && state.ownedIrons.length ? state.ownedIrons : ['basic_40w'];
+        selIron.innerHTML = owned.map(id => {
+          const m = IRON_MODELS[id];
+          if (!m) return '';
+          return `<option value="${id}" ${state.ironModel === id ? 'selected' : ''}>${m.name}</option>`;
+        }).join('');
+      }
+      if (targetLbl && tempSlider) {
+        if (model.adjustable) {
+          targetLbl.textContent = `${target}°C`;
+          tempSlider.style.display = 'block';
+          tempSlider.min = model.min;
+          tempSlider.max = model.max;
+          tempSlider.value = target;
+        } else {
+          targetLbl.textContent = `${model.defaultTemp}°C (Sem ajuste)`;
+          tempSlider.style.display = 'none';
+        }
+      }
 
       if (tempEl) {
         tempEl.textContent = `${Math.round(state.ironTemp)} °C`;
-        tempEl.style.color = !state.ironOn ? '#94a3b8' : state.ironTemp >= 300 ? '#4ade80' : '#f59e0b';
+        tempEl.style.color = !state.ironOn ? '#94a3b8' : isSleeping ? '#38bdf8' : state.ironTemp >= 290 ? '#4ade80' : '#f59e0b';
       }
       if (badge) {
         if (!state.ironOn) {
           badge.textContent = 'DESLIGADA';
           badge.style.color = '#94a3b8';
-        } else if (state.ironTemp < 300) {
+        } else if (isSleeping) {
+          badge.textContent = 'SLEEP (180°C)';
+          badge.style.color = '#38bdf8';
+        } else if (state.ironTemp < Math.min(290, target - 15)) {
           badge.textContent = 'AQUECENDO...';
           badge.style.color = '#f59e0b';
         } else {
-          badge.textContent = 'PRONTA (350°C)';
+          badge.textContent = `PRONTA (${target}°C)`;
           badge.style.color = '#4ade80';
         }
       }
@@ -4326,18 +4374,47 @@
       addLog(`🧻 Malha de cobre selecionada: ${width} (${(state.stock.wickByWidth[width] || 0)}x usos).`, 'info');
     }
 
+    function setIronModel(modelId) {
+      if (!IRON_MODELS[modelId]) return;
+      state.ironModel = modelId;
+      const m = IRON_MODELS[modelId];
+      state.ironTargetTemp = m.defaultTemp;
+      state.ironIdleWarned = false;
+      playClick(540);
+      saveProgress();
+      renderSolderStation();
+      addLog(`🔥 Ferro selecionado: ${m.name}.`, 'info');
+    }
+
+    function setIronTargetTemp(val) {
+      const m = IRON_MODELS[state.ironModel] || IRON_MODELS.basic_40w;
+      if (!m.adjustable) return;
+      state.ironTargetTemp = Math.max(m.min, Math.min(m.max, Number(val)));
+      renderSolderStation();
+      saveProgress();
+    }
+
     setInterval(() => {
       let changed = false;
+      const model = IRON_MODELS[state.ironModel] || IRON_MODELS.basic_40w;
+      const idleMs = state.lastSolderAt ? (Date.now() - state.lastSolderAt) : 0;
+      const isSleeping = state.ironOn && model.autoSleep && idleMs > 12000;
+      const goalTemp = isSleeping ? 180 : (model.adjustable ? state.ironTargetTemp : model.defaultTemp);
+
       if (state.ironOn) {
-        if (state.ironTemp < 350) {
-          state.ironTemp = Math.min(350, state.ironTemp + 22);
+        if (Math.abs(state.ironTemp - goalTemp) > 0.5) {
+          if (state.ironTemp < goalTemp) {
+            state.ironTemp = Math.min(goalTemp, state.ironTemp + model.heatStep);
+          } else {
+            state.ironTemp = Math.max(goalTemp, state.ironTemp - 10);
+          }
           changed = true;
         }
         // Desgaste por esquecer o ferro ligado ocioso (>12s sem usar)
-        if (state.ironTemp >= 300 && state.lastSolderAt && (Date.now() - state.lastSolderAt > 12000)) {
-          state.tipDirt = Math.min(100, state.tipDirt + 0.8);
+        if (!isSleeping && state.ironTemp >= 290 && state.lastSolderAt && idleMs > 12000) {
+          state.tipDirt = Math.min(100, state.tipDirt + 0.8 * model.idleWearMult);
           if (state.tipDirt >= 65 && state.tipHealth > 0) {
-            state.tipHealth = Math.max(0, state.tipHealth - 0.5);
+            state.tipHealth = Math.max(0, state.tipHealth - 0.5 * model.idleWearMult);
             if (!state.ironIdleWarned) {
               state.ironIdleWarned = true;
               addLog('⚠️ Você deixou o ferro ligado ocioso! A ponta está oxidando — limpe ou desligue a estação.', 'warn');
@@ -4527,6 +4604,9 @@
       state.wickWidth = '2.5mm';
       state.ironOn = false;
       state.ironTemp = 25;
+      state.ironModel = 'basic_40w';
+      state.ownedIrons = ['basic_40w'];
+      state.ironTargetTemp = 320;
       state.tipHealth = 100;
       state.tipDirt = 0;
       state.ironIdleWarned = false;
@@ -4668,8 +4748,20 @@
           playClick(200);
           return;
         }
-        if (!state.ironOn || state.ironTemp < 300) {
-          addLog(`🥶 Ferro de solda frio (${Math.round(state.ironTemp)}°C)! Ligue a Estação de Solda à direita e aguarde 300°C+.`, 'warn');
+        if (!state.ironOn) {
+          addLog('🥶 Ferro de solda desligado! Ligue na Estação de Solda à direita e aguarde aquecer.', 'warn');
+          playClick(240);
+          return;
+        }
+        const curModel = IRON_MODELS[state.ironModel] || IRON_MODELS.basic_40w;
+        // Se estava em Auto-Sleep (T12), acorda na hora com aquecimento rápido
+        if (curModel.autoSleep && state.ironTemp < 290) {
+          state.lastSolderAt = Date.now();
+          state.ironTemp = Math.max(state.ironTemp, 310);
+          renderSolderStation();
+        }
+        if (state.ironTemp < 290) {
+          addLog(`🥶 Ferro de solda ainda aquecendo (${Math.round(state.ironTemp)}°C)! Aguarde atingir 290°C+.`, 'warn');
           playClick(240);
           return;
         }
@@ -4730,7 +4822,12 @@
           state.tipHealth = Math.max(0, state.tipHealth - (state.tipDirt >= 60 ? 6 : 2));
           const alloy = state.solderAlloy || '60/40';
           const dirtyPenalty = state.tipDirt >= 60 ? 0.15 : 0;
-          const coldChance = (alloy === 'SAC305' ? 0.12 : alloy === '60/40' ? 0.03 : 0.0) + dirtyPenalty;
+          const tempTooLowForLeadFree = (alloy === 'SAC305' && state.ironTemp < 350) ? 0.14 : 0;
+          if (state.ironTemp > 400) {
+            state.tipDirt = Math.min(100, state.tipDirt + 8);
+            state.tipHealth = Math.max(0, state.tipHealth - 2);
+          }
+          const coldChance = (alloy === 'SAC305' ? 0.10 : alloy === '60/40' ? 0.03 : 0.0) + dirtyPenalty + tempTooLowForLeadFree;
           const isCold = Math.random() < coldChance;
           state.pads[padId] = isCold ? 'cold_solder' : 'soldered';
           state.dirt[owner] = true;
@@ -4740,7 +4837,9 @@
             playClick(290, 0.07);
             addLog(state.tipDirt >= 60
               ? `❄️ Solda fria em ${padId}! A ponta do ferro está oxidada (${Math.round(state.tipDirt)}%) — limpe na Palha de Bronze!`
-              : `❄️ Solda fria em ${padId}! A liga ${alloy} solidificou opaca — refaça com 🔥 Estanho+Ferro.`, 'warn');
+              : tempTooLowForLeadFree
+                ? `❄️ Solda fria em ${padId}! Lead-Free SAC305 precisa de 350°C+ (ferro estava a ${Math.round(state.ironTemp)}°C)!`
+                : `❄️ Solda fria em ${padId}! A liga ${alloy} solidificou opaca — refaça com 🔥 Estanho+Ferro.`, 'warn');
             saveProgress();
             renderComponents();
             updateMultimeterReading();
@@ -5471,7 +5570,10 @@
           solderAlloy: state.solderAlloy,
           wickWidth: state.wickWidth,
           tipHealth: state.tipHealth,
-          tipDirt: state.tipDirt
+          tipDirt: state.tipDirt,
+          ironModel: state.ironModel,
+          ownedIrons: state.ownedIrons,
+          ironTargetTemp: state.ironTargetTemp
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) { /* Ignora erro de storage se bloqueado */ }
@@ -5501,6 +5603,9 @@
         }
         if (typeof data.tipHealth === 'number') state.tipHealth = data.tipHealth;
         if (typeof data.tipDirt === 'number') state.tipDirt = data.tipDirt;
+        if (typeof data.ironModel === 'string' && IRON_MODELS[data.ironModel]) state.ironModel = data.ironModel;
+        if (Array.isArray(data.ownedIrons) && data.ownedIrons.length) state.ownedIrons = data.ownedIrons;
+        if (typeof data.ironTargetTemp === 'number') state.ironTargetTemp = data.ironTargetTemp;
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
         if (Array.isArray(data.acceptedCases)) state.acceptedCases = data.acceptedCases;
         else state.acceptedCases = ['os01'];
@@ -5541,6 +5646,9 @@
       state.wickWidth = '2.5mm';
       state.ironOn = false;
       state.ironTemp = 25;
+      state.ironModel = 'basic_40w';
+      state.ownedIrons = ['basic_40w'];
+      state.ironTargetTemp = 320;
       state.tipHealth = 100;
       state.tipDirt = 0;
       state.ironIdleWarned = false;
@@ -6265,6 +6373,10 @@
         } else if (item.wickWidth) {
           state.stock.wickByWidth[item.wickWidth] = (state.stock.wickByWidth[item.wickWidth] || 0) + item.qty * count;
           state.wickWidth = item.wickWidth;
+        } else if (item.ironId) {
+          if (!state.ownedIrons.includes(item.ironId)) state.ownedIrons.push(item.ironId);
+          state.ironModel = item.ironId;
+          state.ironTargetTemp = (IRON_MODELS[item.ironId] || IRON_MODELS.basic_40w).defaultTemp;
         } else {
           state.stock[item.type] = (state.stock[item.type] || 0) + item.qty * count;
         }

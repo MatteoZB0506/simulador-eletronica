@@ -2727,6 +2727,7 @@
                   <option value="Insumo">Insumos</option>
                 </select>
               </div>
+              <div id="store-cart-panel" style="display:none; background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:10px; padding:10px 12px; margin-bottom:10px;"></div>
               <div class="store-grid" id="store-grid"></div>
             </div>
 
@@ -3010,6 +3011,22 @@
         initialLed1: 'blown',
         tutorialDefault: false,
         summaryHtml: '• <strong>Diagnóstico:</strong> O <code>LED1</code> queimou, eliminando o caminho de descarga do capacitor <code>C1</code>, que ficou retendo <code>12,0 V</code>.<br>• <strong>Lição:</strong> Sempre verifique se há tensão residual no capacitor antes de medir resistência ou soldar!'
+      },
+      {
+        id: 'os08',
+        code: 'OS #008',
+        title: 'Fonte 12V Servidor (Ricardo Lima)',
+        client: 'Ricardo Lima — RackLab',
+        subject: 'Fonte parece nova por dentro, mas roteador reinicia sem parar!',
+        emailBody: 'Fala técnico! Abri essa fonte 12V e todas as peças parecem perfeitas, sem nada estufado ou queimado. O LED até acende, mas o equipamento fica reiniciando como se a energia oscilasse. Consegue testar na prática?',
+        reward: 145,
+        initialF1: 'good',
+        initialBr1: 'good',
+        initialC1: 'dry',
+        initialR1: 'good',
+        initialLed1: 'good',
+        tutorialDefault: false,
+        summaryHtml: '• <strong>Diagnóstico:</strong> O capacitor eletrolítico <code>C1 (1000µF)</code> estava <strong>seco/esgotado</strong> (aparência externa normal, sem estufar), perdendo capacitância e deixando a saída com ripple.<br>• <strong>Lição:</strong> Nem todo componente ruim mostra defeito visual na Lupa — teste carga/descarga e comportamento real!'
       }
     ];
 
@@ -3021,44 +3038,47 @@
 
     const STORE_ITEMS = [
       // 1. Passivos
-      { id: 'res_1',   cat: 'Passivos', subCat: 'Resistores',  mount: 'PTH', dsId: 'ds_res',  name: 'Resistor 1kΩ 1/4W', desc: 'Filme de carbono (±5%).', type: 'res', qty: 1, price: 3, icon: '〰️' },
-      { id: 'cap_1',   cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Capacitor 1000µF 25V (Unidade)', desc: 'Eletrolítico de alumínio radial.', type: 'cap', qty: 1, price: 15, icon: '🔋' },
-      { id: 'cap_3',   cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Kit 3x Capacitor 1000µF 25V', desc: 'Pacote econômico radial.', type: 'cap', qty: 3, price: 38, icon: '🔋' },
-      { id: 'cap_smd', cat: 'Passivos', subCat: 'Capacitores', mount: 'SMD', dsId: 'ds_cap_smd', name: 'Cap. Cerâmico 100nF 0805', desc: 'X7R 50V para placas lógicas SMD.', demo: true, price: 2, icon: '🟠' },
-      { id: 'ind_1',   cat: 'Passivos', subCat: 'Indutores e Bobinas', mount: 'SMD', dsId: 'ds_ind', name: 'Indutor de Potência 100µH', desc: 'Blindado para conversores Buck/Boost.', demo: true, price: 6, icon: '🌀' },
-      { id: 'xtal_1',  cat: 'Passivos', subCat: 'Cristais e Osciladores', mount: 'PTH', dsId: 'ds_xtal', name: 'Cristal de Quartzo 16MHz', desc: 'HC-49S para clock de MCUs.', demo: true, price: 5, icon: '💎' },
+      { id: 'res_1',   cat: 'Passivos', subCat: 'Resistores',  mount: 'PTH', dsId: 'ds_res',  name: 'Resistor 1kΩ 1/4W', desc: 'Filme de carbono (±5%).', type: 'res', qty: 1, price: 0.30, icon: '〰️' },
+      { id: 'cap_1',   cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Capacitor 1000µF 25V', desc: 'Eletrolítico de alumínio radial.', type: 'cap', qty: 1, price: 3.50, icon: '🔋' },
+      { id: 'cap_smd', cat: 'Passivos', subCat: 'Capacitores', mount: 'SMD', dsId: 'ds_cap_smd', name: 'Cap. Cerâmico 100nF 0805', desc: 'X7R 50V para placas lógicas SMD.', demo: true, price: 0.25, icon: '🟠' },
+      { id: 'ind_1',   cat: 'Passivos', subCat: 'Indutores e Bobinas', mount: 'SMD', dsId: 'ds_ind', name: 'Indutor de Potência 100µH', desc: 'Blindado para conversores Buck/Boost.', demo: true, price: 2.20, icon: '🌀' },
+      { id: 'xtal_1',  cat: 'Passivos', subCat: 'Cristais e Osciladores', mount: 'PTH', dsId: 'ds_xtal', name: 'Cristal de Quartzo 16MHz', desc: 'HC-49S para clock de MCUs.', demo: true, price: 1.80, icon: '💎' },
 
       // 2. Semicondutores Discretos
-      { id: 'br_1',    cat: 'Semicondutores', subCat: 'Diodos & Pontes', mount: 'PTH', dsId: 'ds_bridge', name: 'Ponte Retificadora KBP206', desc: 'DIP-4 Monofásica (600V / 2A).', type: 'bridge', qty: 1, price: 12, icon: '🔲' },
-      { id: 'd_1n4',   cat: 'Semicondutores', subCat: 'Diodos & Pontes', mount: 'PTH', dsId: 'ds_1n4007', name: 'Diodo Retificador 1N4007', desc: 'DO-41 (1000V / 1A).', demo: true, price: 2, icon: '🔺' },
-      { id: 'mos_1',   cat: 'Semicondutores', subCat: 'Transistores', mount: 'PTH', dsId: 'ds_irf540', name: 'MOSFET IRF540N', desc: 'Canal-N TO-220 (100V / 33A).', demo: true, price: 9, icon: '🎛️' },
-      { id: 'tri_1',   cat: 'Semicondutores', subCat: 'Tiristores', mount: 'PTH', dsId: 'ds_bt136', name: 'TRIAC BT136-600E', desc: 'Chaveamento AC TO-220 (600V / 4A).', demo: true, price: 7, icon: '⚡' },
+      { id: 'br_1',    cat: 'Semicondutores', subCat: 'Diodos & Pontes', mount: 'PTH', dsId: 'ds_bridge', name: 'Ponte Retificadora KBP206', desc: 'DIP-4 Monofásica (600V / 2A).', type: 'bridge', qty: 1, price: 4.00, icon: '🔲' },
+      { id: 'd_1n4',   cat: 'Semicondutores', subCat: 'Diodos & Pontes', mount: 'PTH', dsId: 'ds_1n4007', name: 'Diodo Retificador 1N4007', desc: 'DO-41 (1000V / 1A).', demo: true, price: 0.35, icon: '🔺' },
+      { id: 'mos_1',   cat: 'Semicondutores', subCat: 'Transistores', mount: 'PTH', dsId: 'ds_irf540', name: 'MOSFET IRF540N', desc: 'Canal-N TO-220 (100V / 33A).', demo: true, price: 4.50, icon: '🎛️' },
+      { id: 'tri_1',   cat: 'Semicondutores', subCat: 'Tiristores', mount: 'PTH', dsId: 'ds_bt136', name: 'TRIAC BT136-600E', desc: 'Chaveamento AC TO-220 (600V / 4A).', demo: true, price: 3.20, icon: '⚡' },
 
       // 3. Circuitos Integrados (CIs)
-      { id: 'ic_7805', cat: 'CIs', subCat: 'Gerenciamento de Energia', mount: 'PTH', dsId: 'ds_7805', name: 'Regulador Linear LM7805', desc: 'Saída fixa +5V (1A) TO-220.', demo: true, price: 5, icon: '🔌' },
-      { id: 'ic_555',  cat: 'CIs', subCat: 'Temporizadores / Lógica', mount: 'PTH', dsId: 'ds_ne555', name: 'CI Temporizador NE555', desc: 'Oscilador / PWM DIP-8.', demo: true, price: 4, icon: '🧠' },
+      { id: 'ic_7805', cat: 'CIs', subCat: 'Gerenciamento de Energia', mount: 'PTH', dsId: 'ds_7805', name: 'Regulador Linear LM7805', desc: 'Saída fixa +5V (1A) TO-220.', demo: true, price: 2.50, icon: '🔌' },
+      { id: 'ic_555',  cat: 'CIs', subCat: 'Temporizadores / Lógica', mount: 'PTH', dsId: 'ds_ne555', name: 'CI Temporizador NE555', desc: 'Oscilador / PWM DIP-8.', demo: true, price: 1.80, icon: '🧠' },
 
       // 4. Optoeletrônica e Displays
-      { id: 'led_1',   cat: 'Optoeletrônica', subCat: 'LEDs', mount: 'PTH', dsId: 'ds_led',  name: 'LED Difuso Verde 5mm', desc: 'T-1 3/4 (2,1V / 15mA).', type: 'led', qty: 1, price: 4, icon: '🟢' },
-      { id: 'opto_1',  cat: 'Optoeletrônica', subCat: 'Optoacopladores', mount: 'PTH', dsId: 'ds_pc817', name: 'Optoacoplador PC817', desc: 'Isolação óptica DIP-4 (5kV).', demo: true, price: 4, icon: '👁️' },
+      { id: 'led_1',   cat: 'Optoeletrônica', subCat: 'LEDs', mount: 'PTH', dsId: 'ds_led',  name: 'LED Difuso Verde 5mm', desc: 'T-1 3/4 (2,1V / 15mA).', type: 'led', qty: 1, price: 0.80, icon: '🟢' },
+      { id: 'opto_1',  cat: 'Optoeletrônica', subCat: 'Optoacopladores', mount: 'PTH', dsId: 'ds_pc817', name: 'Optoacoplador PC817', desc: 'Isolação óptica DIP-4 (5kV).', demo: true, price: 1.50, icon: '👁️' },
 
       // 5. Eletromecânicos
-      { id: 'sw_1',    cat: 'Eletromecânicos', subCat: 'Chaves e Botões', mount: 'PTH', dsId: 'ds_tactile', name: 'Chave Tátil 6×6mm', desc: 'Push-button 4 pinos para controles.', demo: true, price: 2, icon: '🔘' },
-      { id: 'rel_1',   cat: 'Eletromecânicos', subCat: 'Relés', mount: 'PTH', dsId: 'ds_relay', name: 'Relé 5V DC 10A (SPDT)', desc: 'Bobina 5V com contato NA/NF.', demo: true, price: 11, icon: '🧲' },
+      { id: 'sw_1',    cat: 'Eletromecânicos', subCat: 'Chaves e Botões', mount: 'PTH', dsId: 'ds_tactile', name: 'Chave Tátil 6×6mm', desc: 'Push-button 4 pinos para controles.', demo: true, price: 0.60, icon: '🔘' },
+      { id: 'rel_1',   cat: 'Eletromecânicos', subCat: 'Relés', mount: 'PTH', dsId: 'ds_relay', name: 'Relé 5V DC 10A (SPDT)', desc: 'Bobina 5V com contato NA/NF.', demo: true, price: 6.50, icon: '🧲' },
 
       // 6. Conectores, Cabos e Proteção
-      { id: 'fuse_1',  cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Fusível Vidro 2A (Unidade)', desc: '5×20mm Fast-Blow (250V AC).', type: 'fuse', qty: 1, price: 8, icon: '⚡' },
-      { id: 'fuse_3',  cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Kit 3x Fusível Vidro 2A', desc: 'Pacote econômico 5×20mm.', type: 'fuse', qty: 3, price: 20, icon: '⚡' },
-      { id: 'usbc_1',  cat: 'Proteção & Conectores', subCat: 'Conectores', mount: 'SMD', dsId: 'ds_usbc', name: 'Conector USB-C 16 Pinos', desc: 'Porta de dados e alimentação 5A.', demo: true, price: 9, icon: '🔌' },
+      { id: 'fuse_1',  cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Fusível Vidro 2A', desc: '5×20mm Fast-Blow (250V AC).', type: 'fuse', qty: 1, price: 1.50, icon: '⚡' },
+      { id: 'usbc_1',  cat: 'Proteção & Conectores', subCat: 'Conectores', mount: 'SMD', dsId: 'ds_usbc', name: 'Conector USB-C 16 Pinos', desc: 'Porta de dados e alimentação 5A.', demo: true, price: 3.90, icon: '🔌' },
 
       // 7. Sensores e Módulos
-      { id: 'esp_1',   cat: 'Sensores & Módulos', subCat: 'Placas de Desenvolvimento', mount: 'PTH', dsId: 'ds_esp32', name: 'Módulo ESP32 DevKit V1', desc: 'Wi-Fi + Bluetooth Dual-Core 3.3V.', demo: true, price: 42, icon: '📡' },
-      { id: 'dht_1',   cat: 'Sensores & Módulos', subCat: 'Sensores Ambientais', mount: 'PTH', dsId: 'ds_dht22', name: 'Sensor DHT22 (AM2302)', desc: 'Temperatura e umidade digital.', demo: true, price: 22, icon: '🌡️' },
+      { id: 'esp_1',   cat: 'Sensores & Módulos', subCat: 'Placas de Desenvolvimento', mount: 'PTH', dsId: 'ds_esp32', name: 'Módulo ESP32 DevKit V1', desc: 'Wi-Fi + Bluetooth Dual-Core 3.3V.', demo: true, price: 29.00, icon: '📡' },
+      { id: 'dht_1',   cat: 'Sensores & Módulos', subCat: 'Sensores Ambientais', mount: 'PTH', dsId: 'ds_dht22', name: 'Sensor DHT22 (AM2302)', desc: 'Temperatura e umidade digital.', demo: true, price: 16.00, icon: '🌡️' },
 
-      // 8. Ferramentas e Insumos
-      { id: 'tin_10',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem', mount: 'Insumo', dsId: null, name: 'Rolo de Estanho (15 usos)', desc: 'Fio de solda Sn/Pb para retrabalho.', type: 'tin', qty: 15, price: 14, icon: '🧵' },
-      { id: 'wick_8',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem', mount: 'Insumo', dsId: null, name: 'Malha de Cobre (12 usos)', desc: 'Fita trançada dessoldadora.', type: 'wick', qty: 12, price: 10, icon: '🧻' },
-      { id: 'ipa_1',   cat: 'Ferramentas & Insumos', subCat: 'Química', mount: 'Insumo', dsId: null, name: 'Álcool Isopropílico 99% (Refil)', desc: 'Limpeza de fluxo e placas (uso livre na bancada).', demo: true, price: 18, icon: '🧴' }
+      // 8. Ferramentas e Insumos (Estanhos por liga/peso & Malhas por largura/metragem)
+      { id: 'tin_63_25',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Estanho)', mount: 'Insumo', dsId: null, name: 'Estanho Sn63/Pb37 — 25g (25 usos)', desc: 'Liga Eutética (183°C): brilho espelhado e menor risco de solda fria!', type: 'tin', qty: 25, alloy: '63/37', price: 14.00, icon: '🧵' },
+      { id: 'tin_63_100', cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Estanho)', mount: 'Insumo', dsId: null, name: 'Estanho Sn63/Pb37 — 100g (100 usos)', desc: 'Carretel profissional eutético (183°C) com fluxo no núcleo.', type: 'tin', qty: 100, alloy: '63/37', price: 42.00, icon: '🧵' },
+      { id: 'tin_60_25',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Estanho)', mount: 'Insumo', dsId: null, name: 'Estanho Sn60/Pb40 — 25g (25 usos)', desc: 'Liga clássica (183–190°C): econômica para bancada geral.', type: 'tin', qty: 25, alloy: '60/40', price: 10.00, icon: '🧵' },
+      { id: 'tin_lf_50',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Estanho)', mount: 'Insumo', dsId: null, name: 'Estanho Lead-Free SAC305 — 50g (50 usos)', desc: 'Sem chumbo (Sn96.5 Ag3 Cu0.5 · 217°C): exige mais calor e cuidado.', type: 'tin', qty: 50, alloy: 'SAC305', price: 24.00, icon: '🧵' },
+      { id: 'wick_15',    cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Malha)', mount: 'Insumo', dsId: null, name: 'Malha de Cobre 1.5mm × 1.5m (15 usos)', desc: 'Fina: precisão em pads próximos sem arrancar trilha.', type: 'wick', qty: 15, wickWidth: '1.5mm', price: 7.50, icon: '🧻' },
+      { id: 'wick_25',    cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Malha)', mount: 'Insumo', dsId: null, name: 'Malha de Cobre 2.5mm × 1.5m (15 usos)', desc: 'Média: padrão versátil para maioria dos componentes.', type: 'wick', qty: 15, wickWidth: '2.5mm', price: 9.50, icon: '🧻' },
+      { id: 'wick_35',    cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Malha)', mount: 'Insumo', dsId: null, name: 'Malha de Cobre 3.5mm × 3.0m (30 usos)', desc: 'Larga: absorção rápida para capacitores e pontes grandes.', type: 'wick', qty: 30, wickWidth: '3.5mm', price: 16.00, icon: '🧻' },
+      { id: 'ipa_1',      cat: 'Ferramentas & Insumos', subCat: 'Química', mount: 'Insumo', dsId: null, name: 'Álcool Isopropílico 99% (Refil)', desc: 'Limpeza de fluxo e placas (uso livre na bancada).', demo: true, price: 14.00, icon: '🧴' }
     ];
 
     const SPAM_EMAILS = [
@@ -3123,6 +3143,8 @@
       slotAngle: { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 },
       debris: [],
       solderDraft: null,
+      solderAlloy: '60/40',
+      wickWidth: '2.5mm',
       polarityMarked: true,
       capCharge: 0,
       dirt: { F1: false, BR1: false, C1: true, R1: false, LED1: false },
@@ -3741,6 +3763,7 @@
         } else if (compId === 'C1') {
           if (state.c1 === 'shorted') addLog('🔍 C1 (1000µF 25V): Topo ESTUFADO e vazamento!' + extra, 'warn');
           else if (state.c1 === 'missing') addLog('🔍 C1: Pads vazios.' + extra, 'info');
+          else if (state.c1 === 'dry') addLog(`🔍 C1 (1000µF 25V): Topo plano e limpo — aparência física normal!${extra}`, 'info');
           else addLog(`🔍 C1 (1000µF 25V): Topo plano (${state.c1Reversed ? '⚠️ INVERTIDO!' : 'Polaridade OK'}).${extra}`, state.c1Reversed ? 'error' : 'success');
         } else if (compId === 'R1') {
           if (state.r1 === 'open') addLog('🔍 R1 (1kΩ): Corpo chamuscado!' + extra, 'warn');
@@ -3803,11 +3826,11 @@
       // 3. SOLDAR PEÇA NOVA DO ESTOQUE (LIVRE EM QUALQUER SLOT VAZIO)
       const SLOT_KEYS = { F1: 'f1', BR1: 'br1', C1: 'c1', R1: 'r1', LED1: 'led1' };
       const SOLDER_CFGS = {
-        place_fuse:   { part: 'fuse',   stock: 'fuse',   cost: 8,  label: 'Fusível Vidro 2A',       short: 'FUS 2A', stepDeg: 90 },
-        place_cap:    { part: 'cap',    stock: 'cap',    cost: 15, label: 'Capacitor 1000µF 25V',   short: '1000µF', stepDeg: 90 },
-        place_bridge: { part: 'bridge', stock: 'bridge', cost: 12, label: 'Ponte KBP206 (4 pinos)', short: 'KBP206', stepDeg: 90 },
-        place_res:    { part: 'res',    stock: 'res',    cost: 3,  label: 'Resistor 1kΩ',           short: '1kΩ',    stepDeg: 90 },
-        place_led:    { part: 'led',    stock: 'led',    cost: 4,  label: 'LED Verde 5mm',          short: 'LED',    stepDeg: 90 }
+        place_fuse:   { part: 'fuse',   stock: 'fuse',   cost: 1.5, label: 'Fusível Vidro 2A',       short: 'FUS 2A', stepDeg: 90 },
+        place_cap:    { part: 'cap',    stock: 'cap',    cost: 3.5, label: 'Capacitor 1000µF 25V',   short: '1000µF', stepDeg: 90 },
+        place_bridge: { part: 'bridge', stock: 'bridge', cost: 4.0, label: 'Ponte KBP206 (4 pinos)', short: 'KBP206', stepDeg: 90 },
+        place_res:    { part: 'res',    stock: 'res',    cost: 0.3, label: 'Resistor 1kΩ',           short: '1kΩ',    stepDeg: 90 },
+        place_led:    { part: 'led',    stock: 'led',    cost: 0.8, label: 'LED Verde 5mm',          short: 'LED',    stepDeg: 90 }
       };
 
       if (SOLDER_CFGS[tool]) {
@@ -4093,6 +4116,9 @@
       }
       state.money -= 5;
       state.mmFuseBlown = false;
+      state.solderAlloy = '60/40';
+      state.wickWidth = '2.5mm';
+      shopCart = {};
       state.ledger.push({ desc: 'Reposição de fusível interno do Multímetro', type: 'Saída', amount: -5 });
       document.getElementById('btn-fix-mm-fuse').style.display = 'none';
       playCashSound();
@@ -4270,17 +4296,31 @@
             return;
           }
           state.stock.tin--;
-          state.pads[padId] = 'soldered';
+          const alloy = state.solderAlloy || '60/40';
+          const coldChance = alloy === 'SAC305' ? 0.12 : alloy === '60/40' ? 0.03 : 0.0;
+          const isCold = Math.random() < coldChance;
+          state.pads[padId] = isCold ? 'cold_solder' : 'soldered';
           state.dirt[owner] = true;
           state.testedWorking = false;
 
+          if (isCold) {
+            playClick(290, 0.07);
+            addLog(`❄️ Solda fria em ${padId}! A liga ${alloy} solidificou opaca — refaça com 🔥 Estanho+Ferro.`, 'warn');
+            saveProgress();
+            renderComponents();
+            updateMultimeterReading();
+            updateTutorial();
+            return;
+          }
+
           // Se todos os pads de um componente foram soldados, testa probabilidade ponderada de ponte
+          const alloyBridgeMult = alloy === '63/37' ? 0.5 : alloy === 'SAC305' ? 1.3 : 1.0;
           const finishedComps = Object.keys(COMP_PADS).filter(c =>
             COMP_PADS[c].includes(padId) && state[keyMap[c]] !== 'missing' && areAllPads(c, 'soldered')
           );
           let bridged = false;
           finishedComps.forEach(c => {
-            if (Math.random() < getBridgeProbability(c)) {
+            if (Math.random() < getBridgeProbability(c) * alloyBridgeMult) {
               state.solderBridge[c] = true;
               bridged = true;
             }
@@ -4291,7 +4331,7 @@
             addLog(`⚠️ PONTE DE SOLDA ao soldar ${padId}! O excesso de estanho colou os pads — remova com 🧻 Malha de Cobre.`, 'error');
           } else {
             playSolderSound();
-            addLog(`🔥 Pad ${padId} soldado (junta prata)!`, 'success');
+            addLog(`🔥 Pad ${padId} soldado com Estanho ${alloy} (junta prata)!`, 'success');
           }
           saveProgress();
           renderComponents();
@@ -4410,7 +4450,8 @@
       // Resistor R1: V12 <-> R1_LED
       if ((netA === 'V12' && netB === 'R1_LED') || (netA === 'R1_LED' && netB === 'V12')) {
         if (state.solderBridge.R1) return 0.1;
-        if (state.r1 !== 'good' || !areAllPads('R1', 'soldered')) return Infinity;
+        if ((state.r1 !== 'good' && state.r1 !== 'drifted') || !areAllPads('R1', 'soldered')) return Infinity;
+        if (state.r1 === 'drifted') return 15000;
         if (state.slotPart.R1 === 'fuse') return 0.2;
         if (state.slotPart.R1 === 'cap') return Infinity;
         if (state.slotPart.R1 === 'led') return 450;
@@ -4793,6 +4834,13 @@
         playSuccessChord();
         addLog('✅ Fonte operando em 12.04V DC e LED aceso! Desligue da tomada, limpe a placa, feche a tampa e entregue ao cliente.', 'success');
         updateTutorial();
+      } else if (state.c1 === 'dry') {
+        state.testedWorking = false;
+        state.capCharge = 0;
+        renderComponents();
+        updateMultimeterReading();
+        playClick(420);
+        addLog('⚠️ Saída instável (ripple alto)! O capacitor C1 aparenta estar normal por fora, mas está SECO/ESGOTADO (não segura carga). Troque C1!', 'warn');
       } else {
         state.testedWorking = false;
         renderComponents();
@@ -4972,7 +5020,9 @@
           deletedSpams: state.deletedSpams,
           deletedEmails: state.deletedEmails,
           recentDatasheets: state.recentDatasheets,
-          notepadText: state.notepadText
+          notepadText: state.notepadText,
+          solderAlloy: state.solderAlloy,
+          wickWidth: state.wickWidth
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) { /* Ignora erro de storage se bloqueado */ }
@@ -4995,6 +5045,8 @@
         if (Array.isArray(data.deletedEmails)) state.deletedEmails = data.deletedEmails;
         if (Array.isArray(data.recentDatasheets)) state.recentDatasheets = data.recentDatasheets;
         if (typeof data.notepadText === 'string') state.notepadText = data.notepadText;
+        if (typeof data.solderAlloy === 'string') state.solderAlloy = data.solderAlloy;
+        if (typeof data.wickWidth === 'string') state.wickWidth = data.wickWidth;
         if (Array.isArray(data.ledger)) state.ledger = data.ledger;
         if (typeof data.mmFuseBlown === 'boolean') state.mmFuseBlown = data.mmFuseBlown;
         if (data.activeCaseId && CASES.some(c => c.id === data.activeCaseId)) {
@@ -5015,6 +5067,9 @@
       state.recentDatasheets = [];
       state.selectedEmailId = 'os01';
       state.mmFuseBlown = false;
+      state.solderAlloy = '60/40';
+      state.wickWidth = '2.5mm';
+      shopCart = {};
       casesSubTab = 'active';
       state.ledger = [{ desc: 'Capital inicial da oficina', type: 'Entrada', amount: 150 }];
       document.getElementById('btn-fix-mm-fuse').style.display = 'none';
@@ -5034,7 +5089,7 @@
       const bankEl = document.getElementById('bank-balance-display');
       if (bankEl) bankEl.textContent = formatBRL(state.money);
       document.getElementById('store-stock-summary').textContent =
-        `${state.stock.fuse}x Fusível | ${state.stock.cap}x Cap. | ${state.stock.bridge}x Ponte | ${state.stock.tin}x Estanho | ${state.stock.wick}x Malha`;
+        `${state.stock.fuse}x Fusível | ${state.stock.cap}x Cap. | ${state.stock.bridge}x Ponte | ${state.stock.tin}x Estanho (${state.solderAlloy}) | ${state.stock.wick}x Malha (${state.wickWidth})`;
 
       const unreadCount = CASES.filter(c => !state.deletedEmails.includes(c.id) && !state.readEmails.includes(c.id)).length;
       ['inbox-badge', 'tab-inbox-badge'].forEach(id => {
@@ -5603,7 +5658,6 @@
       }
 
       items.forEach(item => {
-        const canAfford = state.money >= item.price;
         const card = document.createElement('div');
         card.className = 'store-card';
         const dsBtn = item.dsId
@@ -5611,7 +5665,10 @@
           : '';
         const buyBtn = item.demo
           ? `<span style="font-size:10.5px; color:var(--accent-amber); font-weight:700;">Etapa 04/05</span>`
-          : `<button class="btn-ui" ${canAfford ? '' : 'disabled style="opacity:0.45; cursor:not-allowed;"'} onclick="buyStoreItem('${item.id}')">🛒 Comprar</button>`;
+          : `<div style="display:flex; gap:4px; align-items:center;">
+               <button class="btn-ui" onclick="addToCart('${item.id}', 1)" style="padding:5px 9px; font-size:11px;">+ Carrinho</button>
+               <button class="btn-ui" onclick="addToCart('${item.id}', 5)" title="Adicionar lote de 5x (desconto progressivo!)" style="padding:5px 7px; font-size:11px; color:#4ade80;">+5x</button>
+             </div>`;
         card.innerHTML = `
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -5628,25 +5685,120 @@
         `;
         grid.appendChild(card);
       });
+      renderStoreCart();
     }
 
-    function buyStoreItem(itemId) {
+    let shopCart = {}; // { itemId: count }
+
+    function getCartTotals() {
+      const entries = Object.entries(shopCart)
+        .map(([id, count]) => ({ item: STORE_ITEMS.find(i => i.id === id), count }))
+        .filter(e => e.item && e.count > 0);
+      const totalCount = entries.reduce((acc, e) => acc + e.count, 0);
+      const subtotal = entries.reduce((acc, e) => acc + e.item.price * e.count, 0);
+      const discountRate = totalCount >= 10 ? 0.25 : totalCount >= 5 ? 0.15 : 0;
+      const discount = subtotal * discountRate;
+      const total = Math.max(0, subtotal - discount);
+      return { entries, totalCount, subtotal, discountRate, discount, total };
+    }
+
+    function addToCart(itemId, count = 1) {
       const item = STORE_ITEMS.find(i => i.id === itemId);
-      if (!item) return;
-      if (state.money < item.price) {
-        addLog('Saldo insuficiente para comprar este componente!', 'warn');
+      if (!item || item.demo) return;
+      shopCart[itemId] = (shopCart[itemId] || 0) + count;
+      playClick(540, 0.04);
+      renderStoreCart();
+    }
+
+    function updateCartQty(itemId, delta) {
+      const next = (shopCart[itemId] || 0) + delta;
+      if (next <= 0) delete shopCart[itemId];
+      else shopCart[itemId] = next;
+      playClick(460, 0.04);
+      renderStoreCart();
+    }
+
+    function clearCart() {
+      shopCart = {};
+      playClick(380, 0.04);
+      renderStoreCart();
+    }
+
+    function renderStoreCart() {
+      const panel = document.getElementById('store-cart-panel');
+      if (!panel) return;
+      const { entries, totalCount, subtotal, discountRate, discount, total } = getCartTotals();
+      if (entries.length === 0) {
+        panel.style.display = 'none';
+        panel.innerHTML = '';
         return;
       }
 
-      state.money -= item.price;
-      state.stock[item.type] += item.qty;
-      state.ledger.push({ desc: `Compra: ${item.name}`, type: 'Saída', amount: -item.price });
+      panel.style.display = 'block';
+      const canAfford = state.money >= total;
+      const discLabel = discountRate > 0
+        ? `<span style="color:#4ade80; font-weight:800;">-${Math.round(discountRate * 100)}% Lote (${formatBRL(discount)})</span>`
+        : `<span style="color:#94a3b8;">Adicione ${5 - totalCount} item(ns) para ganhar 15% OFF em lote!</span>`;
+
+      panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:13px; color:#fff;">🛒 Carrinho de Compras (${totalCount} un.)</strong>
+          <span style="font-size:11.5px;">${discLabel}</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px; max-height:130px; overflow-y:auto; margin-bottom:8px;">
+          ${entries.map(({ item, count }) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; background:#1e293b; padding:4px 8px; border-radius:6px;">
+              <span style="color:#e2e8f0;">${item.icon} ${item.name}</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="color:#94a3b8; font-family:monospace;">${formatBRL(item.price * count)}</span>
+                <button class="btn-ui" style="padding:1px 6px; font-size:11px;" onclick="updateCartQty('${item.id}', -1)">−</button>
+                <strong style="min-width:16px; text-align:center;">${count}</strong>
+                <button class="btn-ui" style="padding:1px 6px; font-size:11px;" onclick="updateCartQty('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #334155; padding-top:8px;">
+          <div style="font-size:12.5px; color:#cbd5e1;">
+            Subtotal: <span style="text-decoration:${discountRate > 0 ? 'line-through' : 'none'}; color:#94a3b8;">${formatBRL(subtotal)}</span>
+            <strong style="margin-left:8px; color:#4ade80; font-size:14px;">Total: ${formatBRL(total)}</strong>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-ui" onclick="clearCart()" style="padding:6px 10px; font-size:11.5px; color:#fca5a5;">🗑️ Limpar</button>
+            <button class="btn-power" onclick="checkoutCart()" ${canAfford ? '' : 'disabled style="opacity:0.45; cursor:not-allowed; width:auto; padding:6px 14px; font-size:12px;"'} style="width:auto; padding:6px 14px; font-size:12px;">
+              ✅ Finalizar Compra
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function checkoutCart() {
+      const { entries, totalCount, discountRate, total } = getCartTotals();
+      if (entries.length === 0) return;
+      if (state.money < total) {
+        addLog('Saldo insuficiente para fechar o carrinho!', 'warn');
+        return;
+      }
+
+      state.money = Math.round((state.money - total) * 100) / 100;
+      const summaryNames = [];
+      entries.forEach(({ item, count }) => {
+        state.stock[item.type] += item.qty * count;
+        if (item.alloy) state.solderAlloy = item.alloy;
+        if (item.wickWidth) state.wickWidth = item.wickWidth;
+        summaryNames.push(`${count}x ${item.name}`);
+      });
+
+      const discTxt = discountRate > 0 ? ` (-${Math.round(discountRate * 100)}% lote)` : '';
+      state.ledger.push({ desc: `Compra ElectroShop (${totalCount} un.${discTxt})`, type: 'Saída', amount: -total });
+      shopCart = {};
       playCashSound();
       saveProgress();
       updateFinanceUI();
       renderComponents();
       renderOfficeStore();
-      addLog(`🛒 Compra realizada: +${item.qty}x ${item.name} (-${formatBRL(item.price)}).`, 'info');
+      addLog(`🛒 Pedido finalizado (${summaryNames.join(', ')})${discTxt}: -${formatBRL(total)}.`, 'success');
     }
 
     let casesSubTab = 'active';

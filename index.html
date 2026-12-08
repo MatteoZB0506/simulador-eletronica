@@ -3046,6 +3046,7 @@
       c1Reversed: false,
       led1Reversed: false,
       slotPart: { F1: 'fuse', BR1: 'bridge', C1: 'cap', R1: 'res', LED1: 'led' },
+      slotAngle: { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 },
       solderDraft: null,
       polarityMarked: true,
       capCharge: 0,
@@ -3529,11 +3530,11 @@
       // 3. SOLDAR PEÇA NOVA DO ESTOQUE (LIVRE EM QUALQUER SLOT VAZIO)
       const SLOT_KEYS = { F1: 'f1', BR1: 'br1', C1: 'c1', R1: 'r1', LED1: 'led1' };
       const SOLDER_CFGS = {
-        place_fuse:   { part: 'fuse',   stock: 'fuse',   cost: 8,  label: 'Fusível Vidro 2A',       short: 'FUS 2A', stepDeg: 180 },
-        place_cap:    { part: 'cap',    stock: 'cap',    cost: 15, label: 'Capacitor 1000µF 25V',   short: '1000µF', stepDeg: 180 },
+        place_fuse:   { part: 'fuse',   stock: 'fuse',   cost: 8,  label: 'Fusível Vidro 2A',       short: 'FUS 2A', stepDeg: 90 },
+        place_cap:    { part: 'cap',    stock: 'cap',    cost: 15, label: 'Capacitor 1000µF 25V',   short: '1000µF', stepDeg: 90 },
         place_bridge: { part: 'bridge', stock: 'bridge', cost: 12, label: 'Ponte KBP206 (4 pinos)', short: 'KBP206', stepDeg: 90 },
-        place_res:    { part: 'res',    stock: 'res',    cost: 3,  label: 'Resistor 1kΩ',           short: '1kΩ',    stepDeg: 180 },
-        place_led:    { part: 'led',    stock: 'led',    cost: 4,  label: 'LED Verde 5mm',          short: 'LED',    stepDeg: 180 }
+        place_res:    { part: 'res',    stock: 'res',    cost: 3,  label: 'Resistor 1kΩ',           short: '1kΩ',    stepDeg: 90 },
+        place_led:    { part: 'led',    stock: 'led',    cost: 4,  label: 'LED Verde 5mm',          short: 'LED',    stepDeg: 90 }
       };
 
       if (SOLDER_CFGS[tool]) {
@@ -3570,7 +3571,7 @@
       // Começa em uma rotação aleatória em componentes polarizados para desafiar o jogador!
       const isPol = ['cap', 'bridge', 'led'].includes(cfg.part);
       const startAngle = isPol
-        ? (cfg.stepDeg === 90 ? [0, 90, 180, 270][Math.floor(Math.random() * 4)] : (Math.random() < 0.5 ? 0 : 180))
+        ? (cfg.part === 'bridge' ? [0, 90, 180, 270][Math.floor(Math.random() * 4)] : (Math.random() < 0.5 ? 0 : 180))
         : 0;
 
       state.solderDraft = { ...cfg, angle: startAngle };
@@ -3663,6 +3664,7 @@
       state.partsCostThisCase += d.cost;
       state[d.slotKey] = 'good';
       state.slotPart[d.slot] = d.part;
+      state.slotAngle[d.slot] = d.angle;
       (COMP_PADS[d.slot] || []).forEach(pid => {
         if (state.pads[pid] === 'clean' || state.pads[pid] === 'old_solder') {
           state.pads[pid] = 'seated';
@@ -3720,6 +3722,8 @@
 
       el.className = cls;
       el.innerHTML = html;
+      const angle = (slotStatus !== 'missing' && state.slotAngle && state.slotAngle[comp]) ? state.slotAngle[comp] : 0;
+      el.style.transform = angle ? `rotate(${angle}deg)` : '';
       el.style.outline = isWrong ? '2px dashed #f59e0b' : '';
       el.style.outlineOffset = isWrong ? '3px' : '';
       el.title = isWrong ? `⚠️ Peça instalada: ${PART_NAMES_SHORT[part]} (slot original: ${comp})` : '';
@@ -4034,6 +4038,7 @@
               if (allUnsoldered) {
                 state[keyMap[c]] = 'missing';
                 state.slotPart[c] = null;
+                state.slotAngle[c] = 0;
                 if (c === 'C1') state.c1Reversed = false;
                 if (c === 'BR1') state.br1Reversed = false;
                 if (c === 'LED1') state.led1Reversed = false;
@@ -5533,6 +5538,7 @@
         R1: state.r1 === 'missing' ? null : 'res',
         LED1: state.led1 === 'missing' ? null : 'led'
       };
+      state.slotAngle = { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 };
       state.solderDraft = null;
       document.getElementById('solder-modal').classList.remove('open');
       state.polarityMarked = (c.id === 'os01' || c.id === 'os02') ? true : Math.random() < 0.5;

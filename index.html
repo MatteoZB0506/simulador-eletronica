@@ -3017,6 +3017,7 @@
       money: 150,
       partsCostThisCase: 0,
       completedCases: [],
+      acceptedCases: ['os01'],
       readEmails: ['os01'],
       deletedSpams: [],
       recentDatasheets: [],
@@ -4522,6 +4523,7 @@
           money: state.money,
           stock: state.stock,
           completedCases: state.completedCases,
+          acceptedCases: state.acceptedCases,
           readEmails: state.readEmails,
           activeCaseId: state.activeCaseId,
           ledger: state.ledger,
@@ -4542,6 +4544,10 @@
         if (typeof data.money === 'number') state.money = data.money;
         if (data.stock) state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12, ...data.stock };
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
+        if (Array.isArray(data.acceptedCases)) state.acceptedCases = data.acceptedCases;
+        else state.acceptedCases = ['os01'];
+        if (!state.acceptedCases.includes(state.activeCaseId)) state.acceptedCases.push(state.activeCaseId);
+        state.completedCases.forEach(id => { if (!state.acceptedCases.includes(id)) state.acceptedCases.push(id); });
         if (Array.isArray(data.readEmails)) state.readEmails = data.readEmails;
         if (Array.isArray(data.deletedSpams)) state.deletedSpams = data.deletedSpams;
         if (Array.isArray(data.recentDatasheets)) state.recentDatasheets = data.recentDatasheets;
@@ -4559,6 +4565,7 @@
       state.money = 150;
       state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12 };
       state.completedCases = [];
+      state.acceptedCases = ['os01'];
       state.readEmails = ['os01'];
       state.deletedSpams = [];
       state.recentDatasheets = [];
@@ -4853,10 +4860,12 @@
         const isUnread = !state.readEmails.includes(c.id);
         const isDone = state.completedCases.includes(c.id);
         const isActive = state.activeCaseId === c.id;
+        const isAccepted = state.acceptedCases.includes(c.id);
 
-        let pill = '<span class="email-status-pill pill-new">NOVA OS</span>';
+        let pill = '<span class="email-status-pill pill-new">NOVO PEDIDO</span>';
         if (isDone) pill = '<span class="email-status-pill pill-done">CONCLUÍDA</span>';
         else if (isActive) pill = '<span class="email-status-pill pill-active">NA BANCADA</span>';
+        else if (isAccepted) pill = '<span class="email-status-pill pill-active">ACEITA</span>';
 
         const btn = document.createElement('button');
         btn.className = `email-item ${state.selectedEmailId === c.id ? 'selected' : ''} ${isUnread ? 'unread' : ''}`;
@@ -4928,6 +4937,7 @@
       const c = CASES.find(x => x.id === state.selectedEmailId) || CASES[0];
       const isDone = state.completedCases.includes(c.id);
       const isActive = state.activeCaseId === c.id;
+      const isAccepted = state.acceptedCases.includes(c.id) || isDone || isActive;
 
       viewer.innerHTML = `
         <div>
@@ -4942,13 +4952,32 @@
         </div>
         <div class="email-footer">
           <span style="font-size:12px; color:var(--text-muted);">
-            ${isDone ? '✅ Serviço já entregue e pago.' : isActive ? '🛠️ Esta placa já está na sua bancada.' : '📦 Pronta para colocar na bancada.'}
+            ${isDone ? '✅ Serviço já entregue e pago.' : isActive ? '🛠️ Esta placa já está na sua bancada.' : isAccepted ? '📋 Pedido aceito! Disponível em Ordens (OS).' : '📩 Novo pedido aguardando seu aceite para ir para Ordens (OS).'}
           </span>
-          <button class="btn-power" style="width:auto; padding:9px 16px; font-size:13px;" onclick="loadCase('${c.id}', true)">
-            ${isActive ? '🔄 Reiniciar na Bancada' : '🛠️ Colocar na Bancada'}
-          </button>
+          ${isAccepted ? `
+            <button class="btn-power" style="width:auto; padding:9px 16px; font-size:13px;" onclick="loadCase('${c.id}', true)">
+              ${isActive ? '🔄 Reiniciar na Bancada' : '🛠️ Colocar na Bancada'}
+            </button>
+          ` : `
+            <button class="btn-power" style="width:auto; padding:9px 16px; font-size:13px; background:linear-gradient(135deg,#2563eb,#1d4ed8);" onclick="acceptOrder('${c.id}')">
+              ✅ Aceitar Pedido
+            </button>
+          `}
         </div>
       `;
+    }
+
+    function acceptOrder(caseId) {
+      const c = CASES.find(x => x.id === caseId);
+      if (!c) return;
+      if (!state.acceptedCases.includes(c.id)) state.acceptedCases.push(c.id);
+      if (!state.readEmails.includes(c.id)) state.readEmails.push(c.id);
+      playClick(620);
+      saveProgress();
+      updateFinanceUI();
+      renderOfficeInbox();
+      renderOfficeCases();
+      addLog(`📋 Pedido ${c.code} aceito no CorreioTech e enviado para Ordens (OS).`, 'info');
     }
 
     function deleteSpam(spamId) {
@@ -5095,7 +5124,14 @@
       const grid = document.getElementById('cases-grid');
       grid.innerHTML = '';
 
-      CASES.forEach(c => {
+      const acceptedList = CASES.filter(c =>
+        state.acceptedCases.includes(c.id) ||
+        state.completedCases.includes(c.id) ||
+        state.activeCaseId === c.id
+      );
+      const pendingCount = CASES.length - acceptedList.length;
+
+      acceptedList.forEach(c => {
         const isDone = state.completedCases.includes(c.id);
         const isActive = state.activeCaseId === c.id;
         const card = document.createElement('div');
@@ -5118,6 +5154,23 @@
         grid.appendChild(card);
       });
 
+      if (pendingCount > 0) {
+        const card = document.createElement('div');
+        card.className = 'case-card';
+        card.style.borderStyle = 'dashed';
+        card.innerHTML = `
+          <div>
+            <span style="font-size:11px; font-weight:800; color:var(--accent-blue);">CORREIOTECH</span>
+            <h4 style="margin-top:4px;">📩 ${pendingCount} pedido(s) pendente(s)</h4>
+            <p style="margin-top:4px;">Aceite os novos pedidos de clientes na caixa de entrada para liberá-los aqui.</p>
+          </div>
+          <button class="btn-ui" style="justify-content:center;" onclick="switchOfficeTab('inbox')">
+            📩 Abrir CorreioTech
+          </button>
+        `;
+        grid.appendChild(card);
+      }
+
       UPCOMING_CASES.forEach(u => {
         const card = document.createElement('div');
         card.className = 'case-card locked';
@@ -5136,6 +5189,7 @@
     function loadCase(caseId, closeAfter = false) {
       const c = CASES.find(x => x.id === caseId) || CASES[0];
       state.activeCaseId = c.id;
+      if (!state.acceptedCases.includes(c.id)) state.acceptedCases.push(c.id);
       if (!state.readEmails.includes(c.id)) state.readEmails.push(c.id);
 
       state.screwsRemoved = [false, false, false, false];

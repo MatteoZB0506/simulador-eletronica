@@ -2703,10 +2703,12 @@
 
               <div id="browser-cats" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
                 <button class="btn-ui active" data-cat="Todos" onclick="setBrowserCat('Todos', this)" style="padding:5px 10px; font-size:12px;">📚 Todos</button>
+                <button class="btn-ui" data-cat="Recentes" onclick="setBrowserCat('Recentes', this)" style="padding:5px 10px; font-size:12px;">🕒 Recentes</button>
                 <button class="btn-ui" data-cat="Proteção" onclick="setBrowserCat('Proteção', this)" style="padding:5px 10px; font-size:12px;">⚡ Proteção</button>
                 <button class="btn-ui" data-cat="Semicondutores" onclick="setBrowserCat('Semicondutores', this)" style="padding:5px 10px; font-size:12px;">🔲 Semicondutores</button>
                 <button class="btn-ui" data-cat="Capacitores" onclick="setBrowserCat('Capacitores', this)" style="padding:5px 10px; font-size:12px;">🔋 Capacitores</button>
                 <button class="btn-ui" data-cat="Resistores" onclick="setBrowserCat('Resistores', this)" style="padding:5px 10px; font-size:12px;">〰️ Resistores</button>
+                <button class="btn-ui" data-cat="Eletromecânica" onclick="setBrowserCat('Eletromecânica', this)" style="padding:5px 10px; font-size:12px;">🔘 Eletromecânica</button>
               </div>
 
               <div id="browser-res-calc" class="res-calc-box" style="display:none;">
@@ -2962,6 +2964,7 @@
       completedCases: [],
       readEmails: ['os01'],
       deletedSpams: [],
+      recentDatasheets: [],
       selectedEmailId: 'os01',
       notepadText: '=== BLOCO DE NOTAS DA OFICINA ===\n• Lembrar de sempre descarregar C1 antes de medir resistência!\n• R1 padrão: Marrom-Preto-Vermelho = 1 kΩ\n• Nunca medir tensão no modo Amperímetro (A DC)!',
       ledger: [
@@ -4469,6 +4472,7 @@
           ledger: state.ledger,
           mmFuseBlown: state.mmFuseBlown,
           deletedSpams: state.deletedSpams,
+          recentDatasheets: state.recentDatasheets,
           notepadText: state.notepadText
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -4485,6 +4489,7 @@
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
         if (Array.isArray(data.readEmails)) state.readEmails = data.readEmails;
         if (Array.isArray(data.deletedSpams)) state.deletedSpams = data.deletedSpams;
+        if (Array.isArray(data.recentDatasheets)) state.recentDatasheets = data.recentDatasheets;
         if (typeof data.notepadText === 'string') state.notepadText = data.notepadText;
         if (Array.isArray(data.ledger)) state.ledger = data.ledger;
         if (typeof data.mmFuseBlown === 'boolean') state.mmFuseBlown = data.mmFuseBlown;
@@ -4501,6 +4506,7 @@
       state.completedCases = [];
       state.readEmails = ['os01'];
       state.deletedSpams = [];
+      state.recentDatasheets = [];
       state.selectedEmailId = 'os01';
       state.mmFuseBlown = false;
       state.ledger = [{ desc: 'Capital inicial da oficina', type: 'Entrada', amount: 150 }];
@@ -4924,6 +4930,7 @@
 
     function emptyTrash() {
       state.deletedSpams = [];
+      state.recentDatasheets = [];
       playClick(420);
       saveProgress();
       updateFinanceUI();
@@ -4941,6 +4948,7 @@
     }
 
     function openDatasheetFromStore(dsId) {
+      recordRecentDatasheet(dsId);
       currentOfficeMode = 'web';
       addBrowserTab('browser', { dsId });
     }
@@ -5266,6 +5274,277 @@
             <text x="155" y="34" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace">Pin 2</text>
             <text x="95" y="92" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="sans-serif">Sem polaridade</text>
           </svg>`
+      },
+      {
+        id: 'ds_res_10k',
+        slug: 'resistor-10k-14w',
+        cat: 'Resistores',
+        pkg: 'Axial 1/4W',
+        title: '〰️ Resistor Filme de Carbono 10kΩ',
+        keywords: 'resistor 10k 10000 marrom preto laranja dourado pullup',
+        specs: [
+          ['Resistência Nominal', '10.000 Ω (10 kΩ)'],
+          ['Potência Máxima', '0,25 W (1/4 W)'],
+          ['Tolerância', '±5%'],
+          ['Faixas de Cores', 'Marrom · Preto · Laranja · Dourado'],
+          ['Uso Comum', 'Pull-up / Pull-down e divisores de tensão']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="110" viewBox="0 0 190 110">
+            <line x1="25" y1="55" x2="165" y2="55" stroke="#cbd5e1" stroke-width="3"/>
+            <rect x="52" y="42" width="86" height="26" rx="7" fill="#d6b88d" stroke="#8c6d46" stroke-width="1.5"/>
+            <rect x="65" y="42" width="7" height="26" fill="#78350f"/>
+            <rect x="80" y="42" width="7" height="26" fill="#111827"/>
+            <rect x="95" y="42" width="7" height="26" fill="#f97316"/>
+            <rect x="118" y="42" width="7" height="26" fill="#eab308"/>
+            <text x="95" y="92" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="sans-serif">Sem polaridade</text>
+          </svg>`
+      },
+      {
+        id: 'ds_res_330',
+        slug: 'resistor-330r-14w',
+        cat: 'Resistores',
+        pkg: 'Axial 1/4W',
+        title: '〰️ Resistor Filme de Carbono 330Ω',
+        keywords: 'resistor 330 laranja laranja marrom dourado led 5v',
+        specs: [
+          ['Resistência Nominal', '330 Ω'],
+          ['Potência Máxima', '0,25 W (1/4 W)'],
+          ['Tolerância', '±5%'],
+          ['Faixas de Cores', 'Laranja · Laranja · Marrom · Dourado'],
+          ['Uso Comum', 'Limitador de corrente para LEDs em 5V']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="110" viewBox="0 0 190 110">
+            <line x1="25" y1="55" x2="165" y2="55" stroke="#cbd5e1" stroke-width="3"/>
+            <rect x="52" y="42" width="86" height="26" rx="7" fill="#d6b88d" stroke="#8c6d46" stroke-width="1.5"/>
+            <rect x="65" y="42" width="7" height="26" fill="#f97316"/>
+            <rect x="80" y="42" width="7" height="26" fill="#f97316"/>
+            <rect x="95" y="42" width="7" height="26" fill="#78350f"/>
+            <rect x="118" y="42" width="7" height="26" fill="#eab308"/>
+            <text x="95" y="92" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="sans-serif">Sem polaridade</text>
+          </svg>`
+      },
+      {
+        id: 'ds_pot',
+        slug: 'potenciometro-10k',
+        cat: 'Resistores',
+        pkg: 'Rotativo 3 Pinos',
+        title: '🎚️ Potenciômetro Linear 10kΩ',
+        keywords: 'potenciometro 10k linear divisor variavel 3 pinos',
+        specs: [
+          ['Resistência Total', '10 kΩ (entre pinos 1 e 3)'],
+          ['Curva', 'Linear (Tipo B)'],
+          ['Potência Máxima', '0,2 W'],
+          ['Pinagem', '1 (Extremo A) · 2 (Cursor Central) · 3 (Extremo B)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="115" viewBox="0 0 190 115">
+            <circle cx="95" cy="46" r="24" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="95" cy="46" r="10" fill="#cbd5e1"/>
+            <line x1="95" y1="46" x2="103" y2="39" stroke="#0f172a" stroke-width="2"/>
+            <line x1="70" y1="70" x2="70" y2="92" stroke="#cbd5e1" stroke-width="3"/>
+            <line x1="95" y1="70" x2="95" y2="92" stroke="#f59e0b" stroke-width="3"/>
+            <line x1="120" y1="70" x2="120" y2="92" stroke="#cbd5e1" stroke-width="3"/>
+            <text x="70" y="106" fill="#cbd5e1" font-size="10" text-anchor="middle">1</text>
+            <text x="95" y="106" fill="#fde68a" font-size="10" text-anchor="middle">2 (W)</text>
+            <text x="120" y="106" fill="#cbd5e1" font-size="10" text-anchor="middle">3</text>
+          </svg>`
+      },
+      {
+        id: 'ds_mov',
+        slug: 'varistor-mov-14d271k',
+        cat: 'Proteção',
+        pkg: 'Disco Radial 14mm',
+        title: '🛡️ Varistor MOV 14D271K (275V)',
+        keywords: 'varistor mov 14d271k surto protecao pico',
+        specs: [
+          ['Tensão AC Máx. (Vrms)', '175 V – 275 V AC'],
+          ['Função', 'Absorve picos/surtos de tensão em paralelo'],
+          ['Polaridade', 'Não polarizado'],
+          ['Falha Comum', 'Entra em curto após surto forte para abrir o fusível']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="110" viewBox="0 0 190 110">
+            <circle cx="95" cy="45" r="22" fill="#2563eb" stroke="#93c5fd" stroke-width="2"/>
+            <text x="95" y="49" fill="#fff" font-size="10" text-anchor="middle" font-family="monospace">14D271</text>
+            <line x1="82" y1="67" x2="82" y2="92" stroke="#cbd5e1" stroke-width="3"/>
+            <line x1="108" y1="67" x2="108" y2="92" stroke="#cbd5e1" stroke-width="3"/>
+            <text x="95" y="106" fill="#94a3b8" font-size="10" text-anchor="middle">Sem polaridade</text>
+          </svg>`
+      },
+      {
+        id: 'ds_1n4007',
+        slug: 'diodo-1n4007',
+        cat: 'Semicondutores',
+        pkg: 'DO-41 Axial',
+        title: '🔺 Diodo Retificador 1N4007',
+        keywords: 'diodo 1n4007 retificador anodo catodo faixa prata',
+        specs: [
+          ['VRRM (Tensão Reversa)', '1.000 V'],
+          ['Corrente Direta (IF)', '1,0 A'],
+          ['Queda Direta (VF)', '~0,7 V'],
+          ['Polaridade', 'Polarizado (faixa prateada = Catodo −)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="110" viewBox="0 0 190 110">
+            <line x1="25" y1="55" x2="165" y2="55" stroke="#cbd5e1" stroke-width="3"/>
+            <rect x="55" y="42" width="80" height="26" rx="4" fill="#18181b" stroke="#52525b" stroke-width="1.5"/>
+            <rect x="115" y="42" width="12" height="26" fill="#e2e8f0"/>
+            <text x="45" y="34" fill="#fca5a5" font-size="10" text-anchor="middle">Anodo (+)</text>
+            <text x="142" y="34" fill="#7dd3fc" font-size="10" text-anchor="middle">Catodo (−)</text>
+          </svg>`
+      },
+      {
+        id: 'ds_7805',
+        slug: 'regulador-lm7805',
+        cat: 'Semicondutores',
+        pkg: 'TO-220 (3 Pinos)',
+        title: '🔌 Regulador de Tensão LM7805',
+        keywords: 'regulador 7805 lm7805 5v linear to220',
+        specs: [
+          ['Tensão de Saída', '+5,0 V DC fixo'],
+          ['Tensão de Entrada', '7 V a 35 V DC'],
+          ['Corrente Máxima', '1,0 A (com dissipador)'],
+          ['Pinagem (Frente)', '1: Entrada (IN) · 2: GND · 3: Saída (+5V)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="65" y="16" width="60" height="16" fill="#94a3b8"/>
+            <circle cx="95" cy="24" r="5" fill="#0f172a"/>
+            <rect x="65" y="32" width="60" height="40" fill="#18181b" stroke="#52525b"/>
+            <text x="95" y="56" fill="#e2e8f0" font-size="11" text-anchor="middle" font-family="monospace">7805</text>
+            <line x1="77" y1="72" x2="77" y2="96" stroke="#ef4444" stroke-width="3"/>
+            <line x1="95" y1="72" x2="95" y2="96" stroke="#38bdf8" stroke-width="3"/>
+            <line x1="113" y1="72" x2="113" y2="96" stroke="#4ade80" stroke-width="3"/>
+            <text x="68" y="110" fill="#fca5a5" font-size="10" text-anchor="middle">1:IN</text>
+            <text x="95" y="110" fill="#7dd3fc" font-size="10" text-anchor="middle">2:GND</text>
+            <text x="124" y="110" fill="#86efac" font-size="10" text-anchor="middle">3:OUT</text>
+          </svg>`
+      },
+      {
+        id: 'ds_irf540',
+        slug: 'mosfet-irf540n',
+        cat: 'Semicondutores',
+        pkg: 'TO-220 (3 Pinos)',
+        title: '🎛️ MOSFET Canal-N IRF540N',
+        keywords: 'mosfet irf540 transistor chaveamento gate drain source',
+        specs: [
+          ['Tipo', 'MOSFET Canal-N de Potência'],
+          ['VDS / ID Máx.', '100 V / 33 A'],
+          ['RDS(on)', '44 mΩ'],
+          ['Pinagem (Frente)', '1: Gate (G) · 2: Drain (D) · 3: Source (S)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="120" viewBox="0 0 190 120">
+            <rect x="65" y="16" width="60" height="16" fill="#94a3b8"/>
+            <circle cx="95" cy="24" r="5" fill="#0f172a"/>
+            <rect x="65" y="32" width="60" height="40" fill="#18181b" stroke="#52525b"/>
+            <text x="95" y="56" fill="#e2e8f0" font-size="10" text-anchor="middle" font-family="monospace">IRF540N</text>
+            <line x1="77" y1="72" x2="77" y2="96" stroke="#fbbf24" stroke-width="3"/>
+            <line x1="95" y1="72" x2="95" y2="96" stroke="#ef4444" stroke-width="3"/>
+            <line x1="113" y1="72" x2="113" y2="96" stroke="#38bdf8" stroke-width="3"/>
+            <text x="72" y="110" fill="#fde68a" font-size="10" text-anchor="middle">1:G</text>
+            <text x="95" y="110" fill="#fca5a5" font-size="10" text-anchor="middle">2:D</text>
+            <text x="118" y="110" fill="#7dd3fc" font-size="10" text-anchor="middle">3:S</text>
+          </svg>`
+      },
+      {
+        id: 'ds_ne555',
+        slug: 'ci-ne555-dip8',
+        cat: 'Semicondutores',
+        pkg: 'DIP-8',
+        title: '🧠 CI Temporizador NE555',
+        keywords: 'ci ne555 555 timer pwm dip8 oscilador',
+        specs: [
+          ['Função', 'Temporizador / Oscilador PWM'],
+          ['Alimentação (VCC)', '4,5 V a 16 V DC'],
+          ['Corrente de Saída', 'Até 200 mA (Pino 3)'],
+          ['Identificação Pino 1', 'Chanfro no topo à esquerda + ponto guia']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="125" viewBox="0 0 190 125">
+            <rect x="62" y="20" width="66" height="84" rx="4" fill="#18181b" stroke="#64748b" stroke-width="2"/>
+            <path d="M 85 20 A 10 10 0 0 0 105 20" fill="#0d1117" stroke="#64748b"/>
+            <circle cx="72" cy="30" r="3.5" fill="#94a3b8"/>
+            <text x="95" y="66" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace">NE555</text>
+            <text x="36" y="34" fill="#7dd3fc" font-size="9.5" text-anchor="middle">1:GND</text>
+            <text x="36" y="54" fill="#cbd5e1" font-size="9.5" text-anchor="middle">2:TRIG</text>
+            <text x="36" y="74" fill="#86efac" font-size="9.5" text-anchor="middle">3:OUT</text>
+            <text x="36" y="94" fill="#cbd5e1" font-size="9.5" text-anchor="middle">4:RST</text>
+            <text x="154" y="34" fill="#fca5a5" font-size="9.5" text-anchor="middle">8:VCC</text>
+            <text x="154" y="54" fill="#cbd5e1" font-size="9.5" text-anchor="middle">7:DIS</text>
+            <text x="154" y="74" fill="#cbd5e1" font-size="9.5" text-anchor="middle">6:THR</text>
+            <text x="154" y="94" fill="#cbd5e1" font-size="9.5" text-anchor="middle">5:CV</text>
+          </svg>`
+      },
+      {
+        id: 'ds_cap_100',
+        slug: 'cap-100uf-16v',
+        cat: 'Capacitores',
+        pkg: 'Radial Eletrolítico',
+        title: '💧 Capacitor Eletrolítico 100µF 16V',
+        keywords: 'capacitor eletrolitico 100uf 16v desacoplamento polarizado',
+        specs: [
+          ['Capacitância', '100 µF (±20%)'],
+          ['Tensão Nominal', '16 V DC'],
+          ['Polaridade', 'Polarizado (faixa branca = −)'],
+          ['Uso Comum', 'Filtragem local em linhas de 5V e 12V']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="115" viewBox="0 0 190 115">
+            <circle cx="95" cy="52" r="24" fill="#0f766e" stroke="#5eead4" stroke-width="2"/>
+            <circle cx="95" cy="52" r="15" fill="#cbd5e1" stroke="#64748b"/>
+            <rect x="86" y="70" width="18" height="9" rx="2" fill="#f8fafc"/>
+            <text x="95" y="77" fill="#0f172a" font-size="9" text-anchor="middle" font-weight="bold">−</text>
+            <text x="95" y="18" fill="#fca5a5" font-size="10.5" text-anchor="middle">Positivo (+)</text>
+            <text x="95" y="100" fill="#7dd3fc" font-size="10.5" text-anchor="middle">Faixa Branca (−)</text>
+          </svg>`
+      },
+      {
+        id: 'ds_cap_104',
+        slug: 'cap-ceramico-100nf',
+        cat: 'Capacitores',
+        pkg: 'Disco Cerâmico (104)',
+        title: '🟠 Capacitor Cerâmico 100nF (104)',
+        keywords: 'capacitor ceramico 100nf 104 0.1uf desacoplamento smd ruido',
+        specs: [
+          ['Capacitância', '100 nF (0,1 µF) — Código "104"'],
+          ['Tensão Máxima', '50 V DC'],
+          ['Polaridade', 'Não polarizado'],
+          ['Uso Comum', 'Filtro de ruído de alta frequência perto de CIs']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="110" viewBox="0 0 190 110">
+            <ellipse cx="95" cy="44" rx="22" ry="18" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
+            <text x="95" y="48" fill="#111827" font-size="11" text-anchor="middle" font-weight="bold" font-family="monospace">104</text>
+            <line x1="83" y1="62" x2="83" y2="88" stroke="#cbd5e1" stroke-width="3"/>
+            <line x1="107" y1="62" x2="107" y2="88" stroke="#cbd5e1" stroke-width="3"/>
+            <text x="95" y="104" fill="#94a3b8" font-size="10" text-anchor="middle">Sem polaridade</text>
+          </svg>`
+      },
+      {
+        id: 'ds_tactile',
+        slug: 'chave-tatil-4pin',
+        cat: 'Eletromecânica',
+        pkg: 'Táctil 6×6mm (4 Pinos)',
+        title: '🔘 Chave Tátil Push-Button (4 Pinos)',
+        keywords: 'botao chave tatil push button switch 4 pinos controle',
+        specs: [
+          ['Tipo de Contato', 'Momentâneo (Normalmente Aberto - NA)'],
+          ['Corrente Máxima', '50 mA @ 12 V DC'],
+          ['Conexão Interna', 'Pinos 1–2 sempre ligados; Pinos 3–4 sempre ligados'],
+          ['Ao Pressionar', 'Fecha contato entre (1,2) e (3,4)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="115" viewBox="0 0 190 115">
+            <rect x="65" y="25" width="60" height="60" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="95" cy="55" r="14" fill="#18181b" stroke="#64748b" stroke-width="2"/>
+            <circle cx="65" cy="36" r="4.5" fill="#e2b857"/><text x="45" y="40" fill="#fde68a" font-size="10" text-anchor="middle">1 (A)</text>
+            <circle cx="125" cy="36" r="4.5" fill="#e2b857"/><text x="145" y="40" fill="#fde68a" font-size="10" text-anchor="middle">2 (A)</text>
+            <circle cx="65" cy="74" r="4.5" fill="#38bdf8"/><text x="45" y="78" fill="#7dd3fc" font-size="10" text-anchor="middle">3 (B)</text>
+            <circle cx="125" cy="74" r="4.5" fill="#38bdf8"/><text x="145" y="78" fill="#7dd3fc" font-size="10" text-anchor="middle">4 (B)</text>
+          </svg>`
       }
     ];
 
@@ -5288,8 +5567,15 @@
       renderBrowserDatasheets();
     }
 
+    function recordRecentDatasheet(dsId) {
+      if (!dsId) return;
+      state.recentDatasheets = [dsId, ...state.recentDatasheets.filter(id => id !== dsId)].slice(0, 8);
+      saveProgress();
+    }
+
     function openDatasheetPage(dsId) {
       activeDatasheetId = dsId;
+      recordRecentDatasheet(dsId);
       const tab = getActiveChromeTab();
       const ds = DATASHEET_LIBRARY.find(d => d.id === dsId);
       if (tab && tab.type === 'browser' && ds) {
@@ -5363,16 +5649,22 @@
         calcBox.style.display = (activeBrowserCat === 'Todos' || activeBrowserCat === 'Resistores' || q.includes('res') || q.includes('cor')) ? 'flex' : 'none';
       }
 
-      const items = DATASHEET_LIBRARY.filter(ds => {
-        const matchCat = activeBrowserCat === 'Todos' || ds.cat === activeBrowserCat;
-        const matchText = !q || ds.title.toLowerCase().includes(q) || ds.keywords.includes(q) || ds.cat.toLowerCase().includes(q);
-        return matchCat && matchText;
-      });
+      const items = activeBrowserCat === 'Recentes'
+        ? state.recentDatasheets
+            .map(id => DATASHEET_LIBRARY.find(d => d.id === id))
+            .filter(ds => ds && (!q || ds.title.toLowerCase().includes(q) || ds.keywords.includes(q)))
+        : DATASHEET_LIBRARY.filter(ds => {
+            const matchCat = activeBrowserCat === 'Todos' || ds.cat === activeBrowserCat;
+            const matchText = !q || ds.title.toLowerCase().includes(q) || ds.keywords.includes(q) || ds.cat.toLowerCase().includes(q);
+            return matchCat && matchText;
+          });
 
       grid.className = 'datasheet-grid';
       grid.innerHTML = '';
       if (items.length === 0) {
-        grid.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">Nenhum datasheet encontrado para esta busca.</div>';
+        grid.innerHTML = activeBrowserCat === 'Recentes'
+          ? '<div style="font-size:13px; color:var(--text-muted);">Você ainda não visualizou nenhum datasheet recentemente.</div>'
+          : '<div style="font-size:13px; color:var(--text-muted);">Nenhum datasheet encontrado para esta busca.</div>';
         return;
       }
 

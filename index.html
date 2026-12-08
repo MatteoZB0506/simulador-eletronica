@@ -2228,6 +2228,13 @@
           <span>💡 Clique no componente vazio para <strong>girar e alinhar os pinos</strong> antes de soldar!</span>
         </div>
       </div>
+
+      <div id="removed-parts-panel" style="display:none; margin-top:12px; border-top:1px solid #334155; padding-top:10px;">
+        <div class="panel-title" style="margin-bottom:8px;">
+          <span>🔬 Peças Dessoldadas</span>
+        </div>
+        <div id="removed-parts-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
     </aside>
 
     <!-- COLUNA CENTRAL: TAPETE ESD, BANDEJA DE FERRAMENTAS 2D E PCB -->
@@ -3142,6 +3149,8 @@
       slotPart: { F1: 'fuse', BR1: 'bridge', C1: 'cap', R1: 'res', LED1: 'led' },
       slotAngle: { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 },
       debris: [],
+      removedParts: [],
+      pendingRemovedId: null,
       solderDraft: null,
       solderAlloy: '60/40',
       wickWidth: '2.5mm',
@@ -3839,6 +3848,36 @@
         return;
       }
 
+      if (tool === 'place_removed' && state.pendingRemovedId) {
+        const rem = state.removedParts.find(r => r.id === state.pendingRemovedId);
+        if (!rem) {
+          addLog('Peça dessoldada não encontrada na bancada.', 'warn');
+          return;
+        }
+        const PART_META = {
+          fuse:   { label: 'Fusível Vidro 2A (Dessoldado)', short: 'FUS 2A' },
+          cap:    { label: 'Cap. 1000µF 25V (Dessoldado)', short: '1000µF' },
+          bridge: { label: 'Ponte KBP206 (Dessoldada)', short: 'KBP206' },
+          res:    { label: 'Resistor 1kΩ (Dessoldado)', short: '1kΩ' },
+          led:    { label: 'LED Verde 5mm (Dessoldado)', short: 'LED' }
+        };
+        const pm = PART_META[rem.part] || { label: rem.part, short: rem.part.toUpperCase() };
+        openSolderModal({
+          part: rem.part,
+          stock: null,
+          cost: 0,
+          label: pm.label,
+          short: pm.short,
+          stepDeg: 90,
+          slot: compId,
+          slotKey: SLOT_KEYS[compId],
+          removedId: rem.id,
+          preservesStatus: rem.status,
+          preservesCharge: rem.charge || 0
+        });
+        return;
+      }
+
       addLog('Use a Lupa para inspecionar, o Ferro de Solda para remover ou o Multímetro nos pads dourados.', 'info');
     }
 
@@ -3851,7 +3890,7 @@
         addLog(`Dessolde o componente antigo de ${cfg.slot} antes de soldar um novo.`, 'warn');
         return;
       }
-      if (state.stock[cfg.stock] <= 0) {
+      if (!cfg.removedId && state.stock[cfg.stock] <= 0) {
         addLog(`Sem ${cfg.label} no estoque! Compre na Loja Virtual (💻 Computador -> ElectroShop).`, 'error');
         return;
       }
@@ -3956,9 +3995,19 @@
       const d = state.solderDraft;
       if (!d) return;
 
-      state.stock[d.stock]--;
-      state.partsCostThisCase += d.cost;
-      state[d.slotKey] = 'good';
+      if (d.removedId) {
+        state.removedParts = state.removedParts.filter(r => r.id !== d.removedId);
+        state.pendingRemovedId = null;
+        state[d.slotKey] = d.preservesStatus || 'good';
+        if (d.slot === 'C1' && d.part === 'cap' && d.preservesCharge > 0) {
+          state.capCharge = d.preservesCharge;
+        }
+        selectTool('solder');
+      } else {
+        state.stock[d.stock]--;
+        state.partsCostThisCase += d.cost;
+        state[d.slotKey] = 'good';
+      }
       state.slotPart[d.slot] = d.part;
       state.slotAngle[d.slot] = d.angle;
       (COMP_PADS[d.slot] || []).forEach(pid => {
@@ -4077,6 +4126,143 @@
       });
 
       document.getElementById('btn-deliver-os').disabled = !state.testedWorking;
+      renderRemovedParts();
+    }
+
+    function renderRemovedParts() {
+      const panel = document.getElementById('removed-parts-panel');
+      const list = document.getElementById('removed-parts-list');
+      if (!panel || !list) return;
+
+      if (!state.removedParts || state.removedParts.length === 0) {
+        panel.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
+
+      panel.style.display = 'block';
+      const ICONS = { fuse: '⚡', cap: '🔋', bridge: '🔲', res: '〰️', led: '🟢' };
+      const NAMES = { fuse: 'Fusível 2A', cap: 'Cap. 1000µF', bridge: 'Ponte KBP206', res: 'Resistor 1kΩ', led: 'LED 5mm' };
+
+      list.innerHTML = state.removedParts.map(r => {
+        const isSel = state.activeTool === 'place_removed' && state.pendingRemovedId === r.id;
+        return `
+          <div style="background:rgba(15,23,42,0.75); border:1px solid ${isSel ? '#f59e0b' : '#334155'}; border-radius:8px; padding:7px 8px; display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px;">
+              <strong style="color:#e2e8f0;">${ICONS[r.part] || '🧩'} ${NAMES[r.part] || r.part}</strong>
+              <span style="font-size:10px; color:#94a3b8;">de ${r.originSlot}</span>
+            </div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button class="btn-ui" onclick="measureRemovedPart('${r.id}')" style="flex:1; justify-content:center; padding:4px 6px; font-size:10.5px;" title="Medir componente em aberto com o multímetro">📟 Medir</button>
+              <button class="btn-ui" onclick="selectRemovedPartForSolder('${r.id}')" style="flex:1; justify-content:center; padding:4px 6px; font-size:10.5px; color:#4ade80;" title="Soldar esta peça de volta em um slot vazio">🔥 Re-soldar</button>
+              <button class="btn-ui" onclick="discardRemovedPart('${r.id}')" style="padding:4px 7px; font-size:10.5px; color:#fca5a5;" title="Descartar peça">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function measureRemovedPart(id) {
+      const r = state.removedParts.find(x => x.id === id);
+      if (!r) return;
+      const display = document.getElementById('mm-display');
+      const beepBadge = document.getElementById('mm-beep-badge');
+      if (beepBadge) beepBadge.style.opacity = '0.35';
+
+      if (state.mmFuseBlown) {
+        if (display) display.textContent = 'FUSE ERR';
+        addLog('💥 Fusível do multímetro queimado! Troque antes de medir.', 'error');
+        return;
+      }
+
+      const mode = state.mmMode;
+      const NAMES = { fuse: 'Fusível 2A', cap: 'Cap. 1000µF', bridge: 'Ponte KBP206', res: 'Resistor 1kΩ', led: 'LED 5mm' };
+      const pName = `${NAMES[r.part] || r.part} (de ${r.originSlot}, fora da placa)`;
+
+      if (mode === 'vdc') {
+        const v = (r.part === 'cap' && r.status === 'good' && r.charge > 0.1) ? r.charge : 0;
+        if (display) display.textContent = `${v.toFixed(2)} V`;
+        addLog(`📟 [Em aberto] ${pName}: ${v.toFixed(2)} V DC.`, v > 1 ? 'warn' : 'info');
+        playClick(500);
+        return;
+      }
+
+      if (mode === 'adc') {
+        if (display) display.textContent = '0.00 A';
+        addLog(`📟 [Em aberto] ${pName}: 0.00 A (sem alimentação).`, 'info');
+        playClick(500);
+        return;
+      }
+
+      // Continuidade ou Resistência fora da placa
+      if (r.part === 'cap' && r.charge > 1) {
+        r.charge = 0;
+        if (display) display.textContent = 'ERR CHG!';
+        playSparkSound();
+        addLog(`⚡ [Em aberto] ${pName} ainda estava carregado! Descarregou nas pontas do multímetro.`, 'error');
+        return;
+      }
+
+      let res = Infinity;
+      let note = '';
+      if (r.part === 'fuse') {
+        res = r.status === 'good' ? 0.2 : Infinity;
+        note = r.status === 'good' ? 'Filamento íntegro!' : 'Filamento aberto (rompido)!';
+      } else if (r.part === 'res') {
+        res = r.status === 'good' ? 1000 : r.status === 'drifted' ? 15000 : Infinity;
+        note = r.status === 'good' ? 'Dentro da tolerância (1kΩ).' : r.status === 'drifted' ? 'Resistência alterada (15kΩ)!' : 'Resistor aberto!';
+      } else if (r.part === 'led') {
+        res = r.status === 'good' ? 450 : Infinity;
+        note = r.status === 'good' ? 'Junção OK.' : 'LED queimado/aberto!';
+      } else if (r.part === 'bridge') {
+        res = r.status === 'shorted' ? 0.4 : Infinity;
+        note = r.status === 'shorted' ? 'Diodos internos em CURTO!' : 'Sem curto entre os pinos (~ e +/−).';
+      } else if (r.part === 'cap') {
+        res = r.status === 'shorted' ? 0.3 : Infinity;
+        note = r.status === 'shorted' ? 'CURTO-CIRCUITO interno!' : 'Sem curto (OL). Se a fonte falhou por ripple, pode estar seco.';
+      }
+
+      if (res === Infinity) {
+        if (display) display.textContent = 'OL';
+        playClick(460);
+      } else if (res < 50) {
+        if (display) display.textContent = `${res.toFixed(1)} Ω`;
+        if (mode === 'cont') {
+          if (beepBadge) beepBadge.style.opacity = '1';
+          playBeep();
+        } else {
+          playClick(520);
+        }
+      } else {
+        if (display) display.textContent = res >= 1000 ? `${(res / 1000).toFixed(2)} kΩ` : `${res.toFixed(1)} Ω`;
+        playClick(500);
+      }
+      addLog(`📟 [Em aberto] ${pName}: ${display ? display.textContent : ''} — ${note}`, res < 50 && r.part !== 'fuse' ? 'error' : 'info');
+    }
+
+    function selectRemovedPartForSolder(id) {
+      const r = state.removedParts.find(x => x.id === id);
+      if (!r) return;
+      state.pendingRemovedId = id;
+      state.activeTool = 'place_removed';
+      document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active', 'active-amber'));
+      const pcb = document.getElementById('pcb-board');
+      if (pcb) pcb.classList.remove('cleaning-mode');
+      const NAMES = { fuse: 'Fusível 2A', cap: 'Cap. 1000µF', bridge: 'Ponte KBP206', res: 'Resistor 1kΩ', led: 'LED 5mm' };
+      document.getElementById('active-tool-banner').innerHTML =
+        `🛠️ Ferramenta ativa: <strong>Re-soldar ${NAMES[r.part] || r.part} (de ${r.originSlot})</strong> — Clique em qualquer slot vazio`;
+      playClick(520);
+      renderRemovedParts();
+    }
+
+    function discardRemovedPart(id) {
+      state.removedParts = state.removedParts.filter(r => r.id !== id);
+      if (state.pendingRemovedId === id) {
+        state.pendingRemovedId = null;
+        if (state.activeTool === 'place_removed') selectTool('magnifier');
+      }
+      playClick(360);
+      renderRemovedParts();
     }
 
     /* ==========================================================================
@@ -4350,6 +4536,18 @@
             if (COMP_PADS[c].includes(padId) && state[keyMap[c]] !== 'missing') {
               const allUnsoldered = COMP_PADS[c].every(p => state.pads[p] !== 'soldered' && state.pads[p] !== 'cold_solder');
               if (allUnsoldered) {
+                const EXPECTED_PART = { F1: 'fuse', BR1: 'bridge', C1: 'cap', R1: 'res', LED1: 'led' };
+                const remPart = state.slotPart[c] || EXPECTED_PART[c];
+                const remStatus = state[keyMap[c]];
+                const remCharge = (c === 'C1' && remPart === 'cap') ? state.capCharge : 0;
+                if (c === 'C1') state.capCharge = 0;
+                state.removedParts.push({
+                  id: `rem_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+                  part: remPart,
+                  status: remStatus,
+                  originSlot: c,
+                  charge: remCharge
+                });
                 state[keyMap[c]] = 'missing';
                 state.slotPart[c] = null;
                 state.slotAngle[c] = 0;
@@ -4357,7 +4555,7 @@
                 if (c === 'BR1') state.br1Reversed = false;
                 if (c === 'LED1') state.led1Reversed = false;
                 state.solderBridge[c] = false;
-                addLog(`🔥 Último pad de ${c} dessoldado — ${c} removido! Limpe os pads com 🧻 Malha de Cobre.`, 'info');
+                addLog(`🔥 Último pad de ${c} dessoldado — peça colocada em "🔬 Peças Dessoldadas" para teste ou re-solda!`, 'info');
               }
             }
           });
@@ -5970,6 +6168,8 @@
       };
       state.slotAngle = { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 };
       state.solderDraft = null;
+      state.removedParts = [];
+      state.pendingRemovedId = null;
       state.debris = generateOsDebris(c.id);
       brushFluxHintShown = false;
       document.getElementById('solder-modal').classList.remove('open');

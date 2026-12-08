@@ -3045,6 +3045,7 @@
       br1Reversed: false,
       c1Reversed: false,
       led1Reversed: false,
+      slotPart: { F1: 'fuse', BR1: 'bridge', C1: 'cap', R1: 'res', LED1: 'led' },
       solderDraft: null,
       polarityMarked: true,
       capCharge: 0,
@@ -3525,22 +3526,19 @@
         return;
       }
 
-      // 3. SOLDAR PEÇA NOVA DO ESTOQUE
+      // 3. SOLDAR PEÇA NOVA DO ESTOQUE (LIVRE EM QUALQUER SLOT VAZIO)
+      const SLOT_KEYS = { F1: 'f1', BR1: 'br1', C1: 'c1', R1: 'r1', LED1: 'led1' };
       const SOLDER_CFGS = {
-        place_fuse:   { comp: 'F1', key: 'f1', stock: 'fuse', cost: 8, label: 'Fusível Vidro 2A', stepDeg: 180 },
-        place_cap:    { comp: 'C1', key: 'c1', stock: 'cap',  cost: 15, label: 'Capacitor 1000µF 25V', stepDeg: 180 },
-        place_bridge: { comp: 'BR1', key: 'br1', stock: 'bridge', cost: 12, label: 'Ponte KBP206 (4 pinos)', stepDeg: 90 },
-        place_res:    { comp: 'R1', key: 'r1', stock: 'res',  cost: 3, label: 'Resistor 1kΩ', stepDeg: 180 },
-        place_led:    { comp: 'LED1', key: 'led1', stock: 'led', cost: 4, label: 'LED Verde 5mm', stepDeg: 180 }
+        place_fuse:   { part: 'fuse',   stock: 'fuse',   cost: 8,  label: 'Fusível Vidro 2A',       short: 'FUS 2A', stepDeg: 180 },
+        place_cap:    { part: 'cap',    stock: 'cap',    cost: 15, label: 'Capacitor 1000µF 25V',   short: '1000µF', stepDeg: 180 },
+        place_bridge: { part: 'bridge', stock: 'bridge', cost: 12, label: 'Ponte KBP206 (4 pinos)', short: 'KBP206', stepDeg: 90 },
+        place_res:    { part: 'res',    stock: 'res',    cost: 3,  label: 'Resistor 1kΩ',           short: '1kΩ',    stepDeg: 180 },
+        place_led:    { part: 'led',    stock: 'led',    cost: 4,  label: 'LED Verde 5mm',          short: 'LED',    stepDeg: 180 }
       };
 
       if (SOLDER_CFGS[tool]) {
         const cfg = SOLDER_CFGS[tool];
-        if (compId !== cfg.comp) {
-          addLog(`${cfg.label} só pode ser soldado no slot de ${cfg.comp}!`, 'warn');
-          return;
-        }
-        openSolderModal(cfg);
+        openSolderModal({ ...cfg, slot: compId, slotKey: SLOT_KEYS[compId] });
         return;
       }
 
@@ -3552,31 +3550,31 @@
         addLog('⚠️ Desligue a fonte da tomada antes de soldar!', 'error');
         return;
       }
-      if (state[cfg.key] !== 'missing') {
-        addLog(`Dessolde o componente antigo de ${cfg.comp} antes de soldar um novo.`, 'warn');
+      if (state[cfg.slotKey] !== 'missing') {
+        addLog(`Dessolde o componente antigo de ${cfg.slot} antes de soldar um novo.`, 'warn');
         return;
       }
       if (state.stock[cfg.stock] <= 0) {
-        addLog(`Sem ${cfg.label} no estoque! Compre na Loja Virtual (🏢 Oficina / Loja).`, 'error');
+        addLog(`Sem ${cfg.label} no estoque! Compre na Loja Virtual (💻 Computador -> ElectroShop).`, 'error');
         return;
       }
-      if (hasAnyPad(cfg.comp, 'lifted')) {
-        addLog(`💥 Há pad arrancado em ${cfg.comp}! Reconstrua com 🪢 Fio Jumper antes de encaixar a peça.`, 'error');
+      if (hasAnyPad(cfg.slot, 'lifted')) {
+        addLog(`💥 Há pad arrancado em ${cfg.slot}! Reconstrua com 🪢 Fio Jumper antes de encaixar a peça.`, 'error');
         return;
       }
-      if (hasAnyPad(cfg.comp, 'old_solder')) {
-        addLog(`🧻 Limpe a solda antiga de todos os pads de ${cfg.comp} com a Malha de Cobre antes de encaixar a peça nova!`, 'warn');
+      if (hasAnyPad(cfg.slot, 'old_solder')) {
+        addLog(`🧻 Limpe a solda antiga de todos os pads de ${cfg.slot} com a Malha de Cobre antes de encaixar a peça nova!`, 'warn');
         return;
       }
 
       // Começa em uma rotação aleatória em componentes polarizados para desafiar o jogador!
-      const isPol = ['C1', 'BR1', 'LED1'].includes(cfg.comp);
+      const isPol = ['cap', 'bridge', 'led'].includes(cfg.part);
       const startAngle = isPol
         ? (cfg.stepDeg === 90 ? [0, 90, 180, 270][Math.floor(Math.random() * 4)] : (Math.random() < 0.5 ? 0 : 180))
         : 0;
 
       state.solderDraft = { ...cfg, angle: startAngle };
-      document.getElementById('solder-modal-title').textContent = `🔥 Soldar ${cfg.label} em ${cfg.comp}`;
+      document.getElementById('solder-modal-title').textContent = `🔥 Soldar ${cfg.label} em ${cfg.slot}`;
       renderSolderPreview();
       document.getElementById('solder-modal').classList.add('open');
       playClick(520);
@@ -3603,44 +3601,45 @@
       let padsHtml = '';
       let pinsHtml = '';
 
-      if (d.comp === 'BR1') {
+      if (d.slot === 'BR1') {
         padsHtml = `
           <span class="preview-pad-tag" style="left:8px; top:20px;">AC (~1)</span>
           <span class="preview-pad-tag" style="left:8px; bottom:20px;">AC (~2)</span>
           <span class="preview-pad-tag" style="right:8px; top:20px; color:#fca5a5;">+12V</span>
           <span class="preview-pad-tag" style="right:8px; bottom:20px; color:#7dd3fc;">GND</span>
         `;
-        pinsHtml = `
-          <span class="pin-marker" style="left:-10px; top:10px;">~</span>
-          <span class="pin-marker" style="left:-10px; bottom:10px;">~</span>
-          <span class="pin-marker pos" style="right:-10px; top:10px;">+</span>
-          <span class="pin-marker neg" style="right:-10px; bottom:10px;">−</span>
-        `;
-      } else if (d.comp === 'C1') {
+      } else if (d.slot === 'C1') {
         const topLbl = state.polarityMarked ? 'Pad Sup (+)' : 'Pad Superior';
         const botLbl = state.polarityMarked ? 'Pad Inf (−)' : 'Pad Inferior';
         padsHtml = `
           <span class="preview-pad-tag" style="top:8px; left:50%; transform:translateX(-50%);">${topLbl}</span>
           <span class="preview-pad-tag" style="bottom:8px; left:50%; transform:translateX(-50%);">${botLbl}</span>
         `;
-        pinsHtml = `
-          <span class="pin-marker pos" style="top:-10px; left:50%; transform:translateX(-50%);">+</span>
-          <span class="pin-marker neg" style="bottom:-10px; left:50%; transform:translateX(-50%);">−</span>
-        `;
-      } else if (d.comp === 'LED1') {
+      } else if (d.slot === 'LED1') {
         padsHtml = `
           <span class="preview-pad-tag" style="top:8px; left:50%; transform:translateX(-50%);">R1_LED (+)</span>
           <span class="preview-pad-tag" style="bottom:8px; left:50%; transform:translateX(-50%);">GND (−)</span>
-        `;
-        pinsHtml = `
-          <span class="pin-marker pos" style="top:-10px; left:50%; transform:translateX(-50%);">+</span>
-          <span class="pin-marker neg" style="bottom:-10px; left:50%; transform:translateX(-50%);">−</span>
         `;
       } else {
         padsHtml = `
           <span class="preview-pad-tag" style="left:10px; top:50%; transform:translateY(-50%);">Pad 1</span>
           <span class="preview-pad-tag" style="right:10px; top:50%; transform:translateY(-50%);">Pad 2</span>
         `;
+      }
+
+      if (d.part === 'bridge') {
+        pinsHtml = `
+          <span class="pin-marker" style="left:-10px; top:10px;">~</span>
+          <span class="pin-marker" style="left:-10px; bottom:10px;">~</span>
+          <span class="pin-marker pos" style="right:-10px; top:10px;">+</span>
+          <span class="pin-marker neg" style="right:-10px; bottom:10px;">−</span>
+        `;
+      } else if (d.part === 'cap' || d.part === 'led') {
+        pinsHtml = `
+          <span class="pin-marker pos" style="top:-10px; left:50%; transform:translateX(-50%);">+</span>
+          <span class="pin-marker neg" style="bottom:-10px; left:50%; transform:translateX(-50%);">−</span>
+        `;
+      } else {
         pinsHtml = `
           <span class="pin-marker" style="left:-10px; top:50%; transform:translateY(-50%);">1</span>
           <span class="pin-marker" style="right:-10px; top:50%; transform:translateY(-50%);">2</span>
@@ -3650,7 +3649,7 @@
       stage.innerHTML = `
         ${padsHtml}
         <div class="preview-comp-box" style="transform: rotate(${d.angle}deg);">
-          ${d.comp}
+          ${d.short || d.part.toUpperCase()}
           ${pinsHtml}
         </div>
       `;
@@ -3662,21 +3661,22 @@
 
       state.stock[d.stock]--;
       state.partsCostThisCase += d.cost;
-      state[d.key] = 'good';
-      (COMP_PADS[d.comp] || []).forEach(pid => {
+      state[d.slotKey] = 'good';
+      state.slotPart[d.slot] = d.part;
+      (COMP_PADS[d.slot] || []).forEach(pid => {
         if (state.pads[pid] === 'clean' || state.pads[pid] === 'old_solder') {
           state.pads[pid] = 'seated';
         }
       });
       state.testedWorking = false;
 
-      const isReversed = (d.angle !== 0) && ['C1', 'BR1', 'LED1'].includes(d.comp);
-      if (d.comp === 'C1') state.c1Reversed = isReversed;
-      if (d.comp === 'BR1') state.br1Reversed = isReversed;
-      if (d.comp === 'LED1') state.led1Reversed = isReversed;
+      const isReversed = (d.angle !== 0) && ['cap', 'bridge', 'led'].includes(d.part);
+      if (d.slot === 'C1') state.c1Reversed = (d.part === 'cap' || d.part === 'led') ? isReversed : false;
+      if (d.slot === 'BR1') state.br1Reversed = (d.part === 'bridge') ? isReversed : false;
+      if (d.slot === 'LED1') state.led1Reversed = (d.part === 'led' || d.part === 'cap') ? isReversed : false;
 
       playClick(580);
-      addLog(`📌 ${d.label} encaixado em ${d.comp} (${d.angle}°). Agora clique em cada pad de ${d.comp} com 🔥 Estanho+Ferro para soldar!`, 'info');
+      addLog(`📌 ${d.label} encaixado em ${d.slot} (${d.angle}°). Agora clique em cada pad de ${d.slot} com 🔥 Estanho+Ferro para soldar!`, 'info');
       closeSolderModal();
       saveProgress();
       renderComponents();
@@ -3718,13 +3718,25 @@
       if (state.led1 === 'missing') ledEl.classList.add('missing');
 
       const outputActive = state.poweredOn &&
-        state.f1 === 'good' && areAllPads('F1', 'soldered') &&
-        state.br1 === 'good' && areAllPads('BR1', 'soldered') && !state.br1Reversed &&
-        state.c1 !== 'shorted' && !state.c1Reversed;
+        state.f1 === 'good' && state.slotPart.F1 === 'fuse' && areAllPads('F1', 'soldered') &&
+        state.br1 === 'good' && state.slotPart.BR1 === 'bridge' && areAllPads('BR1', 'soldered') && !state.br1Reversed &&
+        state.c1 !== 'shorted' && !state.c1Reversed && !['fuse', 'bridge'].includes(state.slotPart.C1);
       const ledLit = outputActive &&
-        state.r1 === 'good' && areAllPads('R1', 'soldered') &&
-        state.led1 === 'good' && areAllPads('LED1', 'soldered') && !state.led1Reversed;
+        state.r1 === 'good' && state.slotPart.R1 === 'res' && areAllPads('R1', 'soldered') &&
+        state.led1 === 'good' && state.slotPart.LED1 === 'led' && areAllPads('LED1', 'soldered') && !state.led1Reversed;
       ledEl.classList.toggle('on', ledLit);
+
+      const EXPECTED_PART = { F1: 'fuse', BR1: 'bridge', C1: 'cap', R1: 'res', LED1: 'led' };
+      const PART_NAMES_SHORT = { fuse: 'Fusível 2A', cap: 'Cap. 1000µF', bridge: 'Ponte KBP206', res: 'Resistor 1kΩ', led: 'LED 5mm' };
+      Object.keys(EXPECTED_PART).forEach(comp => {
+        const el = document.getElementById(`visual-${comp}`);
+        if (!el) return;
+        const p = state.slotPart[comp];
+        const isWrong = p && p !== EXPECTED_PART[comp];
+        el.style.outline = isWrong ? '2px dashed #f59e0b' : '';
+        el.style.outlineOffset = isWrong ? '3px' : '';
+        el.title = isWrong ? `⚠️ Peça instalada: ${PART_NAMES_SHORT[p]} (slot original: ${comp})` : '';
+      });
 
       document.getElementById('silk-c1-pos').classList.toggle('faded', !state.polarityMarked);
       document.getElementById('silk-c1-neg').classList.toggle('faded', !state.polarityMarked);
@@ -4019,6 +4031,7 @@
               const allUnsoldered = COMP_PADS[c].every(p => state.pads[p] !== 'soldered' && state.pads[p] !== 'cold_solder');
               if (allUnsoldered) {
                 state[keyMap[c]] = 'missing';
+                state.slotPart[c] = null;
                 if (c === 'C1') state.c1Reversed = false;
                 if (c === 'BR1') state.br1Reversed = false;
                 if (c === 'LED1') state.led1Reversed = false;
@@ -4099,7 +4112,11 @@
       // Fusível F1: AC_L <-> AC_FUSED
       if ((netA === 'AC_L' && netB === 'AC_FUSED') || (netA === 'AC_FUSED' && netB === 'AC_L')) {
         if (state.solderBridge.F1) return 0.1;
-        return (state.f1 === 'good' && areAllPads('F1', 'soldered')) ? 0.2 : Infinity;
+        if (state.f1 !== 'good' || !areAllPads('F1', 'soldered')) return Infinity;
+        if (state.slotPart.F1 === 'res') return 1000;
+        if (state.slotPart.F1 === 'cap') return Infinity;
+        if (state.slotPart.F1 === 'led') return 450;
+        return 0.2;
       }
 
       // Ponte Retificadora BR1 em curto ou com ponte de solda
@@ -4110,18 +4127,28 @@
       // Resistor R1: V12 <-> R1_LED
       if ((netA === 'V12' && netB === 'R1_LED') || (netA === 'R1_LED' && netB === 'V12')) {
         if (state.solderBridge.R1) return 0.1;
-        return (state.r1 === 'good' && areAllPads('R1', 'soldered')) ? 1000 : Infinity;
+        if (state.r1 !== 'good' || !areAllPads('R1', 'soldered')) return Infinity;
+        if (state.slotPart.R1 === 'fuse') return 0.2;
+        if (state.slotPart.R1 === 'cap') return Infinity;
+        if (state.slotPart.R1 === 'led') return 450;
+        return 1000;
       }
 
       // LED1: R1_LED <-> GND
       if ((netA === 'R1_LED' && netB === 'GND') || (netA === 'GND' && netB === 'R1_LED')) {
         if (state.solderBridge.LED1) return 0.1;
-        return (state.led1 === 'good' && areAllPads('LED1', 'soldered')) ? 450 : Infinity;
+        if (state.led1 !== 'good' || !areAllPads('LED1', 'soldered')) return Infinity;
+        if (state.slotPart.LED1 === 'fuse') return 0.2;
+        if (state.slotPart.LED1 === 'res') return 1000;
+        if (state.slotPart.LED1 === 'cap') return Infinity;
+        return 450;
       }
 
       // Barramento DC: V12 <-> GND
       if ((netA === 'V12' && netB === 'GND') || (netA === 'GND' && netB === 'V12')) {
         if (state.c1 === 'shorted' || state.br1 === 'shorted' || state.solderBridge.C1 || state.solderBridge.BR1) return 0.3; // Curto-circuito!
+        if (state.c1 === 'good' && areAllPads('C1', 'soldered') && ['fuse', 'bridge'].includes(state.slotPart.C1)) return 0.2;
+        if (state.c1 === 'good' && areAllPads('C1', 'soldered') && state.slotPart.C1 === 'res') return 1000;
         if (state.solderBridge.R1 && state.solderBridge.LED1) return 0.2;
         if (state.r1 === 'good' && areAllPads('R1', 'soldered') && state.led1 === 'good' && areAllPads('LED1', 'soldered')) return 1450;
         return Infinity;
@@ -4153,12 +4180,14 @@
       const netB = PAD_COORDS[pBlack].net;
 
       const hasPower = state.poweredOn &&
-        state.f1 === 'good' && areAllPads('F1', 'soldered') &&
-        state.br1 === 'good' && areAllPads('BR1', 'soldered') && !state.br1Reversed &&
-        state.c1 !== 'shorted' && !state.c1Reversed;
-      const dcAvailable = hasPower ? 12.04 : (state.c1 === 'good' && !state.c1Reversed ? state.capCharge : 0);
-      const r1Ok = state.solderBridge.R1 || (state.r1 === 'good' && areAllPads('R1', 'soldered'));
-      const ledOk = state.led1 === 'good' && areAllPads('LED1', 'soldered') && !state.led1Reversed && !state.solderBridge.LED1;
+        state.f1 === 'good' && state.slotPart.F1 === 'fuse' && areAllPads('F1', 'soldered') &&
+        state.br1 === 'good' && state.slotPart.BR1 === 'bridge' && areAllPads('BR1', 'soldered') && !state.br1Reversed &&
+        state.c1 !== 'shorted' && !state.c1Reversed && !['fuse', 'bridge'].includes(state.slotPart.C1);
+      const dcAvailable = hasPower ? 12.04 : (state.c1 === 'good' && state.slotPart.C1 === 'cap' && !state.c1Reversed ? state.capCharge : 0);
+      const r1Part = state.r1 === 'good' && areAllPads('R1', 'soldered') ? state.slotPart.R1 : null;
+      const ledPart = state.led1 === 'good' && areAllPads('LED1', 'soldered') ? state.slotPart.LED1 : null;
+      const r1Ok = state.solderBridge.R1 || (r1Part === 'res' || r1Part === 'fuse');
+      const ledOk = !state.solderBridge.LED1 && ledPart === 'led' && !state.led1Reversed;
 
       // Modelo genérico de nó DC (Tensão de nó + Resistência equivalente de Thévenin)
       const getNodeState = (net) => {
@@ -4166,9 +4195,13 @@
         if (net === 'V12') return { v: dcAvailable, r: hasPower ? 0.2 : 0.5 };
         if (net === 'GND') return { v: 0, r: 0.1 };
         if (net === 'R1_LED') {
-          if (state.solderBridge.LED1) return { v: 0, r: 0.1 };
-          if (state.solderBridge.R1) return { v: dcAvailable, r: 0.2 };
+          if (state.solderBridge.LED1 || ledPart === 'fuse') return { v: 0, r: 0.1 };
+          if (state.solderBridge.R1 || r1Part === 'fuse') return { v: dcAvailable, r: 0.2 };
           if (!r1Ok) return ledOk ? { v: 0, r: 450 } : null;
+          if (ledPart === 'res') {
+            // Divisor de tensão 1kΩ / 1kΩ
+            return { v: dcAvailable / 2, vNoLoad: dcAvailable / 2, r: 1000 };
+          }
           // Com R1 (1kΩ) e LED1 (Vf ≈ 2.04V) íntegros, calcula tensão de nó e R equivalente
           return ledOk
             ? { v: Math.min(dcAvailable, 2.04), vNoLoad: dcAvailable - Math.min(dcAvailable, 2.04), r: 1000 }
@@ -4284,7 +4317,7 @@
         statusTxt.textContent = 'DESLIGADA';
         statusTxt.style.color = 'var(--text-muted)';
         // Se o circuito do LED estiver íntegro, o LED descarrega o capacitor C1 rapidamente
-        if (state.capCharge > 0 && state.r1 === 'good' && state.led1 === 'good' && !state.led1Reversed) {
+        if (state.capCharge > 0 && state.r1 === 'good' && state.slotPart.R1 === 'res' && state.led1 === 'good' && state.slotPart.LED1 === 'led' && !state.led1Reversed) {
           state.capCharge = 0;
         }
         playClick(400);
@@ -4325,6 +4358,33 @@
         return;
       }
 
+      // Caso -1B: Componente incompatível em F1 (127V AC)
+      if (state.f1 === 'good' && areAllPads('F1', 'soldered') && state.slotPart.F1 !== 'fuse') {
+        if (state.slotPart.F1 === 'led' || state.slotPart.F1 === 'bridge') {
+          state.f1 = 'blown';
+          state.dirt.F1 = true;
+          state.testedWorking = false;
+          triggerSparkEffect();
+          playSparkSound();
+          addLog(`💥 ${state.slotPart.F1 === 'led' ? 'O LED' : 'A Ponte'} soldado em F1 queimou na hora com 127V AC!`, 'error');
+        } else {
+          playClick(400);
+          addLog(`⚠️ O componente instalado em F1 (${state.slotPart.F1 === 'res' ? 'Resistor 1kΩ' : 'Capacitor'}) não atua como fusível 2A — sem +12V DC.`, 'warn');
+        }
+        renderComponents();
+        updateMultimeterReading();
+        return;
+      }
+
+      // Caso -1: Ponte Retificadora BR1 em curto, ausente ou peça errada
+      if (state.br1 === 'good' && areAllPads('BR1', 'soldered') && state.slotPart.BR1 !== 'bridge') {
+        playClick(400);
+        addLog('⚠️ A peça instalada em BR1 não é uma Ponte Retificadora KBP206! Não há retificação para +12V DC.', 'warn');
+        renderComponents();
+        updateMultimeterReading();
+        return;
+      }
+
       // Caso -1: Ponte Retificadora BR1 em curto ou soldada invertida -> QUEIMA F1!
       if (state.f1 === 'good' && (state.br1 === 'shorted' || state.br1Reversed)) {
         const wasRev = state.br1Reversed;
@@ -4360,16 +4420,31 @@
         return;
       }
 
-      // Caso 1: Fusível bom, MAS Capacitor C1 ainda em curto -> ARMADILHA!
-      if (state.f1 === 'good' && state.c1 === 'shorted') {
+      // Caso 1: Fusível bom, MAS Capacitor C1 em curto ou peça em curto no slot de C1 -> ARMADILHA!
+      if (state.f1 === 'good' && (state.c1 === 'shorted' || (state.c1 === 'good' && areAllPads('C1', 'soldered') && ['fuse', 'bridge'].includes(state.slotPart.C1)))) {
         state.f1 = 'blown';
         state.testedWorking = false;
         triggerSparkEffect();
         playSparkSound();
-        addLog('💥 CURTO-CIRCUITO! O novo fusível F1 queimou na hora porque C1 ainda está em curto com o GND!', 'error');
+        addLog(state.slotPart.C1 === 'cap'
+          ? '💥 CURTO-CIRCUITO! O novo fusível F1 queimou na hora porque C1 ainda está em curto com o GND!'
+          : '💥 CURTO-CIRCUITO! A peça instalada no slot de C1 fechou curto entre +12V e GND e queimou F1!', 'error');
         renderComponents();
         updateMultimeterReading();
         updateTutorial();
+        return;
+      }
+
+      // Caso 1B: LED instalado direto em C1 (12V sem resistor) -> QUEIMA O LED!
+      if (state.f1 === 'good' && areAllPads('F1', 'soldered') && state.br1 === 'good' && areAllPads('BR1', 'soldered') && state.c1 === 'good' && areAllPads('C1', 'soldered') && state.slotPart.C1 === 'led') {
+        state.c1 = 'shorted';
+        state.dirt.C1 = true;
+        state.testedWorking = false;
+        triggerSparkEffect();
+        playSparkSound();
+        addLog('💥 O LED instalado no slot de C1 recebeu 12V direto sem resistor limitador e queimou!', 'error');
+        renderComponents();
+        updateMultimeterReading();
         return;
       }
 
@@ -4399,9 +4474,25 @@
         }
       }
 
-      // Caso 3: Tensão +12V presente! Verificar R1 e LED1
-      state.capCharge = 12.0;
-      if (state.r1 !== 'good' || !areAllPads('R1', 'soldered') || state.led1 !== 'good' || !areAllPads('LED1', 'soldered') || state.led1Reversed) {
+      // Caso 3: Tensão +12V presente! Recarrega C1 sempre que ligar (se for capacitor íntegro e soldado)
+      state.capCharge = (state.c1 === 'good' && state.slotPart.C1 === 'cap' && areAllPads('C1', 'soldered') && !state.c1Reversed) ? 12.0 : 0;
+
+      // Caso 3A: Fusível no lugar de R1 manda 12V direto pro LED1 -> QUEIMA LED1!
+      if (state.r1 === 'good' && state.slotPart.R1 === 'fuse' && areAllPads('R1', 'soldered') &&
+          state.led1 === 'good' && state.slotPart.LED1 === 'led' && areAllPads('LED1', 'soldered') && !state.led1Reversed) {
+        state.led1 = 'blown';
+        state.dirt.LED1 = true;
+        state.testedWorking = false;
+        triggerSparkEffect();
+        playSparkSound();
+        addLog('💥 Sem resistor limitador em R1 (você colocou um Fusível!), o LED1 recebeu 12V direto e queimou!', 'error');
+        renderComponents();
+        updateMultimeterReading();
+        return;
+      }
+
+      if (state.r1 !== 'good' || state.slotPart.R1 !== 'res' || !areAllPads('R1', 'soldered') ||
+          state.led1 !== 'good' || state.slotPart.LED1 !== 'led' || !areAllPads('LED1', 'soldered') || state.led1Reversed) {
         state.testedWorking = false;
         renderComponents();
         updateMultimeterReading();
@@ -4412,13 +4503,19 @@
         return;
       }
 
-      if (state.c1 === 'good') {
+      if (state.c1 === 'good' && state.slotPart.C1 === 'cap') {
         state.testedWorking = true;
         renderComponents();
         updateMultimeterReading();
         playSuccessChord();
         addLog('✅ Fonte operando em 12.04V DC e LED aceso! Desligue da tomada, limpe a placa, feche a tampa e entregue ao cliente.', 'success');
         updateTutorial();
+      } else {
+        state.testedWorking = false;
+        renderComponents();
+        updateMultimeterReading();
+        playClick(480);
+        addLog('⚠️ O LED acendeu, mas falta um Capacitor 1000µF 25V funcional no slot de C1 para filtrar a saída!', 'warn');
       }
     }
 
@@ -5427,6 +5524,13 @@
       state.br1Reversed = false;
       state.c1Reversed = false;
       state.led1Reversed = false;
+      state.slotPart = {
+        F1: state.f1 === 'missing' ? null : 'fuse',
+        BR1: state.br1 === 'missing' ? null : 'bridge',
+        C1: state.c1 === 'missing' ? null : 'cap',
+        R1: state.r1 === 'missing' ? null : 'res',
+        LED1: state.led1 === 'missing' ? null : 'led'
+      };
       state.solderDraft = null;
       document.getElementById('solder-modal').classList.remove('open');
       state.polarityMarked = (c.id === 'os01' || c.id === 'os02') ? true : Math.random() < 0.5;

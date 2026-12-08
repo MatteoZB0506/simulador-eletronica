@@ -3879,8 +3879,6 @@
 
     function closeSolderModal() {
       state.solderDraft = null;
-      state.debris = generateOsDebris(c.id);
-      brushFluxHintShown = false;
       document.getElementById('solder-modal').classList.remove('open');
     }
 

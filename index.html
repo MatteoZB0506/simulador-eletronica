@@ -6167,6 +6167,8 @@
       renderOfficeCases();
       renderOfficeLedger();
       renderOfficeTrash();
+      renderMultimeterUI();
+      updateMultimeterReading();
       addLog('🗑️ Progresso da oficina resetado para o início.', 'warn');
     }
 
@@ -7056,6 +7058,8 @@
       saveProgress();
       updateFinanceUI();
       renderComponents();
+      renderMultimeterUI();
+      updateMultimeterReading();
       renderOfficeStore();
       addLog(`🛒 Pedido finalizado (${summaryNames.join(', ')})${discTxt}: -${formatBRL(total)}.`, 'success');
     }

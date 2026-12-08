@@ -2577,6 +2577,41 @@
       </div>
 
       <div class="panel-title">
+        <span>🔥 Estação de Solda</span>
+      </div>
+      <div class="multimeter-box" id="solder-station-box" style="margin-bottom:10px;">
+        <div class="mm-header" style="margin-bottom:6px;">
+          <span>SOLDA STATION 936</span>
+          <span id="iron-status-badge" style="color:#94a3b8; font-weight:800;">DESLIGADA</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:6px 10px; margin-bottom:8px;">
+          <span id="iron-temp-display" style="font-family:monospace; font-size:18px; font-weight:800; color:#94a3b8;">25 °C</span>
+          <button id="btn-iron-power" class="btn-ui" onclick="toggleSolderIron()" style="padding:5px 10px; font-size:11.5px; font-weight:800;">
+            🔌 Ligar Ferro
+          </button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:#cbd5e1; margin-bottom:6px;">
+          <span>Ponta: <strong id="iron-tip-health" style="color:#4ade80;">100%</strong></span>
+          <span>Sujeira/Óxido: <strong id="iron-tip-dirt" style="color:#4ade80;">0%</strong></span>
+        </div>
+        <div style="display:flex; gap:5px; margin-bottom:8px;">
+          <button class="btn-ui" onclick="cleanIronTip('brass')" style="flex:1; justify-content:center; padding:5px 6px; font-size:11px;" title="Palha de Bronze — limpa sem choque térmico">
+            ✨ Palha Bronze
+          </button>
+          <button class="btn-ui" onclick="cleanIronTip('sponge')" style="flex:1; justify-content:center; padding:5px 6px; font-size:11px;" title="Bucha Úmida — limpa, mas causa leve choque térmico">
+            🧽 Bucha Úmida
+          </button>
+        </div>
+        <button id="btn-replace-tip" class="btn-ui" onclick="replaceIronTip()" style="display:none; width:100%; justify-content:center; padding:5px 8px; font-size:11px; color:#fbbf24; margin-bottom:8px;">
+          🔧 Trocar Ponta Nova (0x)
+        </button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <select id="select-solder-alloy" class="res-calc-select" onchange="setActiveAlloy(this.value)" title="Escolher liga de estanho em uso" style="width:100%; font-size:11px;"></select>
+          <select id="select-wick-width" class="res-calc-select" onchange="setActiveWick(this.value)" title="Escolher largura da malha de cobre" style="width:100%; font-size:11px;"></select>
+        </div>
+      </div>
+
+      <div class="panel-title">
         <span>🔌 Alimentação &amp; Entrega</span>
       </div>
       <div class="power-box">
@@ -3085,6 +3120,8 @@
       { id: 'wick_15',    cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Malha)', mount: 'Insumo', dsId: null, name: 'Malha de Cobre 1.5mm × 1.5m (15 usos)', desc: 'Fina: precisão em pads próximos sem arrancar trilha.', type: 'wick', qty: 15, wickWidth: '1.5mm', price: 7.50, icon: '🧻' },
       { id: 'wick_25',    cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Malha)', mount: 'Insumo', dsId: null, name: 'Malha de Cobre 2.5mm × 1.5m (15 usos)', desc: 'Média: padrão versátil para maioria dos componentes.', type: 'wick', qty: 15, wickWidth: '2.5mm', price: 9.50, icon: '🧻' },
       { id: 'wick_35',    cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Malha)', mount: 'Insumo', dsId: null, name: 'Malha de Cobre 3.5mm × 3.0m (30 usos)', desc: 'Larga: absorção rápida para capacitores e pontes grandes.', type: 'wick', qty: 30, wickWidth: '3.5mm', price: 16.00, icon: '🧻' },
+      { id: 'tip_knife',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Pontas)', mount: 'Insumo', dsId: null, name: 'Ponta de Ferro Tipo Faca (T12-K)', desc: 'Reposição para ferro de solda — ótima transferência térmica.', type: 'tips', qty: 1, price: 18.00, icon: '✏️' },
+      { id: 'tip_fine',   cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Pontas)', mount: 'Insumo', dsId: null, name: 'Ponta de Ferro Fina (T12-I)', desc: 'Reposição de precisão para pads próximos e SMD.', type: 'tips', qty: 1, price: 16.00, icon: '✏️' },
       { id: 'ipa_1',      cat: 'Ferramentas & Insumos', subCat: 'Química', mount: 'Insumo', dsId: null, name: 'Álcool Isopropílico 99% (Refil)', desc: 'Limpeza de fluxo e placas (uso livre na bancada).', demo: true, price: 14.00, icon: '🧴' }
     ];
 
@@ -3154,6 +3191,12 @@
       solderDraft: null,
       solderAlloy: '60/40',
       wickWidth: '2.5mm',
+      ironOn: false,
+      ironTemp: 25,
+      tipHealth: 100,
+      tipDirt: 0,
+      lastSolderAt: 0,
+      ironIdleWarned: false,
       polarityMarked: true,
       capCharge: 0,
       dirt: { F1: false, BR1: false, C1: true, R1: false, LED1: false },
@@ -3176,7 +3219,10 @@
         res: 1,
         led: 1,
         tin: 15,
-        wick: 12
+        wick: 12,
+        tips: 0,
+        tinByAlloy: { '60/40': 15, '63/37': 0, 'SAC305': 0 },
+        wickByWidth: { '1.5mm': 0, '2.5mm': 12, '3.5mm': 0 }
       },
 
       // Multímetro
@@ -4116,7 +4162,7 @@
         if (brEl) brEl.classList.toggle('visible', !!state.solderBridge[comp]);
       });
 
-      const qtyMap = { fuse: 'qty-fuse', cap: 'qty-cap', bridge: 'qty-bridge', res: 'qty-res', led: 'qty-led', tin: 'qty-tin', wick: 'qty-wick' };
+      const qtyMap = { fuse: 'qty-fuse', cap: 'qty-cap', bridge: 'qty-bridge', res: 'qty-res', led: 'qty-led' };
       Object.entries(qtyMap).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (el) {
@@ -4124,10 +4170,187 @@
           el.classList.toggle('empty', state.stock[k] === 0);
         }
       });
+      const tinQty = (state.stock.tinByAlloy && state.stock.tinByAlloy[state.solderAlloy]) || 0;
+      const tinEl = document.getElementById('qty-tin');
+      if (tinEl) {
+        tinEl.textContent = `${tinQty}x`;
+        tinEl.classList.toggle('empty', tinQty === 0);
+      }
+      const wickQty = (state.stock.wickByWidth && state.stock.wickByWidth[state.wickWidth]) || 0;
+      const wickEl = document.getElementById('qty-wick');
+      if (wickEl) {
+        wickEl.textContent = `${wickQty}x`;
+        wickEl.classList.toggle('empty', wickQty === 0);
+      }
 
       document.getElementById('btn-deliver-os').disabled = !state.testedWorking;
       renderRemovedParts();
+      renderSolderStation();
     }
+
+    function syncConsumableTotals() {
+      state.stock.tin = Object.values(state.stock.tinByAlloy || {}).reduce((a, b) => a + b, 0);
+      state.stock.wick = Object.values(state.stock.wickByWidth || {}).reduce((a, b) => a + b, 0);
+    }
+
+    function renderSolderStation() {
+      const badge = document.getElementById('iron-status-badge');
+      const tempEl = document.getElementById('iron-temp-display');
+      const btnPower = document.getElementById('btn-iron-power');
+      const healthEl = document.getElementById('iron-tip-health');
+      const dirtEl = document.getElementById('iron-tip-dirt');
+      const btnTip = document.getElementById('btn-replace-tip');
+      const selAlloy = document.getElementById('select-solder-alloy');
+      const selWick = document.getElementById('select-wick-width');
+
+      if (tempEl) {
+        tempEl.textContent = `${Math.round(state.ironTemp)} °C`;
+        tempEl.style.color = !state.ironOn ? '#94a3b8' : state.ironTemp >= 300 ? '#4ade80' : '#f59e0b';
+      }
+      if (badge) {
+        if (!state.ironOn) {
+          badge.textContent = 'DESLIGADA';
+          badge.style.color = '#94a3b8';
+        } else if (state.ironTemp < 300) {
+          badge.textContent = 'AQUECENDO...';
+          badge.style.color = '#f59e0b';
+        } else {
+          badge.textContent = 'PRONTA (350°C)';
+          badge.style.color = '#4ade80';
+        }
+      }
+      if (btnPower) {
+        btnPower.textContent = state.ironOn ? '🔴 Desligar Ferro' : '🔌 Ligar Ferro';
+        btnPower.style.color = state.ironOn ? '#fca5a5' : '#4ade80';
+      }
+      if (healthEl) {
+        const h = Math.max(0, Math.round(state.tipHealth));
+        healthEl.textContent = h <= 0 ? 'ESTRAGADA (0%)' : `${h}%`;
+        healthEl.style.color = h > 50 ? '#4ade80' : h > 20 ? '#f59e0b' : '#f87171';
+      }
+      if (dirtEl) {
+        const d = Math.min(100, Math.round(state.tipDirt));
+        dirtEl.textContent = `${d}%`;
+        dirtEl.style.color = d < 40 ? '#4ade80' : d < 70 ? '#f59e0b' : '#f87171';
+      }
+      if (btnTip) {
+        const tipsCount = state.stock.tips || 0;
+        btnTip.style.display = (state.tipHealth < 50 || tipsCount > 0) ? 'flex' : 'none';
+        btnTip.textContent = `🔧 Trocar Ponta Nova (${tipsCount}x)`;
+      }
+      if (selAlloy) {
+        const alloys = ['60/40', '63/37', 'SAC305'];
+        selAlloy.innerHTML = alloys.map(a => {
+          const q = (state.stock.tinByAlloy && state.stock.tinByAlloy[a]) || 0;
+          return `<option value="${a}" ${state.solderAlloy === a ? 'selected' : ''}>🧵 ${a} (${q}x)</option>`;
+        }).join('');
+      }
+      if (selWick) {
+        const widths = ['1.5mm', '2.5mm', '3.5mm'];
+        selWick.innerHTML = widths.map(w => {
+          const q = (state.stock.wickByWidth && state.stock.wickByWidth[w]) || 0;
+          return `<option value="${w}" ${state.wickWidth === w ? 'selected' : ''}>🧻 ${w} (${q}x)</option>`;
+        }).join('');
+      }
+    }
+
+    function toggleSolderIron() {
+      state.ironOn = !state.ironOn;
+      if (state.ironOn) {
+        state.lastSolderAt = Date.now();
+        state.ironIdleWarned = false;
+        addLog('🔥 Estação de solda ligada! Aguarde aquecer até 300°C para soldar.', 'info');
+      } else {
+        addLog('🔌 Estação de solda desligada (esfriando).', 'info');
+      }
+      playClick(state.ironOn ? 620 : 420);
+      renderSolderStation();
+    }
+
+    function cleanIronTip(method) {
+      if (state.tipHealth <= 0) {
+        addLog('💥 A ponta está estragada! Troque por uma ponta nova ou compre na ElectroShop.', 'error');
+        return;
+      }
+      if (state.tipDirt <= 0) {
+        addLog('✨ A ponta do ferro já está limpa e brilhante!', 'info');
+        return;
+      }
+      state.tipDirt = 0;
+      state.ironIdleWarned = false;
+      state.lastSolderAt = Date.now();
+      if (method === 'brass') {
+        state.tipHealth = Math.min(100, state.tipHealth + 2);
+        playClick(780, 0.05);
+        addLog('✨ Ponta limpa na Palha de Bronze! Sem choque térmico.', 'success');
+      } else {
+        if (state.ironOn) state.ironTemp = Math.max(25, state.ironTemp - 28);
+        state.tipHealth = Math.max(0, state.tipHealth - 1);
+        playSolderSound();
+        addLog('🧽 Ponta limpa na Bucha Úmida (causou leve queda de temperatura por choque térmico).', 'info');
+      }
+      saveProgress();
+      renderSolderStation();
+    }
+
+    function replaceIronTip() {
+      if ((state.stock.tips || 0) <= 0) {
+        addLog('🔧 Sem pontas de reposição no estoque! Compre uma na 🛒 ElectroShop (Ferramentas & Insumos).', 'warn');
+        return;
+      }
+      state.stock.tips--;
+      state.tipHealth = 100;
+      state.tipDirt = 0;
+      state.ironIdleWarned = false;
+      playClick(680);
+      saveProgress();
+      renderSolderStation();
+      addLog('🔧 Ponta nova instalada no ferro de solda (100% íntegra)!', 'success');
+    }
+
+    function setActiveAlloy(alloy) {
+      state.solderAlloy = alloy;
+      playClick(500);
+      saveProgress();
+      updateFinanceUI();
+      renderComponents();
+      addLog(`🧵 Estanho selecionado: liga ${alloy} (${(state.stock.tinByAlloy[alloy] || 0)}x usos).`, 'info');
+    }
+
+    function setActiveWick(width) {
+      state.wickWidth = width;
+      playClick(500);
+      saveProgress();
+      updateFinanceUI();
+      renderComponents();
+      addLog(`🧻 Malha de cobre selecionada: ${width} (${(state.stock.wickByWidth[width] || 0)}x usos).`, 'info');
+    }
+
+    setInterval(() => {
+      let changed = false;
+      if (state.ironOn) {
+        if (state.ironTemp < 350) {
+          state.ironTemp = Math.min(350, state.ironTemp + 22);
+          changed = true;
+        }
+        // Desgaste por esquecer o ferro ligado ocioso (>12s sem usar)
+        if (state.ironTemp >= 300 && state.lastSolderAt && (Date.now() - state.lastSolderAt > 12000)) {
+          state.tipDirt = Math.min(100, state.tipDirt + 0.8);
+          if (state.tipDirt >= 65 && state.tipHealth > 0) {
+            state.tipHealth = Math.max(0, state.tipHealth - 0.5);
+            if (!state.ironIdleWarned) {
+              state.ironIdleWarned = true;
+              addLog('⚠️ Você deixou o ferro ligado ocioso! A ponta está oxidando — limpe ou desligue a estação.', 'warn');
+            }
+          }
+          changed = true;
+        }
+      } else if (state.ironTemp > 25) {
+        state.ironTemp = Math.max(25, state.ironTemp - 14);
+        changed = true;
+      }
+      if (changed) renderSolderStation();
+    }, 250);
 
     function renderRemovedParts() {
       const panel = document.getElementById('removed-parts-panel');
@@ -4302,6 +4525,11 @@
       state.mmFuseBlown = false;
       state.solderAlloy = '60/40';
       state.wickWidth = '2.5mm';
+      state.ironOn = false;
+      state.ironTemp = 25;
+      state.tipHealth = 100;
+      state.tipDirt = 0;
+      state.ironIdleWarned = false;
       shopCart = {};
       state.ledger.push({ desc: 'Reposição de fusível interno do Multímetro', type: 'Saída', amount: -5 });
       document.getElementById('btn-fix-mm-fuse').style.display = 'none';
@@ -4383,30 +4611,32 @@
           addLog('⚠️ Desligue da tomada antes de usar a Malha de Cobre!', 'error');
           return;
         }
-        if (state.stock.wick <= 0) {
-          addLog('🧻 Acabou a Malha de Cobre! Compre no 🛒 ElectroShop (Oficina).', 'error');
+        if ((state.stock.wickByWidth[state.wickWidth] || 0) <= 0) {
+          addLog(`🧻 Acabou a Malha de Cobre ${state.wickWidth}! Selecione outra largura na Estação de Solda ou compre no 🛒 ElectroShop.`, 'error');
           return;
         }
         const bridgedComp = Object.keys(COMP_PADS).find(c => COMP_PADS[c].includes(padId) && state.solderBridge[c]);
         if (bridgedComp) {
-          state.stock.wick--;
+          state.stock.wickByWidth[state.wickWidth]--;
+          syncConsumableTotals();
           state.solderBridge[bridgedComp] = false;
           state.dirt[bridgedComp] = true;
           playSolderSound();
           saveProgress();
           renderComponents();
           updateMultimeterReading();
-          addLog(`🧻 Ponte de solda removida em ${bridgedComp}!`, 'success');
+          addLog(`🧻 Ponte de solda removida em ${bridgedComp} com malha ${state.wickWidth}!`, 'success');
           return;
         }
         if (state.pads[padId] === 'old_solder') {
-          state.stock.wick--;
+          state.stock.wickByWidth[state.wickWidth]--;
+          syncConsumableTotals();
           state.pads[padId] = 'clean';
           playSolderSound();
           saveProgress();
           renderComponents();
           updateTutorial();
-          addLog(`🧻 Solda antiga limpa no pad ${padId} (cobre exposto).`, 'success');
+          addLog(`🧻 Solda antiga limpa no pad ${padId} com malha ${state.wickWidth}.`, 'success');
           return;
         }
         addLog(`Não há solda velha nem ponte de solda no pad ${padId}.`, 'info');
@@ -4438,6 +4668,16 @@
           playClick(200);
           return;
         }
+        if (!state.ironOn || state.ironTemp < 300) {
+          addLog(`🥶 Ferro de solda frio (${Math.round(state.ironTemp)}°C)! Ligue a Estação de Solda à direita e aguarde 300°C+.`, 'warn');
+          playClick(240);
+          return;
+        }
+        if (state.tipHealth <= 0) {
+          addLog('💥 A ponta do ferro está estragada (0%)! Troque a ponta na Estação de Solda ou compre uma nova na ElectroShop.', 'error');
+          playClick(220);
+          return;
+        }
         if ((padId === 'C1_POS' || padId === 'C1_NEG') && state.capCharge > 1) {
           state.capCharge = 0;
           triggerSparkEffect();
@@ -4454,14 +4694,19 @@
         const st = state.pads[padId];
         const owner = PAD_COMP[padId];
         const keyMap = { F1: 'f1', BR1: 'br1', C1: 'c1', R1: 'r1', LED1: 'led1' };
+        state.lastSolderAt = Date.now();
+        state.ironIdleWarned = false;
 
         // A) Solda fria -> refazer neste pad
         if (st === 'cold_solder') {
-          if (state.stock.tin <= 0) {
-            addLog('🧵 Acabou o Estanho! Compre no 🛒 ElectroShop (Oficina).', 'error');
+          if ((state.stock.tinByAlloy[state.solderAlloy] || 0) <= 0) {
+            addLog(`🧵 Acabou o Estanho ${state.solderAlloy}! Escolha outra liga na Estação de Solda ou compre no 🛒 ElectroShop.`, 'error');
             return;
           }
-          state.stock.tin--;
+          state.stock.tinByAlloy[state.solderAlloy]--;
+          syncConsumableTotals();
+          state.tipDirt = Math.min(100, state.tipDirt + 12);
+          state.tipHealth = Math.max(0, state.tipHealth - (state.tipDirt >= 60 ? 5 : 2));
           state.pads[padId] = 'soldered';
           state.dirt[owner] = true;
           state.testedWorking = false;
@@ -4469,19 +4714,23 @@
           saveProgress();
           renderComponents();
           updateMultimeterReading();
-          addLog(`🔥 Solda fria no pad ${padId} refeita com Estanho novo!`, 'success');
+          addLog(`🔥 Solda fria no pad ${padId} refeita com Estanho ${state.solderAlloy}!`, 'success');
           return;
         }
 
         // B) Peça encaixada -> soldar este pad
         if (st === 'seated') {
-          if (state.stock.tin <= 0) {
-            addLog('🧵 Acabou o Estanho! Compre no 🛒 ElectroShop (Oficina).', 'error');
+          if ((state.stock.tinByAlloy[state.solderAlloy] || 0) <= 0) {
+            addLog(`🧵 Acabou o Estanho ${state.solderAlloy}! Escolha outra liga na Estação de Solda ou compre no 🛒 ElectroShop.`, 'error');
             return;
           }
-          state.stock.tin--;
+          state.stock.tinByAlloy[state.solderAlloy]--;
+          syncConsumableTotals();
+          state.tipDirt = Math.min(100, state.tipDirt + 14);
+          state.tipHealth = Math.max(0, state.tipHealth - (state.tipDirt >= 60 ? 6 : 2));
           const alloy = state.solderAlloy || '60/40';
-          const coldChance = alloy === 'SAC305' ? 0.12 : alloy === '60/40' ? 0.03 : 0.0;
+          const dirtyPenalty = state.tipDirt >= 60 ? 0.15 : 0;
+          const coldChance = (alloy === 'SAC305' ? 0.12 : alloy === '60/40' ? 0.03 : 0.0) + dirtyPenalty;
           const isCold = Math.random() < coldChance;
           state.pads[padId] = isCold ? 'cold_solder' : 'soldered';
           state.dirt[owner] = true;
@@ -4489,7 +4738,9 @@
 
           if (isCold) {
             playClick(290, 0.07);
-            addLog(`❄️ Solda fria em ${padId}! A liga ${alloy} solidificou opaca — refaça com 🔥 Estanho+Ferro.`, 'warn');
+            addLog(state.tipDirt >= 60
+              ? `❄️ Solda fria em ${padId}! A ponta do ferro está oxidada (${Math.round(state.tipDirt)}%) — limpe na Palha de Bronze!`
+              : `❄️ Solda fria em ${padId}! A liga ${alloy} solidificou opaca — refaça com 🔥 Estanho+Ferro.`, 'warn');
             saveProgress();
             renderComponents();
             updateMultimeterReading();
@@ -5218,7 +5469,9 @@
           recentDatasheets: state.recentDatasheets,
           notepadText: state.notepadText,
           solderAlloy: state.solderAlloy,
-          wickWidth: state.wickWidth
+          wickWidth: state.wickWidth,
+          tipHealth: state.tipHealth,
+          tipDirt: state.tipDirt
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) { /* Ignora erro de storage se bloqueado */ }
@@ -5230,7 +5483,24 @@
         if (!raw) return;
         const data = JSON.parse(raw);
         if (typeof data.money === 'number') state.money = data.money;
-        if (data.stock) state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12, ...data.stock };
+        if (data.stock) {
+          state.stock = {
+            fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12, tips: 0,
+            ...data.stock,
+            tinByAlloy: { '60/40': 15, '63/37': 0, 'SAC305': 0, ...(data.stock.tinByAlloy || {}) },
+            wickByWidth: { '1.5mm': 0, '2.5mm': 12, '3.5mm': 0, ...(data.stock.wickByWidth || {}) }
+          };
+          // Migração de saves antigos sem tinByAlloy/wickByWidth
+          if (!data.stock.tinByAlloy && typeof data.stock.tin === 'number') {
+            state.stock.tinByAlloy[data.solderAlloy || '60/40'] = data.stock.tin;
+          }
+          if (!data.stock.wickByWidth && typeof data.stock.wick === 'number') {
+            state.stock.wickByWidth[data.wickWidth || '2.5mm'] = data.stock.wick;
+          }
+          syncConsumableTotals();
+        }
+        if (typeof data.tipHealth === 'number') state.tipHealth = data.tipHealth;
+        if (typeof data.tipDirt === 'number') state.tipDirt = data.tipDirt;
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
         if (Array.isArray(data.acceptedCases)) state.acceptedCases = data.acceptedCases;
         else state.acceptedCases = ['os01'];
@@ -5254,7 +5524,11 @@
     function resetSaveData() {
       localStorage.removeItem(SAVE_KEY);
       state.money = 150;
-      state.stock = { fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12 };
+      state.stock = {
+        fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12, tips: 0,
+        tinByAlloy: { '60/40': 15, '63/37': 0, 'SAC305': 0 },
+        wickByWidth: { '1.5mm': 0, '2.5mm': 12, '3.5mm': 0 }
+      };
       state.completedCases = [];
       state.acceptedCases = ['os01'];
       state.readEmails = ['os01'];
@@ -5265,6 +5539,11 @@
       state.mmFuseBlown = false;
       state.solderAlloy = '60/40';
       state.wickWidth = '2.5mm';
+      state.ironOn = false;
+      state.ironTemp = 25;
+      state.tipHealth = 100;
+      state.tipDirt = 0;
+      state.ironIdleWarned = false;
       shopCart = {};
       casesSubTab = 'active';
       state.ledger = [{ desc: 'Capital inicial da oficina', type: 'Entrada', amount: 150 }];
@@ -5980,11 +6259,21 @@
       state.money = Math.round((state.money - total) * 100) / 100;
       const summaryNames = [];
       entries.forEach(({ item, count }) => {
-        state.stock[item.type] += item.qty * count;
-        if (item.alloy) state.solderAlloy = item.alloy;
-        if (item.wickWidth) state.wickWidth = item.wickWidth;
+        if (item.alloy) {
+          state.stock.tinByAlloy[item.alloy] = (state.stock.tinByAlloy[item.alloy] || 0) + item.qty * count;
+          state.solderAlloy = item.alloy;
+        } else if (item.wickWidth) {
+          state.stock.wickByWidth[item.wickWidth] = (state.stock.wickByWidth[item.wickWidth] || 0) + item.qty * count;
+          state.wickWidth = item.wickWidth;
+        } else {
+          state.stock[item.type] = (state.stock[item.type] || 0) + item.qty * count;
+        }
         summaryNames.push(`${count}x ${item.name}`);
       });
+      syncConsumableTotals();
+      if (state.tipHealth <= 0 && state.stock.tips > 0) {
+        replaceIronTip();
+      }
 
       const discTxt = discountRate > 0 ? ` (-${Math.round(discountRate * 100)}% lote)` : '';
       state.ledger.push({ desc: `Compra ElectroShop (${totalCount} un.${discTxt})`, type: 'Saída', amount: -total });

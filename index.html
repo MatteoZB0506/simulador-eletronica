@@ -4160,58 +4160,71 @@
       const r1Ok = state.solderBridge.R1 || (state.r1 === 'good' && areAllPads('R1', 'soldered'));
       const ledOk = state.led1 === 'good' && areAllPads('LED1', 'soldered') && !state.led1Reversed && !state.solderBridge.LED1;
 
-      // MODO AMPERÍMETRO (ARMADILHA CLÁSSICA: MEDIR TENSÃO EM PARALELO)
+      // Modelo genérico de nó DC (Tensão de nó + Resistência equivalente de Thévenin)
+      const getNodeState = (net) => {
+        if (dcAvailable <= 0.1) return null;
+        if (net === 'V12') return { v: dcAvailable, r: hasPower ? 0.2 : 0.5 };
+        if (net === 'GND') return { v: 0, r: 0.1 };
+        if (net === 'R1_LED') {
+          if (state.solderBridge.LED1) return { v: 0, r: 0.1 };
+          if (state.solderBridge.R1) return { v: dcAvailable, r: 0.2 };
+          if (!r1Ok) return ledOk ? { v: 0, r: 450 } : null;
+          // Com R1 (1kΩ) e LED1 (Vf ≈ 2.04V) íntegros, calcula tensão de nó e R equivalente
+          return ledOk
+            ? { v: Math.min(dcAvailable, 2.04), vNoLoad: dcAvailable - Math.min(dcAvailable, 2.04), r: 1000 }
+            : { v: dcAvailable, vNoLoad: dcAvailable, r: 1000 };
+        }
+        return null;
+      };
+
+      // Lei de Ohm genérica para modo Amperímetro: I = ΔV / (R_A + R_B + R_shunt)
+      const measureOhmsLawCurrent = (nA, nB) => {
+        if (nA === nB) return { currentA: 0, blowFuse: false };
+        const nodeA = getNodeState(nA);
+        const nodeB = getNodeState(nB);
+        if (!nodeA || !nodeB) return { currentA: 0, blowFuse: false };
+
+        const rTotal = nodeA.r + nodeB.r + 0.1; // 0.1Ω = shunt interno do amperímetro
+        // Para ramos com queda de diodo (LED), usa a tensão útil disponível sobre o resistor limitador
+        const vA = (nA === 'R1_LED' && nB === 'GND' && nodeA.vNoLoad !== undefined) ? nodeA.vNoLoad : nodeA.v;
+        const vB = (nB === 'R1_LED' && nA === 'GND' && nodeB.vNoLoad !== undefined) ? nodeB.vNoLoad : nodeB.v;
+        const deltaV = vA - vB;
+        const currentA = deltaV / rTotal;
+
+        // Fusível interno do multímetro (ex: 500 mA) rompe em curto de baixa impedância energizado
+        const blowFuse = hasPower && Math.abs(currentA) > 0.5;
+        return { currentA, blowFuse };
+      };
+
+      // MODO AMPERÍMETRO (LEI DE OHM GENÉRICA + PROTEÇÃO POR FUSÍVEL)
       if (state.mmMode === 'adc') {
-        const isAcrossSupply = (netR === 'V12' && netB === 'GND') || (netR === 'GND' && netB === 'V12');
-        const isAcrossLedWithR1Short = state.solderBridge.R1 && ((netR === 'R1_LED' && netB === 'GND') || (netR === 'GND' && netB === 'R1_LED'));
-        if (hasPower && (isAcrossSupply || isAcrossLedWithR1Short)) {
+        const { currentA, blowFuse } = measureOhmsLawCurrent(netR, netB);
+        if (blowFuse) {
           state.mmFuseBlown = true;
           playSparkSound();
           triggerSparkEffect();
           display.textContent = 'FUSE ERR';
           document.getElementById('btn-fix-mm-fuse').style.display = 'block';
-          addLog('💥 CURTO NO MULTÍMETRO! Nunca meça tensão em paralelo no modo Amperímetro (A DC)! O fusível interno do multímetro queimou.', 'error');
+          addLog('💥 CURTO NO MULTÍMETRO! Corrente excessiva no modo Amperímetro (A DC) rompeu o fusível interno!', 'error');
           return;
         }
-
-        if (dcAvailable > 0.1 && ((netR === 'R1_LED' && netB === 'GND') || (netR === 'GND' && netB === 'R1_LED'))) {
-          if (!r1Ok) {
-            display.textContent = '0.00 mA';
-            return;
-          }
-          // Corrente teórica no ramo do LED (R1 = 1kΩ, Vf LED verde ≈ 2.04V -> ~10.0 mA em 12.04V)
-          const vDrop = ledOk ? Math.min(dcAvailable, 2.04) : 0;
-          const iMa = dcAvailable - vDrop; // V / 1kΩ = mA
-          const sign = netR === 'R1_LED' ? '+' : '-';
-          display.textContent = `${sign}${iMa.toFixed(1)} mA`;
-          return;
+        if (Math.abs(currentA) < 0.00005) {
+          display.textContent = '0.00 A';
+        } else if (Math.abs(currentA) < 1) {
+          const mA = currentA * 1000;
+          display.textContent = `${mA > 0 ? '+' : '-'}${Math.abs(mA).toFixed(1)} mA`;
+        } else {
+          display.textContent = `${currentA > 0 ? '+' : '-'}${Math.abs(currentA).toFixed(2)} A`;
         }
-
-        display.textContent = '0.00 A';
         return;
       }
 
       // MODO TENSÃO DC
       if (state.mmMode === 'vdc') {
-        if (dcAvailable <= 0.1) {
-          display.textContent = '0.00 V';
-          return;
-        }
-        const getNodeVoltage = (net) => {
-          if (net === 'V12') return dcAvailable;
-          if (net === 'GND') return 0;
-          if (net === 'R1_LED') {
-            if (state.solderBridge.LED1) return 0;
-            if (state.solderBridge.R1) return dcAvailable;
-            if (!r1Ok) return 0;
-            return ledOk ? Math.min(dcAvailable, 2.04) : dcAvailable;
-          }
-          return null;
-        };
-        const vR = getNodeVoltage(netR);
-        const vB = getNodeVoltage(netB);
-        if (vR !== null && vB !== null) {
-          const vDiff = vR - vB;
+        const nodeR = getNodeState(netR);
+        const nodeB = getNodeState(netB);
+        if (nodeR && nodeB) {
+          const vDiff = nodeR.v - nodeB.v;
           if (Math.abs(vDiff) < 0.01) {
             display.textContent = '0.00 V';
           } else {

@@ -498,6 +498,62 @@
       z-index: 18;
     }
 
+    #debris-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .pcb-board.cleaning-mode {
+      cursor: none;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .pcb-board.cleaning-mode .component-slot,
+    .pcb-board.cleaning-mode .pad {
+      pointer-events: none;
+    }
+
+    .brush-cursor {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px dashed rgba(250, 204, 21, 0.9);
+      background: rgba(250, 204, 21, 0.12);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 19;
+      display: none;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+
+    .brush-cursor.ipa {
+      border-color: rgba(56, 189, 248, 0.95);
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+    }
+
+    .debris-status-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 17;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      display: none;
+    }
+
     /* Serigrafia na PCB */
     .silk {
       position: absolute;
@@ -2260,8 +2316,21 @@
           <span class="desk-prop-label">Malha Cobre</span>
         </button>
 
-        <!-- 7. Garrafa de Álcool Isopropílico -->
-        <button class="tool-btn desk-prop" data-tool="cleaner" onclick="selectTool('cleaner')" title="Garrafa de Álcool Isopropílico — Limpar fluxo da PCB">
+        <!-- 7. Pincel Anti-estático (Poeira / Pelos) -->
+        <button class="tool-btn desk-prop" data-tool="brush" onclick="selectTool('brush')" title="Pincel Anti-estático — Clique e arraste na PCB para varrer poeira, fiapos e pelos">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <rect x="20" y="5" width="8" height="22" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1.2"/>
+            <rect x="17" y="25" width="14" height="5" rx="1.5" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+            <path d="M16 30 L14 43 L34 43 L32 30 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+            <line x1="20" y1="30" x2="19" y2="43" stroke="#d97706" stroke-width="1" opacity="0.7"/>
+            <line x1="24" y1="30" x2="24" y2="43" stroke="#d97706" stroke-width="1" opacity="0.7"/>
+            <line x1="28" y1="30" x2="29" y2="43" stroke="#d97706" stroke-width="1" opacity="0.7"/>
+          </svg>
+          <span class="desk-prop-label">Pincel</span>
+        </button>
+
+        <!-- 8. Garrafa de Álcool Isopropílico -->
+        <button class="tool-btn desk-prop" data-tool="cleaner" onclick="selectTool('cleaner')" title="Garrafa de Álcool Isopropílico — Clique e arraste sobre manchas de fluxo/eletrólito">
           <svg width="46" height="46" viewBox="0 0 48 48">
             <!-- Corpo do frasco visto de cima/inclinado -->
             <rect x="13" y="13" width="22" height="28" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
@@ -2404,6 +2473,11 @@
           <svg id="spark-fx" style="left: 155px; top: 145px;" viewBox="0 0 100 100">
             <polygon points="50,5 60,35 95,30 68,52 90,82 55,65 40,95 38,62 5,65 32,45 12,18 42,36" fill="#fde047" stroke="#ef4444" stroke-width="3"/>
           </svg>
+
+          <!-- CAMADA SVG DE SUJEIRA SECA (POEIRA, FIAPOS, PELOS POR OS) -->
+          <svg id="debris-svg" viewBox="0 0 624 374" preserveAspectRatio="none"></svg>
+          <div id="debris-status-pill" class="debris-status-pill"></div>
+          <div id="brush-cursor" class="brush-cursor"></div>
 
           <!-- CAMADA SVG PARA FIOS DAS PONTAS DE PROVA -->
           <svg id="probes-svg" viewBox="0 0 624 374" preserveAspectRatio="none"></svg>
@@ -3047,6 +3121,7 @@
       led1Reversed: false,
       slotPart: { F1: 'fuse', BR1: 'bridge', C1: 'cap', R1: 'res', LED1: 'led' },
       slotAngle: { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 },
+      debris: [],
       solderDraft: null,
       polarityMarked: true,
       capCharge: 0,
@@ -3296,6 +3371,7 @@
       solder: 'Ferro de Solda',
       wick: 'Malha Dessoldadora',
       jumper: 'Fio Jumper',
+      brush: 'Pincel Anti-estático',
       cleaner: 'Álcool Isopropílico',
       place_fuse: 'Fusível Vidro 2A (Novo)',
       place_cap: 'Capacitor 1000µF 25V (Novo)',
@@ -3312,9 +3388,21 @@
           btn.classList.add(tool.startsWith('place_') ? 'active-amber' : 'active');
         }
       });
-      const hint = tool.startsWith('place_') ? ' — Clique no slot vazio para alinhar os pinos' : '';
+      const hint = tool.startsWith('place_')
+        ? ' — Clique no slot vazio para alinhar os pinos'
+        : (tool === 'brush' || tool === 'cleaner')
+          ? ' — Clique e arraste sobre a PCB para limpar'
+          : '';
       document.getElementById('active-tool-banner').innerHTML =
         `🛠️ Ferramenta ativa: <strong>${TOOL_NAMES[tool]}</strong>${hint}`;
+      const pcb = document.getElementById('pcb-board');
+      const cursor = document.getElementById('brush-cursor');
+      const isCleanTool = tool === 'brush' || tool === 'cleaner';
+      if (pcb) pcb.classList.toggle('cleaning-mode', isCleanTool);
+      if (cursor) {
+        cursor.classList.toggle('ipa', tool === 'cleaner');
+        if (!isCleanTool) cursor.style.display = 'none';
+      }
       playClick(480);
     }
 
@@ -3393,6 +3481,191 @@
     function clearAllDirt() {
       Object.keys(state.dirt).forEach(k => { state.dirt[k] = false; });
     }
+
+    const OS_DEBRIS_PROFILES = {
+      os01: { label: 'Farinha & Poeira (Padaria)', kinds: ['dust', 'dust', 'lint'], count: 22, palette: ['#fef3c7', '#e2e8f0', '#fde68a'] },
+      os02: { label: 'Poeira Leve & Fiapos', kinds: ['dust', 'lint'], count: 16, palette: ['#cbd5e1', '#94a3b8'] },
+      os03: { label: 'Fuligem & Poeira Pesada', kinds: ['soot', 'dust', 'lint'], count: 24, palette: ['#475569', '#64748b', '#94a3b8'] },
+      os04: { label: 'Poeira & Maresia Seca', kinds: ['dust', 'lint'], count: 18, palette: ['#e0f2fe', '#cbd5e1'] },
+      os05: { label: 'Poeira Industrial & Pelos', kinds: ['dust', 'hair', 'soot'], count: 22, palette: ['#94a3b8', '#78350f', '#475569'] },
+      os06: { label: 'Pelos de Pet & Carpete', kinds: ['hair', 'hair', 'lint', 'dust'], count: 26, palette: ['#92400e', '#d97706', '#cbd5e1', '#451a03'] },
+      os07: { label: 'Poeira Externa, Pelos & Teia', kinds: ['hair', 'lint', 'dust', 'soot'], count: 28, palette: ['#78350f', '#cbd5e1', '#64748b', '#fef3c7'] }
+    };
+
+    function generateOsDebris(caseId) {
+      const prof = OS_DEBRIS_PROFILES[caseId] || OS_DEBRIS_PROFILES.os01;
+      const items = [];
+      for (let i = 0; i < prof.count; i++) {
+        const kind = prof.kinds[i % prof.kinds.length];
+        items.push({
+          id: i,
+          kind,
+          x: 65 + Math.random() * 505,
+          y: 45 + Math.random() * 285,
+          r: kind === 'hair' ? (10 + Math.random() * 14) : (6 + Math.random() * 11),
+          rot: Math.floor(Math.random() * 360),
+          color: prof.palette[i % prof.palette.length],
+          cleaned: false
+        });
+      }
+      return items;
+    }
+
+    function hasAnyDebris() {
+      return Array.isArray(state.debris) && state.debris.some(d => !d.cleaned);
+    }
+
+    function renderDebris() {
+      const svg = document.getElementById('debris-svg');
+      const pill = document.getElementById('debris-status-pill');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const remaining = state.debris.filter(d => !d.cleaned);
+      remaining.forEach(d => {
+        if (d.kind === 'hair') {
+          const x2 = d.r * 1.4;
+          const cy = (d.id % 2 === 0 ? 1 : -1) * (d.r * 0.55);
+          svg.innerHTML += `<path d="M ${-x2} 0 Q 0 ${cy} ${x2} 2" transform="translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) rotate(${d.rot})" stroke="${d.color}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.82"/>`;
+        } else if (d.kind === 'lint') {
+          svg.innerHTML += `<path d="M -8 -2 Q -2 -7 2 1 T 9 3" transform="translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) rotate(${d.rot})" stroke="${d.color}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.7"/>`;
+        } else if (d.kind === 'soot') {
+          svg.innerHTML += `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${d.r.toFixed(1)}" fill="${d.color}" opacity="0.48"/>`;
+        } else {
+          svg.innerHTML += `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="${d.r.toFixed(1)}" fill="${d.color}" opacity="0.38"/>`;
+        }
+      });
+
+      if (pill) {
+        const total = state.debris.length;
+        if (total > 0 && remaining.length > 0 && state.coverRemoved) {
+          const pct = Math.round(((total - remaining.length) / total) * 100);
+          pill.textContent = `🧹 Poeira/Pelos: ${pct}% limpo`;
+          pill.style.display = 'block';
+        } else {
+          pill.style.display = 'none';
+        }
+      }
+    }
+
+    let isCleaningDrag = false;
+    let lastCleanSoundAt = 0;
+    let brushFluxHintShown = false;
+
+    function cleanAtPoint(pcbX, pcbY, tool) {
+      if (state.poweredOn) {
+        if (Date.now() - lastCleanSoundAt > 900) {
+          lastCleanSoundAt = Date.now();
+          addLog('⚠️ Desligue da tomada antes de limpar a placa!', 'error');
+        }
+        return;
+      }
+
+      const COMP_CENTERS = {
+        F1: { x: 155, y: 145 },
+        BR1: { x: 280, y: 180 },
+        C1: { x: 405, y: 180 },
+        R1: { x: 485, y: 162 },
+        LED1: { x: 485, y: 196 }
+      };
+
+      let cleanedSomething = false;
+      const radius = tool === 'brush' ? 38 : 34;
+
+      // Remove sujeira seca (poeira, pelos, fiapos, fuligem)
+      if (Array.isArray(state.debris)) {
+        state.debris.forEach(d => {
+          if (!d.cleaned && Math.hypot(d.x - pcbX, d.y - pcbY) <= radius) {
+            d.cleaned = true;
+            cleanedSomething = true;
+          }
+        });
+
+        // Tolerância inteligente: se restarem <= 2 partículas, finaliza automaticamente
+        const rem = state.debris.filter(d => !d.cleaned);
+        if (cleanedSomething && rem.length > 0 && rem.length <= 2) {
+          rem.forEach(d => { d.cleaned = true; });
+          addLog('✨ Poeira e pelos removidos da PCB!', 'success');
+        } else if (cleanedSomething && rem.length === 0) {
+          addLog('✨ Poeira e pelos removidos da PCB!', 'success');
+        }
+      }
+
+      // Álcool Isopropílico dissolve manchas químicas de fluxo/eletrólito
+      if (tool === 'cleaner') {
+        Object.entries(COMP_CENTERS).forEach(([comp, pt]) => {
+          if (state.dirt[comp] && Math.hypot(pt.x - pcbX, pt.y - pcbY) <= 44) {
+            state.dirt[comp] = false;
+            cleanedSomething = true;
+            addLog(`🧴 Resíduo químico/fluxo em ${comp} dissolvido com Álcool Isopropílico!`, 'success');
+          }
+        });
+      } else if (tool === 'brush' && !brushFluxHintShown) {
+        const hitFlux = Object.entries(COMP_CENTERS).some(([comp, pt]) => state.dirt[comp] && Math.hypot(pt.x - pcbX, pt.y - pcbY) <= 38);
+        if (hitFlux) {
+          brushFluxHintShown = true;
+          addLog('💡 Poeira/pelos saem com o Pincel, mas manchas de fluxo/eletrólito exigem 🧴 Álcool Isopropílico!', 'info');
+        }
+      }
+
+      if (cleanedSomething) {
+        if (Date.now() - lastCleanSoundAt > 160) {
+          lastCleanSoundAt = Date.now();
+          playClick(760, 0.025);
+        }
+        renderComponents();
+      } else {
+        renderDebris();
+      }
+    }
+
+    (function initPcbDragCleaning() {
+      const pcb = document.getElementById('pcb-board');
+      const cursor = document.getElementById('brush-cursor');
+      if (!pcb) return;
+
+      const toPcbCoords = (e) => {
+        const rect = pcb.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 624;
+        const y = ((e.clientY - rect.top) / rect.height) * 374;
+        return { x, y, px: e.clientX - rect.left, py: e.clientY - rect.top };
+      };
+
+      pcb.addEventListener('pointerdown', (e) => {
+        if (!state.coverRemoved) return;
+        if (state.activeTool !== 'brush' && state.activeTool !== 'cleaner') return;
+        isCleaningDrag = true;
+        pcb.setPointerCapture(e.pointerId);
+        const pt = toPcbCoords(e);
+        if (cursor) {
+          cursor.style.display = 'block';
+          cursor.style.left = `${pt.px}px`;
+          cursor.style.top = `${pt.py}px`;
+        }
+        cleanAtPoint(pt.x, pt.y, state.activeTool);
+      });
+
+      pcb.addEventListener('pointermove', (e) => {
+        if (!state.coverRemoved) return;
+        if (state.activeTool !== 'brush' && state.activeTool !== 'cleaner') return;
+        const pt = toPcbCoords(e);
+        if (cursor) {
+          cursor.style.display = 'block';
+          cursor.style.left = `${pt.px}px`;
+          cursor.style.top = `${pt.py}px`;
+        }
+        if (isCleaningDrag) {
+          cleanAtPoint(pt.x, pt.y, state.activeTool);
+        }
+      });
+
+      pcb.addEventListener('pointerup', () => { isCleaningDrag = false; });
+      pcb.addEventListener('pointercancel', () => { isCleaningDrag = false; });
+      pcb.addEventListener('pointerleave', () => {
+        isCleaningDrag = false;
+        if (cursor) cursor.style.display = 'none';
+      });
+    })();
 
     function getBridgeProbability(compId) {
       const COMP_PADS = {
@@ -3583,6 +3856,8 @@
 
     function closeSolderModal() {
       state.solderDraft = null;
+      state.debris = generateOsDebris(c.id);
+      brushFluxHintShown = false;
       document.getElementById('solder-modal').classList.remove('open');
     }
 
@@ -3751,6 +4026,7 @@
         const el = document.getElementById(`dirt-${k}`);
         if (el) el.classList.toggle('dirty', state.dirt[k]);
       });
+      renderDebris();
 
       // Atualiza status visual por pad, peças não soldadas e pontes de solda
       document.querySelectorAll('.pad').forEach(p => p.classList.remove('soldered-silver', 'old-solder', 'cold-solder', 'lifted-pad'));
@@ -4536,7 +4812,11 @@
         return;
       }
       if (hasAnyDirt()) {
-        addLog('🧹 Ainda há fluxo/sujeira na placa! Limpe com Álcool Isopropílico antes de fechar e entregar.', 'warn');
+        addLog('🧹 Ainda há fluxo/sujeira química na placa! Passe o Álcool Isopropílico antes de fechar e entregar.', 'warn');
+        return;
+      }
+      if (hasAnyDebris()) {
+        addLog('🧹 Ainda há poeira/pelos soltos na placa! Passe o 🖌️ Pincel antes de fechar e entregar.', 'warn');
         return;
       }
       const isClosed = !state.coverRemoved && !state.reclosingMode && state.screwsRemoved.every(s => !s);
@@ -5540,6 +5820,8 @@
       };
       state.slotAngle = { F1: 0, BR1: 0, C1: 0, R1: 0, LED1: 0 };
       state.solderDraft = null;
+      state.debris = generateOsDebris(c.id);
+      brushFluxHintShown = false;
       document.getElementById('solder-modal').classList.remove('open');
       state.polarityMarked = (c.id === 'os01' || c.id === 'os02') ? true : Math.random() < 0.5;
       // Capacitor íntegro sem caminho de descarga pelo LED chega 100% carregado (12V);

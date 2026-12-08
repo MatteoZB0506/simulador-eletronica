@@ -987,6 +987,140 @@
       letter-spacing: 1px;
     }
 
+    .mm-lcd.off {
+      background: #4b5563;
+      color: #374151;
+    }
+
+    .mm-lcd.off .mm-lcd-top,
+    .mm-lcd.off .mm-lcd-value {
+      opacity: 0.2;
+    }
+
+    .mm-dial-wrap {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      margin: 0 auto 10px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1e293b 0%, #0f172a 70%);
+      border: 3px solid #334155;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.6), 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    .mm-dial-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 66px;
+      height: 66px;
+      margin-left: -33px;
+      margin-top: -33px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #475569, #1e293b 75%);
+      border: 2px solid #64748b;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .mm-dial-knob::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 6px;
+      width: 5px;
+      height: 22px;
+      margin-left: -2.5px;
+      border-radius: 3px;
+      background: #facc15;
+      box-shadow: 0 0 6px rgba(250,204,21,0.7);
+    }
+
+    .mm-scale-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .mm-scale-btn:hover {
+      border-color: #facc15;
+      color: #fff;
+    }
+
+    .mm-scale-btn.active {
+      background: #0ea5e9;
+      color: #fff;
+      border-color: #bae6fd;
+      box-shadow: 0 0 8px rgba(14,165,233,0.6);
+    }
+
+    .mm-jacks-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0,0,0,0.22);
+    }
+
+    .mm-jack-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: rgba(15, 23, 42, 0.22);
+      border: 1px solid rgba(0,0,0,0.3);
+      border-radius: 8px;
+      padding: 5px 2px;
+      cursor: pointer;
+      color: #111827;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+
+    .mm-jack-hole {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .mm-jack-btn.com .mm-jack-hole {
+      border-color: #1e293b;
+    }
+
+    .mm-jack-plug {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .mm-jack-btn.plugged-red .mm-jack-plug {
+      background: #ef4444;
+      box-shadow: 0 0 6px #ef4444;
+    }
+
+    .mm-jack-btn.plugged-black .mm-jack-plug {
+      background: #94a3b8;
+    }
+
     .mm-modes {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -2535,13 +2669,14 @@
         <span>📟 Multímetro Digital</span>
       </div>
 
-      <div class="multimeter-box">
-        <div class="mm-header">
-          <span>TRUE RMS DMM-830</span>
-          <span id="mm-beep-badge" style="opacity:0.35;">🔊 BIP</span>
+      <div class="multimeter-box" id="multimeter-chassis">
+        <div class="mm-header" style="gap:4px;">
+          <select id="select-mm-model" class="res-calc-select" onchange="setMultimeterModel(this.value)" title="Modelo de Multímetro em uso" style="flex:1; font-size:10.5px; padding:2px 4px; font-weight:800;"></select>
+          <span id="mm-bat-badge" style="font-size:10px; font-weight:800;">🔋 100%</span>
+          <span id="mm-beep-badge" style="opacity:0.35; font-size:10px;">🔊</span>
         </div>
 
-        <div class="mm-lcd">
+        <div class="mm-lcd" id="mm-lcd">
           <div class="mm-lcd-top">
             <span id="mm-mode-label">MODO: CONTINUIDADE</span>
             <span id="mm-unit-label">Ω / 🔊</span>
@@ -2549,11 +2684,16 @@
           <div class="mm-lcd-value" id="mm-display">OL</div>
         </div>
 
-        <div class="mm-modes-4">
-          <button class="mm-mode-btn active" data-mode="cont" onclick="setMultimeterMode('cont')">🔊 Cont.</button>
-          <button class="mm-mode-btn" data-mode="ohm" onclick="setMultimeterMode('ohm')">Ω Resist.</button>
-          <button class="mm-mode-btn" data-mode="vdc" onclick="setMultimeterMode('vdc')">V DC</button>
-          <button class="mm-mode-btn" data-mode="adc" onclick="setMultimeterMode('adc')">A DC</button>
+        <!-- SELETOR ROTATIVO REALISTA -->
+        <div class="mm-dial-wrap" title="Gire a chave seletora para escolher a escala">
+          <div class="mm-dial-knob" id="mm-dial-knob" style="transform: rotate(-145deg);"></div>
+          <button class="mm-scale-btn" data-mode="off" onclick="setMultimeterMode('off')" style="left:50%; top:11%;">OFF</button>
+          <button class="mm-scale-btn" data-mode="vac" onclick="setMultimeterMode('vac')" style="left:82%; top:26%;">V~</button>
+          <button class="mm-scale-btn" data-mode="vdc" onclick="setMultimeterMode('vdc')" style="left:88%; top:58%;">V⎓</button>
+          <button class="mm-scale-btn" data-mode="ohm" onclick="setMultimeterMode('ohm')" style="left:72%; top:86%;">Ω</button>
+          <button class="mm-scale-btn active" data-mode="cont" onclick="setMultimeterMode('cont')" style="left:28%; top:86%;">🔊</button>
+          <button class="mm-scale-btn" data-mode="madc" onclick="setMultimeterMode('madc')" style="left:12%; top:58%;">mA</button>
+          <button class="mm-scale-btn" data-mode="adc10" onclick="setMultimeterMode('adc10')" style="left:18%; top:26%;">10A</button>
         </div>
 
         <div class="mm-probes-ctrl">
@@ -2567,12 +2707,35 @@
 
         <div class="mm-probe-status">
           <span id="status-probe-red">+: livre</span>
-          <button onclick="clearProbes()" style="background:transparent; border:none; color:#422006; font-weight:800; cursor:pointer; font-size:11px; text-decoration:underline;">Soltar pontas</button>
+          <button onclick="clearProbes()" style="background:transparent; border:none; color:inherit; font-weight:800; cursor:pointer; font-size:11px; text-decoration:underline;">Soltar pontas</button>
           <span id="status-probe-black">COM: livre</span>
         </div>
 
+        <!-- 4 SAÍDAS DO MULTÍMETRO (10A, mA, V/Ω e COM) -->
+        <div class="mm-jacks-row" title="Clique no borne para conectar a ponta vermelha (+)">
+          <button class="mm-jack-btn" id="jack-10a" onclick="setMultimeterJack('10a')">
+            <div class="mm-jack-hole"><div class="mm-jack-plug"></div></div>
+            <span>10A</span>
+          </button>
+          <button class="mm-jack-btn" id="jack-ma" onclick="setMultimeterJack('ma')">
+            <div class="mm-jack-hole"><div class="mm-jack-plug"></div></div>
+            <span>mA</span>
+          </button>
+          <button class="mm-jack-btn plugged-red" id="jack-vohm" onclick="setMultimeterJack('vohm')">
+            <div class="mm-jack-hole"><div class="mm-jack-plug"></div></div>
+            <span>V Ω</span>
+          </button>
+          <button class="mm-jack-btn com plugged-black" id="jack-com" title="Borne comum (Ponta Preta COM)">
+            <div class="mm-jack-hole"><div class="mm-jack-plug"></div></div>
+            <span>COM</span>
+          </button>
+        </div>
+
         <button id="btn-fix-mm-fuse" onclick="fixMultimeterFuse()" style="display:none; width:100%; margin-top:8px; padding:6px; border-radius:6px; border:1px solid #991b1b; background:#dc2626; color:#fff; font-size:11px; font-weight:800; cursor:pointer;">
-          🔧 Trocar Fusível do Multímetro (R$ 5,00)
+          🔧 Trocar Fusível mA (R$ 5,00)
+        </button>
+        <button id="btn-fix-mm-bat" onclick="replaceMultimeterBattery()" style="display:none; width:100%; margin-top:6px; padding:6px; border-radius:6px; border:1px solid #1d4ed8; background:#2563eb; color:#fff; font-size:11px; font-weight:800; cursor:pointer;">
+          🔋 Trocar Bateria 9V (0x)
         </button>
       </div>
 
@@ -3129,6 +3292,10 @@
       { id: 'iron_60w',   cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Ferros)', mount: 'Insumo', dsId: null, name: 'Ferro 60W c/ Dimmer Analógico', desc: 'Regula 250°C–420°C e aquece mais rápido que o de tomada.', type: 'iron', qty: 1, ironId: 'hikari_60w', price: 48.00, icon: '🔥' },
       { id: 'iron_936',   cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Ferros)', mount: 'Insumo', dsId: null, name: 'Estação de Solda 936 (65W)', desc: 'Base com suporte: 200°C–450°C estável e metade do desgaste ocioso.', type: 'iron', qty: 1, ironId: 'station_936', price: 115.00, icon: '🎛️' },
       { id: 'iron_t12',   cat: 'Ferramentas & Insumos', subCat: 'Soldagem (Ferros)', mount: 'Insumo', dsId: null, name: 'Estação Digital T12 PID (75W)', desc: 'Aquecimento em ~2s, 180°C–480°C e Auto-Sleep (protege a ponta!).', type: 'iron', qty: 1, ironId: 'station_t12', price: 220.00, icon: '⚡' },
+      { id: 'mm_bat9v',   cat: 'Ferramentas & Insumos', subCat: 'Instrumentação', mount: 'Insumo', dsId: null, name: 'Bateria 9V Alcalina', desc: 'Reposição de energia para multímetros digitais.', type: 'bat9v', qty: 1, price: 9.50, icon: '🔋' },
+      { id: 'mm_dt830',   cat: 'Ferramentas & Insumos', subCat: 'Instrumentação', mount: 'Insumo', dsId: null, name: 'Multímetro DT-830B (Reposição)', desc: 'Modelo básico de entrada (sem proteção PTC em Ω).', type: 'mm', qty: 1, mmId: 'dt830', price: 32.00, icon: '📟' },
+      { id: 'mm_minipa',  cat: 'Ferramentas & Insumos', subCat: 'Instrumentação', mount: 'Insumo', dsId: null, name: 'Multímetro ET-1400 Auto-Range', desc: 'Auto-Range com proteção PTC em Ω e bateria 2x mais longa.', type: 'mm', qty: 1, mmId: 'minipa_auto', price: 85.00, icon: '📟' },
+      { id: 'mm_fluke',   cat: 'Ferramentas & Insumos', subCat: 'Instrumentação', mount: 'Insumo', dsId: null, name: 'Multímetro Pro 87V True RMS', desc: 'True RMS CAT III, Input Alert de borne errado e Auto-Power-Off.', type: 'mm', qty: 1, mmId: 'fluke_pro', price: 240.00, icon: '📟' },
       { id: 'ipa_1',      cat: 'Ferramentas & Insumos', subCat: 'Química', mount: 'Insumo', dsId: null, name: 'Álcool Isopropílico 99% (Refil)', desc: 'Limpeza de fluxo e placas (uso livre na bancada).', demo: true, price: 14.00, icon: '🧴' }
     ];
 
@@ -3156,6 +3323,12 @@
     /* ==========================================================================
        ESTADO GLOBAL DO SIMULADOR (ETAPA 03)
        ========================================================================== */
+    const MM_MODELS = {
+      dt830:       { name: 'DT-830B Clássico',       ptcProtected: false, inputAlert: false, autoOff: false, batDrain: 0.12, chassisBg: 'linear-gradient(165deg, #eab308 0%, #ca8a04 100%)', border: '#713f12' },
+      minipa_auto: { name: 'ET-1400 Auto-Range',     ptcProtected: true,  inputAlert: false, autoOff: false, batDrain: 0.06, chassisBg: 'linear-gradient(165deg, #0284c7 0%, #0369a1 100%)', border: '#0c4a6e' },
+      fluke_pro:   { name: 'Pro 87V True RMS',       ptcProtected: true,  inputAlert: true,  autoOff: true,  batDrain: 0.04, chassisBg: 'linear-gradient(165deg, #f97316 0%, #c2410c 100%)', border: '#7c2d12' }
+    };
+
     const IRON_MODELS = {
       basic_40w:   { name: 'Ferro Simples 40W (Tomada)', adjustable: false, min: 320, max: 320, defaultTemp: 320, heatStep: 9,  idleWearMult: 1.4, autoSleep: false },
       hikari_60w:  { name: 'Ferro 60W c/ Dimmer',        adjustable: true,  min: 250, max: 420, defaultTemp: 350, heatStep: 15, idleWearMult: 1.0, autoSleep: false },
@@ -3238,13 +3411,21 @@
         tin: 15,
         wick: 12,
         tips: 0,
+        bat9v: 0,
         tinByAlloy: { '60/40': 15, '63/37': 0, 'SAC305': 0 },
         wickByWidth: { '1.5mm': 0, '2.5mm': 12, '3.5mm': 0 }
       },
 
       // Multímetro
       mmMode: 'cont',
+      mmModel: 'dt830',
+      ownedMultimeters: ['dt830'],
+      mmRedJack: 'vohm', // 'vohm' | 'ma' | '10a'
+      mmBattery: 100,
+      mmBroken: false,
       mmFuseBlown: false,
+      lastMmUseAt: Date.now(),
+      mmIdleWarned: false,
       activeProbe: 'red',
       probes: {
         red: null,
@@ -4465,13 +4646,34 @@
     function measureRemovedPart(id) {
       const r = state.removedParts.find(x => x.id === id);
       if (!r) return;
+      state.lastMmUseAt = Date.now();
+      state.mmIdleWarned = false;
       const display = document.getElementById('mm-display');
       const beepBadge = document.getElementById('mm-beep-badge');
       if (beepBadge) beepBadge.style.opacity = '0.35';
 
+      if (state.mmMode === 'off') {
+        addLog('📟 Multímetro está em OFF! Gire o seletor para uma escala antes de medir.', 'warn');
+        return;
+      }
+      if (state.mmBroken) {
+        if (display) display.textContent = 'DEAD';
+        addLog('💀 Este multímetro queimou! Compre um novo na ElectroShop.', 'error');
+        return;
+      }
+      if (state.mmBattery <= 0) {
+        if (display) display.textContent = 'BAT 0%';
+        addLog('🪫 Bateria 9V do multímetro acabou! Troque a bateria para medir.', 'warn');
+        return;
+      }
       if (state.mmFuseBlown) {
         if (display) display.textContent = 'FUSE ERR';
         addLog('💥 Fusível do multímetro queimado! Troque antes de medir.', 'error');
+        return;
+      }
+      if (state.mmRedJack !== 'vohm' && ['vdc', 'vac', 'ohm', 'cont'].includes(state.mmMode)) {
+        if (display) display.textContent = 'JACK ERR';
+        addLog('⚠️ Cabo vermelho está no borne de corrente! Clique no borne V Ω do multímetro.', 'warn');
         return;
       }
 
@@ -4487,9 +4689,16 @@
         return;
       }
 
-      if (mode === 'adc') {
-        if (display) display.textContent = '0.00 A';
-        addLog(`📟 [Em aberto] ${pName}: 0.00 A (sem alimentação).`, 'info');
+      if (mode === 'vac') {
+        if (display) display.textContent = '0.0 V';
+        addLog(`📟 [Em aberto] ${pName}: 0.0 V AC.`, 'info');
+        playClick(500);
+        return;
+      }
+
+      if (mode === 'madc' || mode === 'adc10') {
+        if (display) display.textContent = mode === 'madc' ? '0.0 mA' : '0.00 A';
+        addLog(`📟 [Em aberto] ${pName}: sem corrente (fora da placa).`, 'info');
         playClick(500);
         return;
       }
@@ -4568,26 +4777,125 @@
     /* ==========================================================================
        MULTÍMETRO DIGITAL & PONTAS DE PROVA
        ========================================================================== */
-    function setMultimeterMode(mode) {
-      state.mmMode = mode;
-      document.querySelectorAll('.mm-mode-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.mode === mode);
+    const MM_SCALES = {
+      off:   { deg: 0,    label: 'DESLIGADO',          unit: 'OFF' },
+      vac:   { deg: 52,   label: 'MODO: TENSÃO AC',    unit: 'V AC' },
+      vdc:   { deg: 100,  label: 'MODO: TENSÃO DC',    unit: 'V DC' },
+      ohm:   { deg: 145,  label: 'MODO: RESISTÊNCIA',  unit: 'Ω' },
+      cont:  { deg: -145, label: 'MODO: CONTINUIDADE', unit: 'Ω / 🔊' },
+      madc:  { deg: -100, label: 'MODO: CORRENTE mA',  unit: 'mA DC' },
+      adc10: { deg: -52,  label: 'MODO: CORRENTE 10A', unit: '10A DC' }
+    };
+
+    function renderMultimeterUI() {
+      const model = MM_MODELS[state.mmModel] || MM_MODELS.dt830;
+      const chassis = document.getElementById('multimeter-chassis');
+      const lcd = document.getElementById('mm-lcd');
+      const knob = document.getElementById('mm-dial-knob');
+      const selModel = document.getElementById('select-mm-model');
+      const batBadge = document.getElementById('mm-bat-badge');
+      const btnBat = document.getElementById('btn-fix-mm-bat');
+      const btnFuse = document.getElementById('btn-fix-mm-fuse');
+
+      if (chassis) {
+        chassis.style.background = model.chassisBg;
+        chassis.style.borderColor = model.border;
+      }
+      if (lcd) {
+        lcd.classList.toggle('off', state.mmMode === 'off' || state.mmBattery <= 0 || state.mmBroken);
+      }
+      if (knob) {
+        const sc = MM_SCALES[state.mmMode] || MM_SCALES.off;
+        knob.style.transform = `rotate(${sc.deg}deg)`;
+      }
+      document.querySelectorAll('.mm-scale-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === state.mmMode);
+      });
+      if (selModel) {
+        const owned = state.ownedMultimeters && state.ownedMultimeters.length ? state.ownedMultimeters : ['dt830'];
+        selModel.innerHTML = owned.map(id => {
+          const m = MM_MODELS[id];
+          return m ? `<option value="${id}" ${state.mmModel === id ? 'selected' : ''}>${m.name}</option>` : '';
+        }).join('');
+      }
+      if (batBadge) {
+        const pct = Math.max(0, Math.round(state.mmBattery));
+        batBadge.textContent = state.mmBroken ? '💀 QUEIMADO' : pct <= 20 ? `🪫 ${pct}%` : `🔋 ${pct}%`;
+        batBadge.style.color = state.mmBroken || pct <= 20 ? '#991b1b' : '#111827';
+      }
+      if (btnBat) {
+        const bats = state.stock.bat9v || 0;
+        btnBat.style.display = (state.mmBattery <= 25 || bats > 0) ? 'block' : 'none';
+        btnBat.textContent = `🔋 Trocar Bateria 9V (${bats}x no estoque)`;
+      }
+      if (btnFuse) {
+        btnFuse.style.display = state.mmFuseBlown ? 'block' : 'none';
+      }
+
+      ['10a', 'ma', 'vohm'].forEach(j => {
+        const el = document.getElementById(`jack-${j}`);
+        if (el) el.classList.toggle('plugged-red', state.mmRedJack === j);
       });
 
-      const labels = {
-        cont: ['MODO: CONTINUIDADE', 'Ω / 🔊'],
-        ohm:  ['MODO: RESISTÊNCIA', 'Ω'],
-        vdc:  ['MODO: TENSÃO DC', 'V DC'],
-        adc:  ['MODO: AMPERÍMETRO', 'A DC']
-      };
-      document.getElementById('mm-mode-label').textContent = labels[mode][0];
-      document.getElementById('mm-unit-label').textContent = labels[mode][1];
-      playClick(550);
+      const sc = MM_SCALES[state.mmMode] || MM_SCALES.off;
+      const lblEl = document.getElementById('mm-mode-label');
+      const unitEl = document.getElementById('mm-unit-label');
+      if (lblEl) lblEl.textContent = state.mmBroken ? 'APARELHO QUEIMADO' : sc.label;
+      if (unitEl) unitEl.textContent = sc.unit;
+    }
+
+    function setMultimeterMode(mode) {
+      state.mmMode = mode;
+      state.lastMmUseAt = Date.now();
+      state.mmIdleWarned = false;
+      playClick(mode === 'off' ? 380 : 560);
+      renderMultimeterUI();
       updateMultimeterReading();
+    }
+
+    function setMultimeterJack(jack) {
+      state.mmRedJack = jack;
+      state.lastMmUseAt = Date.now();
+      state.mmIdleWarned = false;
+      playClick(620, 0.05);
+      renderMultimeterUI();
+      updateMultimeterReading();
+    }
+
+    function setMultimeterModel(modelId) {
+      if (!MM_MODELS[modelId]) return;
+      state.mmModel = modelId;
+      state.mmBroken = false;
+      state.mmFuseBlown = false;
+      state.lastMmUseAt = Date.now();
+      state.mmIdleWarned = false;
+      playClick(540);
+      saveProgress();
+      renderMultimeterUI();
+      updateMultimeterReading();
+      addLog(`📟 Multímetro selecionado: ${MM_MODELS[modelId].name}.`, 'info');
+    }
+
+    function replaceMultimeterBattery() {
+      if ((state.stock.bat9v || 0) <= 0) {
+        addLog('🔋 Sem Bateria 9V no estoque! Compre na 🛒 ElectroShop (Instrumentação).', 'warn');
+        return;
+      }
+      state.stock.bat9v--;
+      state.mmBattery = 100;
+      state.lastMmUseAt = Date.now();
+      state.mmIdleWarned = false;
+      playClick(680);
+      saveProgress();
+      renderMultimeterUI();
+      updateMultimeterReading();
+      addLog('🔋 Bateria 9V substituída (100%)!', 'success');
     }
 
     function clearProbes() {
       state.probes = { red: null, black: null };
+      state.lastMmUseAt = Date.now();
+      state.mmIdleWarned = false;
       renderProbeVisuals();
       updateMultimeterReading();
       playClick(420);
@@ -4600,25 +4908,51 @@
       }
       state.money -= 5;
       state.mmFuseBlown = false;
-      state.solderAlloy = '60/40';
-      state.wickWidth = '2.5mm';
-      state.ironOn = false;
-      state.ironTemp = 25;
-      state.ironModel = 'basic_40w';
-      state.ownedIrons = ['basic_40w'];
-      state.ironTargetTemp = 320;
-      state.tipHealth = 100;
-      state.tipDirt = 0;
-      state.ironIdleWarned = false;
-      shopCart = {};
+      state.lastMmUseAt = Date.now();
       state.ledger.push({ desc: 'Reposição de fusível interno do Multímetro', type: 'Saída', amount: -5 });
-      document.getElementById('btn-fix-mm-fuse').style.display = 'none';
       playCashSound();
       saveProgress();
       updateFinanceUI();
+      renderMultimeterUI();
       updateMultimeterReading();
-      addLog('🔧 Fusível interno do Multímetro substituído (-R$ 5,00).', 'success');
+      addLog('🔧 Fusível interno (mA) do Multímetro substituído (-R$ 5,00).', 'success');
     }
+
+    let lastMmBeepAt = 0;
+    setInterval(() => {
+      if (state.mmMode === 'off' || state.mmBroken || state.mmBattery <= 0) return;
+      const model = MM_MODELS[state.mmModel] || MM_MODELS.dt830;
+      const idleMs = Date.now() - (state.lastMmUseAt || Date.now());
+
+      // Dreno de bateria enquanto ligado
+      state.mmBattery = Math.max(0, state.mmBattery - model.batDrain);
+      if (state.mmBattery <= 0) {
+        addLog('🪫 A bateria 9V do multímetro acabou! Compre uma nova na ElectroShop.', 'error');
+        renderMultimeterUI();
+        updateMultimeterReading();
+        return;
+      }
+
+      // Ocioso > 25s: Pro 87V desliga sozinho; outros apitam lembrando de girar para OFF
+      if (idleMs > 25000) {
+        if (model.autoOff) {
+          state.mmMode = 'off';
+          addLog('💤 Pro 87V Auto-Power-Off: desligou sozinho para economizar bateria.', 'info');
+          renderMultimeterUI();
+          updateMultimeterReading();
+          return;
+        }
+        if (Date.now() - lastMmBeepAt > 6000) {
+          lastMmBeepAt = Date.now();
+          playClick(1750, 0.06);
+          if (!state.mmIdleWarned) {
+            state.mmIdleWarned = true;
+            addLog('🔊 BIP! Multímetro ligado sem uso — gire para OFF para não gastar a bateria!', 'warn');
+          }
+        }
+      }
+      renderMultimeterUI();
+    }, 1000);
 
     function selectActiveProbe(color) {
       state.activeProbe = color;
@@ -4637,6 +4971,8 @@
 
       // 1. MULTÍMETRO (somente quando o multímetro estiver selecionado!)
       if (tool === 'multimeter') {
+        state.lastMmUseAt = Date.now();
+        state.mmIdleWarned = false;
         state.probes[state.activeProbe] = padId;
         const nextProbe = state.activeProbe === 'red' ? 'black' : 'red';
         selectActiveProbe(nextProbe);
@@ -5031,18 +5367,42 @@
       const display = document.getElementById('mm-display');
       const beepBadge = document.getElementById('mm-beep-badge');
       beepBadge.style.opacity = '0.35';
+      renderMultimeterUI();
 
+      if (state.mmMode === 'off') {
+        display.textContent = '---';
+        return;
+      }
+      if (state.mmBroken) {
+        display.textContent = 'DEAD';
+        return;
+      }
+      if (state.mmBattery <= 0) {
+        display.textContent = 'BAT 0%';
+        return;
+      }
       if (state.mmFuseBlown) {
         display.textContent = 'FUSE ERR';
-        document.getElementById('btn-fix-mm-fuse').style.display = 'block';
         return;
       }
 
+      const model = MM_MODELS[state.mmModel] || MM_MODELS.dt830;
       const pRed = state.probes.red;
       const pBlack = state.probes.black;
 
+      const needJack = state.mmMode === 'madc' ? 'ma' : state.mmMode === 'adc10' ? '10a' : 'vohm';
+      if (state.mmRedJack !== needJack && (!pRed || !pBlack)) {
+        if (model.inputAlert) {
+          playClick(1600, 0.05);
+          display.textContent = 'LEAD ERR';
+        } else {
+          display.textContent = state.mmMode === 'vdc' ? '0.00 V' : state.mmMode === 'vac' ? '0.0 V' : state.mmMode === 'madc' ? '0.0 mA' : state.mmMode === 'adc10' ? '0.00 A' : 'OL';
+        }
+        return;
+      }
+
       if (!pRed || !pBlack) {
-        display.textContent = state.mmMode === 'vdc' ? '0.00 V' : state.mmMode === 'adc' ? '0.00 A' : 'OL';
+        display.textContent = state.mmMode === 'vdc' ? '0.00 V' : state.mmMode === 'vac' ? '0.0 V' : state.mmMode === 'madc' ? '0.0 mA' : state.mmMode === 'adc10' ? '0.00 A' : 'OL';
         return;
       }
 
@@ -5059,6 +5419,38 @@
       const r1Ok = state.solderBridge.R1 || (r1Part === 'res' || r1Part === 'fuse');
       const ledOk = !state.solderBridge.LED1 && ledPart === 'led' && !state.led1Reversed;
 
+      const isAcPair = state.poweredOn && ['AC_L', 'AC_FUSED', 'AC_N'].includes(netR) && ['AC_L', 'AC_FUSED', 'AC_N'].includes(netB) && netR !== netB;
+      const isDcSupplyPair = dcAvailable > 1 && ((netR === 'V12' && netB === 'GND') || (netR === 'GND' && netB === 'V12'));
+      if (state.mmRedJack !== needJack) {
+        if (state.mmRedJack === 'ma' && (isDcSupplyPair || isAcPair)) {
+          state.mmFuseBlown = true;
+          playSparkSound();
+          triggerSparkEffect();
+          display.textContent = 'FUSE ERR';
+          renderMultimeterUI();
+          addLog('💥 CURTO NO BORNE mA! Você conectou tensão com o cabo vermelho no borne mA e queimou o fusível!', 'error');
+          return;
+        }
+        if (state.mmRedJack === '10a' && (isDcSupplyPair || isAcPair)) {
+          playSparkSound();
+          triggerSparkEffect();
+          if (!model.ptcProtected) {
+            state.mmBroken = true;
+            display.textContent = 'DEAD';
+            renderMultimeterUI();
+            addLog('💀 CURTO FATAL NO BORNE 10A! O DT-830B não tem proteção para curto direto na entrada 10A e queimou!', 'error');
+          } else {
+            display.textContent = 'JACK ERR';
+            renderMultimeterUI();
+            addLog('⚠️ ERRO DE BORNE! Mova o cabo vermelho para V Ω (proteção interna evitou dano maior).', 'error');
+          }
+          return;
+        }
+        display.textContent = 'JACK ERR';
+        addLog(`⚠️ Cabo vermelho está no borne ${state.mmRedJack.toUpperCase()} — mova para ${needJack === 'vohm' ? 'V Ω' : needJack.toUpperCase()}!`, 'warn');
+        return;
+      }
+
       // Modelo genérico de nó DC (Tensão de nó + Resistência equivalente de Thévenin)
       const getNodeState = (net) => {
         if (dcAvailable <= 0.1) return null;
@@ -5069,10 +5461,8 @@
           if (state.solderBridge.R1 || r1Part === 'fuse') return { v: dcAvailable, r: 0.2 };
           if (!r1Ok) return ledOk ? { v: 0, r: 450 } : null;
           if (ledPart === 'res') {
-            // Divisor de tensão 1kΩ / 1kΩ
             return { v: dcAvailable / 2, vNoLoad: dcAvailable / 2, r: 1000 };
           }
-          // Com R1 (1kΩ) e LED1 (Vf ≈ 2.04V) íntegros, calcula tensão de nó e R equivalente
           return ledOk
             ? { v: Math.min(dcAvailable, 2.04), vNoLoad: dcAvailable - Math.min(dcAvailable, 2.04), r: 1000 }
             : { v: dcAvailable, vNoLoad: dcAvailable, r: 1000 };
@@ -5082,42 +5472,62 @@
 
       // Lei de Ohm genérica para modo Amperímetro: I = ΔV / (R_A + R_B + R_shunt)
       const measureOhmsLawCurrent = (nA, nB) => {
-        if (nA === nB) return { currentA: 0, blowFuse: false };
+        if (nA === nB) return { currentA: 0 };
         const nodeA = getNodeState(nA);
         const nodeB = getNodeState(nB);
-        if (!nodeA || !nodeB) return { currentA: 0, blowFuse: false };
-
-        const rTotal = nodeA.r + nodeB.r + 0.1; // 0.1Ω = shunt interno do amperímetro
-        // Para ramos com queda de diodo (LED), usa a tensão útil disponível sobre o resistor limitador
+        if (!nodeA || !nodeB) return { currentA: 0 };
+        const rTotal = nodeA.r + nodeB.r + 0.1;
         const vA = (nA === 'R1_LED' && nB === 'GND' && nodeA.vNoLoad !== undefined) ? nodeA.vNoLoad : nodeA.v;
         const vB = (nB === 'R1_LED' && nA === 'GND' && nodeB.vNoLoad !== undefined) ? nodeB.vNoLoad : nodeB.v;
-        const deltaV = vA - vB;
-        const currentA = deltaV / rTotal;
-
-        // Fusível interno do multímetro (ex: 500 mA) rompe em curto de baixa impedância energizado
-        const blowFuse = hasPower && Math.abs(currentA) > 0.5;
-        return { currentA, blowFuse };
+        return { currentA: (vA - vB) / rTotal };
       };
 
-      // MODO AMPERÍMETRO (LEI DE OHM GENÉRICA + PROTEÇÃO POR FUSÍVEL)
-      if (state.mmMode === 'adc') {
-        const { currentA, blowFuse } = measureOhmsLawCurrent(netR, netB);
-        if (blowFuse) {
-          state.mmFuseBlown = true;
+      // MODO AMPERÍMETRO (mA ou 10A)
+      if (state.mmMode === 'madc' || state.mmMode === 'adc10') {
+        const { currentA } = measureOhmsLawCurrent(netR, netB);
+        const limitA = state.mmMode === 'madc' ? 0.5 : 10.0;
+        if (hasPower && Math.abs(currentA) > limitA) {
           playSparkSound();
           triggerSparkEffect();
-          display.textContent = 'FUSE ERR';
-          document.getElementById('btn-fix-mm-fuse').style.display = 'block';
-          addLog('💥 CURTO NO MULTÍMETRO! Corrente excessiva no modo Amperímetro (A DC) rompeu o fusível interno!', 'error');
+          if (state.mmMode === 'madc') {
+            state.mmFuseBlown = true;
+            display.textContent = 'FUSE ERR';
+            renderMultimeterUI();
+            addLog('💥 SOBRECORRENTE EM mA (>500 mA)! O fusível interno de mA rompeu!', 'error');
+          } else if (!model.ptcProtected) {
+            state.mmBroken = true;
+            display.textContent = 'DEAD';
+            renderMultimeterUI();
+            addLog('💀 SOBRECARGA DE CORRENTE EM 10A (>10 A)! O DT-830B queimou!', 'error');
+          } else {
+            display.textContent = 'OVER 10A';
+            addLog('⚠️ Corrente acima de 10 A! Nunca meça tensão em paralelo no modo Amperímetro!', 'error');
+          }
           return;
         }
-        if (Math.abs(currentA) < 0.00005) {
-          display.textContent = '0.00 A';
-        } else if (Math.abs(currentA) < 1) {
+        if (state.mmMode === 'madc') {
           const mA = currentA * 1000;
-          display.textContent = `${mA > 0 ? '+' : '-'}${Math.abs(mA).toFixed(1)} mA`;
+          display.textContent = Math.abs(mA) < 0.05 ? '0.0 mA' : `${mA > 0 ? '+' : '-'}${Math.abs(mA).toFixed(1)} mA`;
         } else {
-          display.textContent = `${currentA > 0 ? '+' : '-'}${Math.abs(currentA).toFixed(2)} A`;
+          display.textContent = Math.abs(currentA) < 0.005 ? '0.00 A' : `${currentA > 0 ? '+' : '-'}${Math.abs(currentA).toFixed(2)} A`;
+        }
+        return;
+      }
+
+      // MODO TENSÃO AC (127V na entrada)
+      if (state.mmMode === 'vac') {
+        if (!state.poweredOn) {
+          display.textContent = '0.0 V';
+          return;
+        }
+        const f1Closed = state.solderBridge.F1 || (state.f1 === 'good' && state.slotPart.F1 === 'fuse' && areAllPads('F1', 'soldered'));
+        const isLive = (n) => n === 'AC_L' || (n === 'AC_FUSED' && f1Closed);
+        if ((isLive(netR) && netB === 'AC_N') || (isLive(netB) && netR === 'AC_N')) {
+          display.textContent = '127.0 V';
+        } else if (!f1Closed && ((netR === 'AC_L' && netB === 'AC_FUSED') || (netR === 'AC_FUSED' && netB === 'AC_L'))) {
+          display.textContent = '127.0 V';
+        } else {
+          display.textContent = '0.0 V';
         }
         return;
       }
@@ -5139,8 +5549,22 @@
         return;
       }
 
-      // MODO CONTINUIDADE OU RESISTÊNCIA
+      // MODO CONTINUIDADE OU RESISTÊNCIA (com proteção / quebra em 127V AC!)
       if (state.poweredOn) {
+        if (isAcPair) {
+          playSparkSound();
+          triggerSparkEffect();
+          if (!model.ptcProtected) {
+            state.mmBroken = true;
+            display.textContent = 'DEAD';
+            renderMultimeterUI();
+            addLog('💀 ERRO FATAL! Você mediu 127V AC na escala de Resistência/Continuidade — o DT-830B queimou! Compre outro na ElectroShop.', 'error');
+            return;
+          }
+          display.textContent = 'OL PROT';
+          addLog('🛡️ Proteção PTC atuou ao encostar em 127V AC no modo Ω/Continuidade! Desligue a placa antes.', 'error');
+          return;
+        }
         display.textContent = 'ERR PWR!';
         addLog('⚠️ Não meça resistência/continuidade com a placa energizada!', 'warn');
         return;
@@ -5573,7 +5997,11 @@
           tipDirt: state.tipDirt,
           ironModel: state.ironModel,
           ownedIrons: state.ownedIrons,
-          ironTargetTemp: state.ironTargetTemp
+          ironTargetTemp: state.ironTargetTemp,
+          mmModel: state.mmModel,
+          ownedMultimeters: state.ownedMultimeters,
+          mmBattery: state.mmBattery,
+          mmBroken: state.mmBroken
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) { /* Ignora erro de storage se bloqueado */ }
@@ -5587,7 +6015,7 @@
         if (typeof data.money === 'number') state.money = data.money;
         if (data.stock) {
           state.stock = {
-            fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12, tips: 0,
+            fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12, tips: 0, bat9v: 0,
             ...data.stock,
             tinByAlloy: { '60/40': 15, '63/37': 0, 'SAC305': 0, ...(data.stock.tinByAlloy || {}) },
             wickByWidth: { '1.5mm': 0, '2.5mm': 12, '3.5mm': 0, ...(data.stock.wickByWidth || {}) }
@@ -5606,6 +6034,10 @@
         if (typeof data.ironModel === 'string' && IRON_MODELS[data.ironModel]) state.ironModel = data.ironModel;
         if (Array.isArray(data.ownedIrons) && data.ownedIrons.length) state.ownedIrons = data.ownedIrons;
         if (typeof data.ironTargetTemp === 'number') state.ironTargetTemp = data.ironTargetTemp;
+        if (typeof data.mmModel === 'string' && MM_MODELS[data.mmModel]) state.mmModel = data.mmModel;
+        if (Array.isArray(data.ownedMultimeters) && data.ownedMultimeters.length) state.ownedMultimeters = data.ownedMultimeters;
+        if (typeof data.mmBattery === 'number') state.mmBattery = data.mmBattery;
+        if (typeof data.mmBroken === 'boolean') state.mmBroken = data.mmBroken;
         if (Array.isArray(data.completedCases)) state.completedCases = data.completedCases;
         if (Array.isArray(data.acceptedCases)) state.acceptedCases = data.acceptedCases;
         else state.acceptedCases = ['os01'];
@@ -5630,7 +6062,7 @@
       localStorage.removeItem(SAVE_KEY);
       state.money = 150;
       state.stock = {
-        fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12, tips: 0,
+        fuse: 1, cap: 1, bridge: 1, res: 1, led: 1, tin: 15, wick: 12, tips: 0, bat9v: 0,
         tinByAlloy: { '60/40': 15, '63/37': 0, 'SAC305': 0 },
         wickByWidth: { '1.5mm': 0, '2.5mm': 12, '3.5mm': 0 }
       };
@@ -5642,6 +6074,14 @@
       state.recentDatasheets = [];
       state.selectedEmailId = 'os01';
       state.mmFuseBlown = false;
+      state.mmBroken = false;
+      state.mmBattery = 100;
+      state.mmModel = 'dt830';
+      state.ownedMultimeters = ['dt830'];
+      state.mmRedJack = 'vohm';
+      state.mmMode = 'cont';
+      state.lastMmUseAt = Date.now();
+      state.mmIdleWarned = false;
       state.solderAlloy = '60/40';
       state.wickWidth = '2.5mm';
       state.ironOn = false;
@@ -6377,6 +6817,12 @@
           if (!state.ownedIrons.includes(item.ironId)) state.ownedIrons.push(item.ironId);
           state.ironModel = item.ironId;
           state.ironTargetTemp = (IRON_MODELS[item.ironId] || IRON_MODELS.basic_40w).defaultTemp;
+        } else if (item.mmId) {
+          if (!state.ownedMultimeters.includes(item.mmId)) state.ownedMultimeters.push(item.mmId);
+          state.mmModel = item.mmId;
+          state.mmBroken = false;
+          state.mmFuseBlown = false;
+          state.mmBattery = 100;
         } else {
           state.stock[item.type] = (state.stock[item.type] || 0) + item.qty * count;
         }

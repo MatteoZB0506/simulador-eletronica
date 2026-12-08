@@ -2633,10 +2633,22 @@
                 <input id="store-search" type="text" oninput="renderOfficeStore()" placeholder="🔍 Buscar peça ou insumo..." style="flex:1; min-width:160px; background:#1e293b; border:1px solid #475569; border-radius:6px; padding:5px 10px; color:#fff; font-size:12px; outline:none;" />
                 <span style="font-size:11.5px; color:#cbd5e1;">Estoque: <strong id="store-stock-summary">1x Fusível | 1x Cap.</strong></span>
               </div>
-              <div id="store-cats" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
-                <button class="btn-ui active" onclick="setStoreCat('Todos', this)" style="padding:5px 10px; font-size:12px;">🛒 Todos</button>
-                <button class="btn-ui" onclick="setStoreCat('Componentes', this)" style="padding:5px 10px; font-size:12px;">🔌 Componentes</button>
-                <button class="btn-ui" onclick="setStoreCat('Insumos', this)" style="padding:5px 10px; font-size:12px;">🧵 Insumos</button>
+              <div id="store-cats" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <button class="btn-ui active" data-scat="Todos" onclick="setStoreCat('Todos', this)" style="padding:5px 10px; font-size:11.5px;">🛒 Todos</button>
+                <button class="btn-ui" data-scat="Passivos" onclick="setStoreCat('Passivos', this)" style="padding:5px 10px; font-size:11.5px;">〰️ Passivos</button>
+                <button class="btn-ui" data-scat="Semicondutores" onclick="setStoreCat('Semicondutores', this)" style="padding:5px 10px; font-size:11.5px;">🔲 Semicondutores</button>
+                <button class="btn-ui" data-scat="Optoeletrônica" onclick="setStoreCat('Optoeletrônica', this)" style="padding:5px 10px; font-size:11.5px;">🟢 Optoeletrônica</button>
+                <button class="btn-ui" data-scat="Proteção &amp; Conectores" onclick="setStoreCat('Proteção &amp; Conectores', this)" style="padding:5px 10px; font-size:11.5px;">⚡ Proteção</button>
+                <button class="btn-ui" data-scat="Ferramentas &amp; Insumos" onclick="setStoreCat('Ferramentas &amp; Insumos', this)" style="padding:5px 10px; font-size:11.5px;">🧰 Ferramentas &amp; Insumos</button>
+              </div>
+              <div id="store-subcats-row" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div id="store-subcats" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+                <select id="store-mount-filter" class="res-calc-select" onchange="renderOfficeStore()" title="Filtrar por montagem">
+                  <option value="Todos">Montagem: Todas</option>
+                  <option value="PTH">PTH (Through-Hole)</option>
+                  <option value="SMD">SMD (Superfície)</option>
+                  <option value="Insumo">Insumos</option>
+                </select>
               </div>
               <div class="store-grid" id="store-grid"></div>
             </div>
@@ -2701,14 +2713,23 @@
                 <input id="browser-search" type="text" oninput="activeDatasheetId=null; renderBrowserDatasheets()" placeholder="🔍 Pesquisar componente, código (ex: KBP206, 1000µF, LED)..." style="flex:1; min-width:180px; background:#1e293b; border:1px solid #475569; border-radius:6px; padding:6px 10px; color:#fff; font-size:12.5px; outline:none;" />
               </div>
 
-              <div id="browser-cats" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
-                <button class="btn-ui active" data-cat="Todos" onclick="setBrowserCat('Todos', this)" style="padding:5px 10px; font-size:12px;">📚 Todos</button>
-                <button class="btn-ui" data-cat="Recentes" onclick="setBrowserCat('Recentes', this)" style="padding:5px 10px; font-size:12px;">🕒 Recentes</button>
-                <button class="btn-ui" data-cat="Proteção" onclick="setBrowserCat('Proteção', this)" style="padding:5px 10px; font-size:12px;">⚡ Proteção</button>
-                <button class="btn-ui" data-cat="Semicondutores" onclick="setBrowserCat('Semicondutores', this)" style="padding:5px 10px; font-size:12px;">🔲 Semicondutores</button>
-                <button class="btn-ui" data-cat="Capacitores" onclick="setBrowserCat('Capacitores', this)" style="padding:5px 10px; font-size:12px;">🔋 Capacitores</button>
-                <button class="btn-ui" data-cat="Resistores" onclick="setBrowserCat('Resistores', this)" style="padding:5px 10px; font-size:12px;">〰️ Resistores</button>
-                <button class="btn-ui" data-cat="Eletromecânica" onclick="setBrowserCat('Eletromecânica', this)" style="padding:5px 10px; font-size:12px;">🔘 Eletromecânica</button>
+              <div id="browser-cats" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <button class="btn-ui active" data-cat="Todos" onclick="setBrowserCat('Todos', this)" style="padding:5px 10px; font-size:11.5px;">📚 Todos</button>
+                <button class="btn-ui" data-cat="Recentes" onclick="setBrowserCat('Recentes', this)" style="padding:5px 10px; font-size:11.5px;">🕒 Recentes</button>
+                <button class="btn-ui" data-cat="Passivos" onclick="setBrowserCat('Passivos', this)" style="padding:5px 10px; font-size:11.5px;">〰️ Passivos</button>
+                <button class="btn-ui" data-cat="Semicondutores" onclick="setBrowserCat('Semicondutores', this)" style="padding:5px 10px; font-size:11.5px;">🔲 Semicondutores</button>
+                <button class="btn-ui" data-cat="CIs" onclick="setBrowserCat('CIs', this)" style="padding:5px 10px; font-size:11.5px;">🧠 CIs</button>
+                <button class="btn-ui" data-cat="Optoeletrônica" onclick="setBrowserCat('Optoeletrônica', this)" style="padding:5px 10px; font-size:11.5px;">🟢 Optoeletrônica</button>
+                <button class="btn-ui" data-cat="Eletromecânicos" onclick="setBrowserCat('Eletromecânicos', this)" style="padding:5px 10px; font-size:11.5px;">🔘 Eletromecânicos</button>
+                <button class="btn-ui" data-cat="Proteção &amp; Conectores" onclick="setBrowserCat('Proteção &amp; Conectores', this)" style="padding:5px 10px; font-size:11.5px;">⚡ Proteção</button>
+              </div>
+              <div id="browser-subcats-row" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div id="browser-subcats" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+                <select id="browser-mount-filter" class="res-calc-select" onchange="renderBrowserDatasheets()" title="Filtrar por montagem">
+                  <option value="Todos">Montagem: Todas</option>
+                  <option value="PTH">PTH (Through-Hole)</option>
+                  <option value="SMD">SMD (Superfície)</option>
+                </select>
               </div>
 
               <div id="browser-res-calc" class="res-calc-box" style="display:none;">
@@ -2913,15 +2934,15 @@
     ];
 
     const STORE_ITEMS = [
-      { id: 'fuse_1', cat: 'Componentes', dsId: 'ds_fuse', name: 'Fusível Vidro 2A (Unidade)', desc: 'Reposição padrão para entrada AC.', type: 'fuse', qty: 1, price: 8, icon: '⚡' },
-      { id: 'fuse_3', cat: 'Componentes', dsId: 'ds_fuse', name: 'Kit 3x Fusível Vidro 2A', desc: 'Pacote econômico para reposição.', type: 'fuse', qty: 3, price: 20, icon: '⚡' },
-      { id: 'cap_1',  cat: 'Componentes', dsId: 'ds_cap',  name: 'Capacitor 1000µF 25V (Unidade)', desc: 'Capacitor eletrolítico radial.', type: 'cap', qty: 1, price: 15, icon: '🔋' },
-      { id: 'cap_3',  cat: 'Componentes', dsId: 'ds_cap',  name: 'Kit 3x Capacitor 1000µF 25V', desc: 'Pacote econômico para estoque.', type: 'cap', qty: 3, price: 38, icon: '🔋' },
-      { id: 'br_1',   cat: 'Componentes', dsId: 'ds_bridge', name: 'Ponte Retificadora KBP206', desc: 'Ponte de diodos DIP-4 (600V / 2A).', type: 'bridge', qty: 1, price: 12, icon: '🔲' },
-      { id: 'res_1',  cat: 'Componentes', dsId: 'ds_res',  name: 'Resistor 1kΩ 1/4W', desc: 'Resistor filme de carbono (±5%).', type: 'res', qty: 1, price: 3, icon: '〰️' },
-      { id: 'led_1',  cat: 'Componentes', dsId: 'ds_led',  name: 'LED Verde 5mm', desc: 'LED difuso 5mm T-1 3/4.', type: 'led', qty: 1, price: 4, icon: '🟢' },
-      { id: 'tin_10', cat: 'Insumos', dsId: null, name: 'Rolo de Estanho (15 usos)', desc: 'Insumo necessário para soldar pads e refazer solda fria.', type: 'tin', qty: 15, price: 14, icon: '🧵' },
-      { id: 'wick_8', cat: 'Insumos', dsId: null, name: 'Malha de Cobre (12 usos)', desc: 'Insumo para limpar solda velha dos pads e remover pontes.', type: 'wick', qty: 12, price: 10, icon: '🧻' }
+      { id: 'fuse_1', cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Fusível Vidro 2A (Unidade)', desc: '5×20mm Fast-Blow (250V AC).', type: 'fuse', qty: 1, price: 8, icon: '⚡' },
+      { id: 'fuse_3', cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Kit 3x Fusível Vidro 2A', desc: 'Pacote econômico 5×20mm.', type: 'fuse', qty: 3, price: 20, icon: '⚡' },
+      { id: 'cap_1',  cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Capacitor 1000µF 25V (Unidade)', desc: 'Eletrolítico de alumínio radial.', type: 'cap', qty: 1, price: 15, icon: '🔋' },
+      { id: 'cap_3',  cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Kit 3x Capacitor 1000µF 25V', desc: 'Pacote econômico radial.', type: 'cap', qty: 3, price: 38, icon: '🔋' },
+      { id: 'res_1',  cat: 'Passivos', subCat: 'Resistores',  mount: 'PTH', dsId: 'ds_res',  name: 'Resistor 1kΩ 1/4W', desc: 'Filme de carbono (±5%).', type: 'res', qty: 1, price: 3, icon: '〰️' },
+      { id: 'br_1',   cat: 'Semicondutores', subCat: 'Diodos & Pontes', mount: 'PTH', dsId: 'ds_bridge', name: 'Ponte Retificadora KBP206', desc: 'DIP-4 Monofásica (600V / 2A).', type: 'bridge', qty: 1, price: 12, icon: '🔲' },
+      { id: 'led_1',  cat: 'Optoeletrônica', subCat: 'LEDs', mount: 'PTH', dsId: 'ds_led',  name: 'LED Difuso Verde 5mm', desc: 'T-1 3/4 (2,1V / 15mA).', type: 'led', qty: 1, price: 4, icon: '🟢' },
+      { id: 'tin_10', cat: 'Ferramentas & Insumos', subCat: 'Soldagem', mount: 'Insumo', dsId: null, name: 'Rolo de Estanho (15 usos)', desc: 'Fio de solda Sn/Pb para retrabalho.', type: 'tin', qty: 15, price: 14, icon: '🧵' },
+      { id: 'wick_8', cat: 'Ferramentas & Insumos', subCat: 'Soldagem', mount: 'Insumo', dsId: null, name: 'Malha de Cobre (12 usos)', desc: 'Fita trançada dessoldadora.', type: 'wick', qty: 12, price: 10, icon: '🧻' }
     ];
 
     const SPAM_EMAILS = [
@@ -4930,7 +4951,6 @@
 
     function emptyTrash() {
       state.deletedSpams = [];
-      state.recentDatasheets = [];
       playClick(420);
       saveProgress();
       updateFinanceUI();
@@ -4938,12 +4958,20 @@
     }
 
     let activeStoreCat = 'Todos';
+    let activeStoreSubcat = 'Todas';
 
     function setStoreCat(cat, btnEl) {
       activeStoreCat = cat;
+      activeStoreSubcat = 'Todas';
       document.querySelectorAll('#store-cats .btn-ui').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       playClick(480);
+      renderOfficeStore();
+    }
+
+    function setStoreSubcat(sub) {
+      activeStoreSubcat = sub;
+      playClick(500);
       renderOfficeStore();
     }
 
@@ -4955,13 +4983,26 @@
 
     function renderOfficeStore() {
       const grid = document.getElementById('store-grid');
+      const subRow = document.getElementById('store-subcats');
       const q = (document.getElementById('store-search')?.value || '').trim().toLowerCase();
+      const mountFilter = document.getElementById('store-mount-filter')?.value || 'Todos';
       grid.innerHTML = '';
+
+      if (subRow) {
+        const subcats = activeStoreCat === 'Todos'
+          ? []
+          : ['Todas', ...new Set(STORE_ITEMS.filter(i => i.cat === activeStoreCat).map(i => i.subCat))];
+        subRow.innerHTML = subcats.map(sc =>
+          `<button class="btn-ui ${activeStoreSubcat === sc ? 'active' : ''}" onclick="setStoreSubcat('${sc}')" style="padding:3px 9px; font-size:11px;">${sc}</button>`
+        ).join('');
+      }
 
       const items = STORE_ITEMS.filter(item => {
         const matchCat = activeStoreCat === 'Todos' || item.cat === activeStoreCat;
-        const matchText = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-        return matchCat && matchText;
+        const matchSub = activeStoreSubcat === 'Todas' || item.subCat === activeStoreSubcat;
+        const matchMount = mountFilter === 'Todos' || item.mount === mountFilter;
+        const matchText = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.subCat.toLowerCase().includes(q);
+        return matchCat && matchSub && matchMount && matchText;
       });
 
       if (items.length === 0) {
@@ -4979,7 +5020,7 @@
         card.innerHTML = `
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <span style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase;">${item.cat}</span>
+              <span style="font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase;">${item.subCat} · ${item.mount}</span>
               ${dsBtn}
             </div>
             <h4>${item.icon} ${item.name}</h4>
@@ -5155,7 +5196,9 @@
       {
         id: 'ds_fuse',
         slug: 'fusivel-2a-5x20',
-        cat: 'Proteção',
+        cat: 'Proteção & Conectores',
+        subCat: 'Proteção de Circuito',
+        mount: 'PTH',
         pkg: 'Cartucho 5×20mm',
         title: '⚡ Fusível de Vidro 2A',
         keywords: 'fusivel 2a vidro protecao ac fast blow',
@@ -5181,6 +5224,8 @@
         id: 'ds_bridge',
         slug: 'kbp206-dip4',
         cat: 'Semicondutores',
+        subCat: 'Diodos & Pontes',
+        mount: 'PTH',
         pkg: 'DIP-4',
         title: '🔲 Ponte Retificadora KBP206',
         keywords: 'ponte retificadora kbp206 diodo ac dc vrrm',
@@ -5204,7 +5249,9 @@
       {
         id: 'ds_led',
         slug: 'led-5mm-verde',
-        cat: 'Semicondutores',
+        cat: 'Optoeletrônica',
+        subCat: 'LEDs',
+        mount: 'PTH',
         pkg: 'T-1 3/4 (5mm)',
         title: '🟢 LED Difuso Verde 5mm',
         keywords: 'led verde diodo emissor anodo catodo vf',
@@ -5227,7 +5274,9 @@
       {
         id: 'ds_cap',
         slug: 'cap-1000uf-25v',
-        cat: 'Capacitores',
+        cat: 'Passivos',
+        subCat: 'Capacitores',
+        mount: 'PTH',
         pkg: 'Radial Eletrolítico',
         title: '🔋 Capacitor Eletrolítico 1000µF 25V',
         keywords: 'capacitor eletrolitico 1000uf 25v filtro polarizado carga',
@@ -5251,7 +5300,9 @@
       {
         id: 'ds_res',
         slug: 'resistor-1k-14w',
-        cat: 'Resistores',
+        cat: 'Passivos',
+        subCat: 'Resistores',
+        mount: 'PTH',
         pkg: 'Axial 1/4W',
         title: '〰️ Resistor Filme de Carbono 1kΩ',
         keywords: 'resistor 1k 1000 marrom preto vermelho dourado 1/4w',
@@ -5278,7 +5329,9 @@
       {
         id: 'ds_res_10k',
         slug: 'resistor-10k-14w',
-        cat: 'Resistores',
+        cat: 'Passivos',
+        subCat: 'Resistores',
+        mount: 'PTH',
         pkg: 'Axial 1/4W',
         title: '〰️ Resistor Filme de Carbono 10kΩ',
         keywords: 'resistor 10k 10000 marrom preto laranja dourado pullup',
@@ -5303,7 +5356,9 @@
       {
         id: 'ds_res_330',
         slug: 'resistor-330r-14w',
-        cat: 'Resistores',
+        cat: 'Passivos',
+        subCat: 'Resistores',
+        mount: 'PTH',
         pkg: 'Axial 1/4W',
         title: '〰️ Resistor Filme de Carbono 330Ω',
         keywords: 'resistor 330 laranja laranja marrom dourado led 5v',
@@ -5328,7 +5383,9 @@
       {
         id: 'ds_pot',
         slug: 'potenciometro-10k',
-        cat: 'Resistores',
+        cat: 'Passivos',
+        subCat: 'Resistores',
+        mount: 'PTH',
         pkg: 'Rotativo 3 Pinos',
         title: '🎚️ Potenciômetro Linear 10kΩ',
         keywords: 'potenciometro 10k linear divisor variavel 3 pinos',
@@ -5354,7 +5411,9 @@
       {
         id: 'ds_mov',
         slug: 'varistor-mov-14d271k',
-        cat: 'Proteção',
+        cat: 'Passivos',
+        subCat: 'Varistores',
+        mount: 'PTH',
         pkg: 'Disco Radial 14mm',
         title: '🛡️ Varistor MOV 14D271K (275V)',
         keywords: 'varistor mov 14d271k surto protecao pico',
@@ -5377,6 +5436,8 @@
         id: 'ds_1n4007',
         slug: 'diodo-1n4007',
         cat: 'Semicondutores',
+        subCat: 'Diodos & Pontes',
+        mount: 'PTH',
         pkg: 'DO-41 Axial',
         title: '🔺 Diodo Retificador 1N4007',
         keywords: 'diodo 1n4007 retificador anodo catodo faixa prata',
@@ -5398,7 +5459,9 @@
       {
         id: 'ds_7805',
         slug: 'regulador-lm7805',
-        cat: 'Semicondutores',
+        cat: 'CIs',
+        subCat: 'Gerenciamento de Energia',
+        mount: 'PTH',
         pkg: 'TO-220 (3 Pinos)',
         title: '🔌 Regulador de Tensão LM7805',
         keywords: 'regulador 7805 lm7805 5v linear to220',
@@ -5426,6 +5489,8 @@
         id: 'ds_irf540',
         slug: 'mosfet-irf540n',
         cat: 'Semicondutores',
+        subCat: 'Transistores',
+        mount: 'PTH',
         pkg: 'TO-220 (3 Pinos)',
         title: '🎛️ MOSFET Canal-N IRF540N',
         keywords: 'mosfet irf540 transistor chaveamento gate drain source',
@@ -5452,7 +5517,9 @@
       {
         id: 'ds_ne555',
         slug: 'ci-ne555-dip8',
-        cat: 'Semicondutores',
+        cat: 'CIs',
+        subCat: 'Temporizadores / Lógica',
+        mount: 'PTH',
         pkg: 'DIP-8',
         title: '🧠 CI Temporizador NE555',
         keywords: 'ci ne555 555 timer pwm dip8 oscilador',
@@ -5481,7 +5548,9 @@
       {
         id: 'ds_cap_100',
         slug: 'cap-100uf-16v',
-        cat: 'Capacitores',
+        cat: 'Passivos',
+        subCat: 'Capacitores',
+        mount: 'PTH',
         pkg: 'Radial Eletrolítico',
         title: '💧 Capacitor Eletrolítico 100µF 16V',
         keywords: 'capacitor eletrolitico 100uf 16v desacoplamento polarizado',
@@ -5504,7 +5573,9 @@
       {
         id: 'ds_cap_104',
         slug: 'cap-ceramico-100nf',
-        cat: 'Capacitores',
+        cat: 'Passivos',
+        subCat: 'Capacitores',
+        mount: 'PTH',
         pkg: 'Disco Cerâmico (104)',
         title: '🟠 Capacitor Cerâmico 100nF (104)',
         keywords: 'capacitor ceramico 100nf 104 0.1uf desacoplamento smd ruido',
@@ -5526,7 +5597,9 @@
       {
         id: 'ds_tactile',
         slug: 'chave-tatil-4pin',
-        cat: 'Eletromecânica',
+        cat: 'Eletromecânicos',
+        subCat: 'Chaves e Botões',
+        mount: 'PTH',
         pkg: 'Táctil 6×6mm (4 Pinos)',
         title: '🔘 Chave Tátil Push-Button (4 Pinos)',
         keywords: 'botao chave tatil push button switch 4 pinos controle',
@@ -5549,10 +5622,12 @@
     ];
 
     let activeBrowserCat = 'Todos';
+    let activeBrowserSubcat = 'Todas';
     let activeDatasheetId = null;
 
     function setBrowserCat(cat, btnEl) {
       activeBrowserCat = cat;
+      activeBrowserSubcat = 'Todas';
       activeDatasheetId = null;
       const tab = getActiveChromeTab();
       if (tab && tab.type === 'browser') {
@@ -5564,6 +5639,12 @@
       if (btnEl) btnEl.classList.add('active');
       playClick(480);
       renderChromeBar();
+      renderBrowserDatasheets();
+    }
+
+    function setBrowserSubcat(sub) {
+      activeBrowserSubcat = sub;
+      playClick(500);
       renderBrowserDatasheets();
     }
 
@@ -5604,6 +5685,9 @@
       const grid = document.getElementById('browser-results');
       const urlEl = document.getElementById('browser-url');
       const catsEl = document.getElementById('browser-cats');
+      const subcatsRow = document.getElementById('browser-subcats-row');
+      const subcatsEl = document.getElementById('browser-subcats');
+      const mountFilter = document.getElementById('browser-mount-filter')?.value || 'Todos';
       const calcBox = document.getElementById('browser-res-calc');
       if (!grid) return;
 
@@ -5613,6 +5697,7 @@
         if (ds) {
           if (urlEl) urlEl.textContent = `🔒 https://datalib.tech/ds/${ds.slug}`;
           if (catsEl) catsEl.style.display = 'none';
+          if (subcatsRow) subcatsRow.style.display = 'none';
           if (calcBox) calcBox.style.display = 'none';
 
           const rows = ds.specs.map(([k, v]) => `<tr><td style="color:#94a3b8;">${k}</td><td><code>${v}</code></td></tr>`).join('');
@@ -5645,18 +5730,29 @@
       // Modo 2: Índice / Pesquisa da Biblioteca
       if (urlEl) urlEl.textContent = '🔒 https://datalib.tech/componentes';
       if (catsEl) catsEl.style.display = 'flex';
+      if (subcatsRow) subcatsRow.style.display = 'flex';
+      if (subcatsEl) {
+        const subcats = (activeBrowserCat === 'Todos' || activeBrowserCat === 'Recentes')
+          ? []
+          : ['Todas', ...new Set(DATASHEET_LIBRARY.filter(d => d.cat === activeBrowserCat).map(d => d.subCat))];
+        subcatsEl.innerHTML = subcats.map(sc =>
+          `<button class="btn-ui ${activeBrowserSubcat === sc ? 'active' : ''}" onclick="setBrowserSubcat('${sc}')" style="padding:3px 9px; font-size:11px;">${sc}</button>`
+        ).join('');
+      }
       if (calcBox) {
-        calcBox.style.display = (activeBrowserCat === 'Todos' || activeBrowserCat === 'Resistores' || q.includes('res') || q.includes('cor')) ? 'flex' : 'none';
+        calcBox.style.display = (activeBrowserCat === 'Todos' || activeBrowserCat === 'Passivos' || activeBrowserSubcat === 'Resistores' || q.includes('res') || q.includes('cor')) ? 'flex' : 'none';
       }
 
       const items = activeBrowserCat === 'Recentes'
         ? state.recentDatasheets
             .map(id => DATASHEET_LIBRARY.find(d => d.id === id))
-            .filter(ds => ds && (!q || ds.title.toLowerCase().includes(q) || ds.keywords.includes(q)))
+            .filter(ds => ds && (mountFilter === 'Todos' || ds.mount === mountFilter) && (!q || ds.title.toLowerCase().includes(q) || ds.keywords.includes(q)))
         : DATASHEET_LIBRARY.filter(ds => {
             const matchCat = activeBrowserCat === 'Todos' || ds.cat === activeBrowserCat;
-            const matchText = !q || ds.title.toLowerCase().includes(q) || ds.keywords.includes(q) || ds.cat.toLowerCase().includes(q);
-            return matchCat && matchText;
+            const matchSub = activeBrowserSubcat === 'Todas' || ds.subCat === activeBrowserSubcat;
+            const matchMount = mountFilter === 'Todos' || ds.mount === mountFilter;
+            const matchText = !q || ds.title.toLowerCase().includes(q) || ds.keywords.includes(q) || ds.cat.toLowerCase().includes(q) || ds.subCat.toLowerCase().includes(q);
+            return matchCat && matchSub && matchMount && matchText;
           });
 
       grid.className = 'datasheet-grid';

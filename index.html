@@ -2637,8 +2637,11 @@
                 <button class="btn-ui active" data-scat="Todos" onclick="setStoreCat('Todos', this)" style="padding:5px 10px; font-size:11.5px;">🛒 Todos</button>
                 <button class="btn-ui" data-scat="Passivos" onclick="setStoreCat('Passivos', this)" style="padding:5px 10px; font-size:11.5px;">〰️ Passivos</button>
                 <button class="btn-ui" data-scat="Semicondutores" onclick="setStoreCat('Semicondutores', this)" style="padding:5px 10px; font-size:11.5px;">🔲 Semicondutores</button>
+                <button class="btn-ui" data-scat="CIs" onclick="setStoreCat('CIs', this)" style="padding:5px 10px; font-size:11.5px;">🧠 CIs</button>
                 <button class="btn-ui" data-scat="Optoeletrônica" onclick="setStoreCat('Optoeletrônica', this)" style="padding:5px 10px; font-size:11.5px;">🟢 Optoeletrônica</button>
-                <button class="btn-ui" data-scat="Proteção &amp; Conectores" onclick="setStoreCat('Proteção &amp; Conectores', this)" style="padding:5px 10px; font-size:11.5px;">⚡ Proteção</button>
+                <button class="btn-ui" data-scat="Eletromecânicos" onclick="setStoreCat('Eletromecânicos', this)" style="padding:5px 10px; font-size:11.5px;">🔘 Eletromecânicos</button>
+                <button class="btn-ui" data-scat="Proteção &amp; Conectores" onclick="setStoreCat('Proteção &amp; Conectores', this)" style="padding:5px 10px; font-size:11.5px;">⚡ Proteção &amp; Conect.</button>
+                <button class="btn-ui" data-scat="Sensores &amp; Módulos" onclick="setStoreCat('Sensores &amp; Módulos', this)" style="padding:5px 10px; font-size:11.5px;">📡 Sensores &amp; Mód.</button>
                 <button class="btn-ui" data-scat="Ferramentas &amp; Insumos" onclick="setStoreCat('Ferramentas &amp; Insumos', this)" style="padding:5px 10px; font-size:11.5px;">🧰 Ferramentas &amp; Insumos</button>
               </div>
               <div id="store-subcats-row" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
@@ -2721,7 +2724,8 @@
                 <button class="btn-ui" data-cat="CIs" onclick="setBrowserCat('CIs', this)" style="padding:5px 10px; font-size:11.5px;">🧠 CIs</button>
                 <button class="btn-ui" data-cat="Optoeletrônica" onclick="setBrowserCat('Optoeletrônica', this)" style="padding:5px 10px; font-size:11.5px;">🟢 Optoeletrônica</button>
                 <button class="btn-ui" data-cat="Eletromecânicos" onclick="setBrowserCat('Eletromecânicos', this)" style="padding:5px 10px; font-size:11.5px;">🔘 Eletromecânicos</button>
-                <button class="btn-ui" data-cat="Proteção &amp; Conectores" onclick="setBrowserCat('Proteção &amp; Conectores', this)" style="padding:5px 10px; font-size:11.5px;">⚡ Proteção</button>
+                <button class="btn-ui" data-cat="Proteção &amp; Conectores" onclick="setBrowserCat('Proteção &amp; Conectores', this)" style="padding:5px 10px; font-size:11.5px;">⚡ Proteção &amp; Conect.</button>
+                <button class="btn-ui" data-cat="Sensores &amp; Módulos" onclick="setBrowserCat('Sensores &amp; Módulos', this)" style="padding:5px 10px; font-size:11.5px;">📡 Sensores &amp; Mód.</button>
               </div>
               <div id="browser-subcats-row" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
                 <div id="browser-subcats" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
@@ -2934,15 +2938,45 @@
     ];
 
     const STORE_ITEMS = [
-      { id: 'fuse_1', cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Fusível Vidro 2A (Unidade)', desc: '5×20mm Fast-Blow (250V AC).', type: 'fuse', qty: 1, price: 8, icon: '⚡' },
-      { id: 'fuse_3', cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Kit 3x Fusível Vidro 2A', desc: 'Pacote econômico 5×20mm.', type: 'fuse', qty: 3, price: 20, icon: '⚡' },
-      { id: 'cap_1',  cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Capacitor 1000µF 25V (Unidade)', desc: 'Eletrolítico de alumínio radial.', type: 'cap', qty: 1, price: 15, icon: '🔋' },
-      { id: 'cap_3',  cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Kit 3x Capacitor 1000µF 25V', desc: 'Pacote econômico radial.', type: 'cap', qty: 3, price: 38, icon: '🔋' },
-      { id: 'res_1',  cat: 'Passivos', subCat: 'Resistores',  mount: 'PTH', dsId: 'ds_res',  name: 'Resistor 1kΩ 1/4W', desc: 'Filme de carbono (±5%).', type: 'res', qty: 1, price: 3, icon: '〰️' },
-      { id: 'br_1',   cat: 'Semicondutores', subCat: 'Diodos & Pontes', mount: 'PTH', dsId: 'ds_bridge', name: 'Ponte Retificadora KBP206', desc: 'DIP-4 Monofásica (600V / 2A).', type: 'bridge', qty: 1, price: 12, icon: '🔲' },
-      { id: 'led_1',  cat: 'Optoeletrônica', subCat: 'LEDs', mount: 'PTH', dsId: 'ds_led',  name: 'LED Difuso Verde 5mm', desc: 'T-1 3/4 (2,1V / 15mA).', type: 'led', qty: 1, price: 4, icon: '🟢' },
-      { id: 'tin_10', cat: 'Ferramentas & Insumos', subCat: 'Soldagem', mount: 'Insumo', dsId: null, name: 'Rolo de Estanho (15 usos)', desc: 'Fio de solda Sn/Pb para retrabalho.', type: 'tin', qty: 15, price: 14, icon: '🧵' },
-      { id: 'wick_8', cat: 'Ferramentas & Insumos', subCat: 'Soldagem', mount: 'Insumo', dsId: null, name: 'Malha de Cobre (12 usos)', desc: 'Fita trançada dessoldadora.', type: 'wick', qty: 12, price: 10, icon: '🧻' }
+      // 1. Passivos
+      { id: 'res_1',   cat: 'Passivos', subCat: 'Resistores',  mount: 'PTH', dsId: 'ds_res',  name: 'Resistor 1kΩ 1/4W', desc: 'Filme de carbono (±5%).', type: 'res', qty: 1, price: 3, icon: '〰️' },
+      { id: 'cap_1',   cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Capacitor 1000µF 25V (Unidade)', desc: 'Eletrolítico de alumínio radial.', type: 'cap', qty: 1, price: 15, icon: '🔋' },
+      { id: 'cap_3',   cat: 'Passivos', subCat: 'Capacitores', mount: 'PTH', dsId: 'ds_cap',  name: 'Kit 3x Capacitor 1000µF 25V', desc: 'Pacote econômico radial.', type: 'cap', qty: 3, price: 38, icon: '🔋' },
+      { id: 'cap_smd', cat: 'Passivos', subCat: 'Capacitores', mount: 'SMD', dsId: 'ds_cap_smd', name: 'Cap. Cerâmico 100nF 0805', desc: 'X7R 50V para placas lógicas SMD.', demo: true, price: 2, icon: '🟠' },
+      { id: 'ind_1',   cat: 'Passivos', subCat: 'Indutores e Bobinas', mount: 'SMD', dsId: 'ds_ind', name: 'Indutor de Potência 100µH', desc: 'Blindado para conversores Buck/Boost.', demo: true, price: 6, icon: '🌀' },
+      { id: 'xtal_1',  cat: 'Passivos', subCat: 'Cristais e Osciladores', mount: 'PTH', dsId: 'ds_xtal', name: 'Cristal de Quartzo 16MHz', desc: 'HC-49S para clock de MCUs.', demo: true, price: 5, icon: '💎' },
+
+      // 2. Semicondutores Discretos
+      { id: 'br_1',    cat: 'Semicondutores', subCat: 'Diodos & Pontes', mount: 'PTH', dsId: 'ds_bridge', name: 'Ponte Retificadora KBP206', desc: 'DIP-4 Monofásica (600V / 2A).', type: 'bridge', qty: 1, price: 12, icon: '🔲' },
+      { id: 'd_1n4',   cat: 'Semicondutores', subCat: 'Diodos & Pontes', mount: 'PTH', dsId: 'ds_1n4007', name: 'Diodo Retificador 1N4007', desc: 'DO-41 (1000V / 1A).', demo: true, price: 2, icon: '🔺' },
+      { id: 'mos_1',   cat: 'Semicondutores', subCat: 'Transistores', mount: 'PTH', dsId: 'ds_irf540', name: 'MOSFET IRF540N', desc: 'Canal-N TO-220 (100V / 33A).', demo: true, price: 9, icon: '🎛️' },
+      { id: 'tri_1',   cat: 'Semicondutores', subCat: 'Tiristores', mount: 'PTH', dsId: 'ds_bt136', name: 'TRIAC BT136-600E', desc: 'Chaveamento AC TO-220 (600V / 4A).', demo: true, price: 7, icon: '⚡' },
+
+      // 3. Circuitos Integrados (CIs)
+      { id: 'ic_7805', cat: 'CIs', subCat: 'Gerenciamento de Energia', mount: 'PTH', dsId: 'ds_7805', name: 'Regulador Linear LM7805', desc: 'Saída fixa +5V (1A) TO-220.', demo: true, price: 5, icon: '🔌' },
+      { id: 'ic_555',  cat: 'CIs', subCat: 'Temporizadores / Lógica', mount: 'PTH', dsId: 'ds_ne555', name: 'CI Temporizador NE555', desc: 'Oscilador / PWM DIP-8.', demo: true, price: 4, icon: '🧠' },
+
+      // 4. Optoeletrônica e Displays
+      { id: 'led_1',   cat: 'Optoeletrônica', subCat: 'LEDs', mount: 'PTH', dsId: 'ds_led',  name: 'LED Difuso Verde 5mm', desc: 'T-1 3/4 (2,1V / 15mA).', type: 'led', qty: 1, price: 4, icon: '🟢' },
+      { id: 'opto_1',  cat: 'Optoeletrônica', subCat: 'Optoacopladores', mount: 'PTH', dsId: 'ds_pc817', name: 'Optoacoplador PC817', desc: 'Isolação óptica DIP-4 (5kV).', demo: true, price: 4, icon: '👁️' },
+
+      // 5. Eletromecânicos
+      { id: 'sw_1',    cat: 'Eletromecânicos', subCat: 'Chaves e Botões', mount: 'PTH', dsId: 'ds_tactile', name: 'Chave Tátil 6×6mm', desc: 'Push-button 4 pinos para controles.', demo: true, price: 2, icon: '🔘' },
+      { id: 'rel_1',   cat: 'Eletromecânicos', subCat: 'Relés', mount: 'PTH', dsId: 'ds_relay', name: 'Relé 5V DC 10A (SPDT)', desc: 'Bobina 5V com contato NA/NF.', demo: true, price: 11, icon: '🧲' },
+
+      // 6. Conectores, Cabos e Proteção
+      { id: 'fuse_1',  cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Fusível Vidro 2A (Unidade)', desc: '5×20mm Fast-Blow (250V AC).', type: 'fuse', qty: 1, price: 8, icon: '⚡' },
+      { id: 'fuse_3',  cat: 'Proteção & Conectores', subCat: 'Proteção de Circuito', mount: 'PTH', dsId: 'ds_fuse', name: 'Kit 3x Fusível Vidro 2A', desc: 'Pacote econômico 5×20mm.', type: 'fuse', qty: 3, price: 20, icon: '⚡' },
+      { id: 'usbc_1',  cat: 'Proteção & Conectores', subCat: 'Conectores', mount: 'SMD', dsId: 'ds_usbc', name: 'Conector USB-C 16 Pinos', desc: 'Porta de dados e alimentação 5A.', demo: true, price: 9, icon: '🔌' },
+
+      // 7. Sensores e Módulos
+      { id: 'esp_1',   cat: 'Sensores & Módulos', subCat: 'Placas de Desenvolvimento', mount: 'PTH', dsId: 'ds_esp32', name: 'Módulo ESP32 DevKit V1', desc: 'Wi-Fi + Bluetooth Dual-Core 3.3V.', demo: true, price: 42, icon: '📡' },
+      { id: 'dht_1',   cat: 'Sensores & Módulos', subCat: 'Sensores Ambientais', mount: 'PTH', dsId: 'ds_dht22', name: 'Sensor DHT22 (AM2302)', desc: 'Temperatura e umidade digital.', demo: true, price: 22, icon: '🌡️' },
+
+      // 8. Ferramentas e Insumos
+      { id: 'tin_10',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem', mount: 'Insumo', dsId: null, name: 'Rolo de Estanho (15 usos)', desc: 'Fio de solda Sn/Pb para retrabalho.', type: 'tin', qty: 15, price: 14, icon: '🧵' },
+      { id: 'wick_8',  cat: 'Ferramentas & Insumos', subCat: 'Soldagem', mount: 'Insumo', dsId: null, name: 'Malha de Cobre (12 usos)', desc: 'Fita trançada dessoldadora.', type: 'wick', qty: 12, price: 10, icon: '🧻' },
+      { id: 'ipa_1',   cat: 'Ferramentas & Insumos', subCat: 'Química', mount: 'Insumo', dsId: null, name: 'Álcool Isopropílico 99% (Refil)', desc: 'Limpeza de fluxo e placas (uso livre na bancada).', demo: true, price: 18, icon: '🧴' }
     ];
 
     const SPAM_EMAILS = [
@@ -5017,6 +5051,9 @@
         const dsBtn = item.dsId
           ? `<button class="btn-ui" onclick="openDatasheetFromStore('${item.dsId}')" style="padding:5px 9px; font-size:11px; color:var(--accent-blue);">📄 Datasheet</button>`
           : '';
+        const buyBtn = item.demo
+          ? `<span style="font-size:10.5px; color:var(--accent-amber); font-weight:700;">Etapa 04/05</span>`
+          : `<button class="btn-ui" ${canAfford ? '' : 'disabled style="opacity:0.45; cursor:not-allowed;"'} onclick="buyStoreItem('${item.id}')">🛒 Comprar</button>`;
         card.innerHTML = `
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -5028,9 +5065,7 @@
           </div>
           <div class="store-buy-row">
             <span class="store-price">${formatBRL(item.price)}</span>
-            <button class="btn-ui" ${canAfford ? '' : 'disabled style="opacity:0.45; cursor:not-allowed;"'} onclick="buyStoreItem('${item.id}')">
-              🛒 Comprar
-            </button>
+            ${buyBtn}
           </div>
         `;
         grid.appendChild(card);
@@ -5617,6 +5652,222 @@
             <circle cx="125" cy="36" r="4.5" fill="#e2b857"/><text x="145" y="40" fill="#fde68a" font-size="10" text-anchor="middle">2 (A)</text>
             <circle cx="65" cy="74" r="4.5" fill="#38bdf8"/><text x="45" y="78" fill="#7dd3fc" font-size="10" text-anchor="middle">3 (B)</text>
             <circle cx="125" cy="74" r="4.5" fill="#38bdf8"/><text x="145" y="78" fill="#7dd3fc" font-size="10" text-anchor="middle">4 (B)</text>
+          </svg>`
+      },
+      {
+        id: 'ds_cap_smd',
+        slug: 'cap-smd-0805-100nf',
+        cat: 'Passivos',
+        subCat: 'Capacitores',
+        mount: 'SMD',
+        pkg: 'SMD 0805',
+        title: '🟠 Cap. Cerâmico 100nF (0805)',
+        keywords: 'capacitor smd 0805 100nf x7r ceramico desacoplamento',
+        specs: [
+          ['Capacitância', '100 nF (0,1 µF)'],
+          ['Dielétrico / Tolerância', 'X7R (±10%)'],
+          ['Tensão Máxima', '50 V DC'],
+          ['Polaridade', 'Não polarizado']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="100" viewBox="0 0 190 100">
+            <rect x="65" y="34" width="60" height="30" rx="2" fill="#b45309" stroke="#78350f"/>
+            <rect x="55" y="34" width="14" height="30" fill="#cbd5e1"/>
+            <rect x="121" y="34" width="14" height="30" fill="#cbd5e1"/>
+            <text x="95" y="84" fill="#94a3b8" font-size="10" text-anchor="middle">SMD 0805 (Sem polaridade)</text>
+          </svg>`
+      },
+      {
+        id: 'ds_ind',
+        slug: 'indutor-100uh-smd',
+        cat: 'Passivos',
+        subCat: 'Indutores e Bobinas',
+        mount: 'SMD',
+        pkg: 'SMD Blindado 7×7mm',
+        title: '🌀 Indutor de Potência 100µH',
+        keywords: 'indutor bobina 100uh buck boost smd',
+        specs: [
+          ['Indutância', '100 µH (±20%)'],
+          ['Corrente de Saturação', '1,5 A'],
+          ['Resistência DC (DCR)', '0,35 Ω'],
+          ['Polaridade', 'Não polarizado']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="105" viewBox="0 0 190 105">
+            <rect x="65" y="25" width="60" height="52" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <text x="95" y="55" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">101</text>
+            <text x="95" y="94" fill="#94a3b8" font-size="10" text-anchor="middle">2 Pads inferiores (Sem polaridade)</text>
+          </svg>`
+      },
+      {
+        id: 'ds_xtal',
+        slug: 'cristal-16mhz-hc49s',
+        cat: 'Passivos',
+        subCat: 'Cristais e Osciladores',
+        mount: 'PTH',
+        pkg: 'HC-49S',
+        title: '💎 Cristal de Quartzo 16MHz',
+        keywords: 'cristal quartzo 16mhz oscilador clock mcu',
+        specs: [
+          ['Frequência Nominal', '16,000 MHz'],
+          ['Capacitância de Carga', '18–20 pF'],
+          ['Polaridade', 'Não polarizado'],
+          ['Uso Comum', 'Referência de clock para microcontroladores']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="105" viewBox="0 0 190 105">
+            <rect x="60" y="26" width="70" height="32" rx="14" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+            <text x="95" y="46" fill="#0f172a" font-size="10" text-anchor="middle" font-weight="bold">16.000</text>
+            <line x1="78" y1="58" x2="78" y2="86" stroke="#cbd5e1" stroke-width="3"/>
+            <line x1="112" y1="58" x2="112" y2="86" stroke="#cbd5e1" stroke-width="3"/>
+            <text x="95" y="98" fill="#94a3b8" font-size="10" text-anchor="middle">Sem polaridade</text>
+          </svg>`
+      },
+      {
+        id: 'ds_bt136',
+        slug: 'triac-bt136',
+        cat: 'Semicondutores',
+        subCat: 'Tiristores',
+        mount: 'PTH',
+        pkg: 'TO-220 (3 Pinos)',
+        title: '⚡ TRIAC BT136-600E',
+        keywords: 'triac bt136 tiristor dimmer ac',
+        specs: [
+          ['Tensão Máx. (VDRM)', '600 V'],
+          ['Corrente RMS (IT)', '4,0 A'],
+          ['Pinagem (Frente)', '1: MT1 · 2: MT2 · 3: Gate (G)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="115" viewBox="0 0 190 115">
+            <rect x="65" y="20" width="60" height="44" fill="#18181b" stroke="#52525b"/>
+            <text x="95" y="46" fill="#fff" font-size="11" text-anchor="middle" font-family="monospace">BT136</text>
+            <line x1="77" y1="64" x2="77" y2="90" stroke="#cbd5e1" stroke-width="3"/>
+            <line x1="95" y1="64" x2="95" y2="90" stroke="#ef4444" stroke-width="3"/>
+            <line x1="113" y1="64" x2="113" y2="90" stroke="#fbbf24" stroke-width="3"/>
+            <text x="72" y="104" fill="#cbd5e1" font-size="9.5" text-anchor="middle">1:MT1</text>
+            <text x="95" y="104" fill="#fca5a5" font-size="9.5" text-anchor="middle">2:MT2</text>
+            <text x="118" y="104" fill="#fde68a" font-size="9.5" text-anchor="middle">3:G</text>
+          </svg>`
+      },
+      {
+        id: 'ds_pc817',
+        slug: 'optoacoplador-pc817',
+        cat: 'Optoeletrônica',
+        subCat: 'Optoacopladores',
+        mount: 'PTH',
+        pkg: 'DIP-4',
+        title: '👁️ Optoacoplador PC817',
+        keywords: 'optoacoplador pc817 isolacao fonte chaveada',
+        specs: [
+          ['Isolação Elétrica', '5.000 Vrms'],
+          ['Lado Emissor (1–2)', 'LED IR: 1 (Anodo +) · 2 (Catodo −)'],
+          ['Lado Receptor (3–4)', 'Fototransistor: 3 (Emissor) · 4 (Coletor)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="115" viewBox="0 0 190 115">
+            <rect x="65" y="22" width="60" height="68" rx="4" fill="#18181b" stroke="#64748b" stroke-width="2"/>
+            <circle cx="74" cy="32" r="3.5" fill="#94a3b8"/>
+            <text x="95" y="60" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace">PC817</text>
+            <text x="42" y="38" fill="#fca5a5" font-size="10" text-anchor="middle">1:A(+)</text>
+            <text x="42" y="78" fill="#7dd3fc" font-size="10" text-anchor="middle">2:K(−)</text>
+            <text x="148" y="38" fill="#fde68a" font-size="10" text-anchor="middle">4:COL</text>
+            <text x="148" y="78" fill="#cbd5e1" font-size="10" text-anchor="middle">3:EMI</text>
+          </svg>`
+      },
+      {
+        id: 'ds_relay',
+        slug: 'rele-5v-spdt',
+        cat: 'Eletromecânicos',
+        subCat: 'Relés',
+        mount: 'PTH',
+        pkg: 'SRD-05VDC (5 Pinos)',
+        title: '🧲 Relé 5V DC 10A (SPDT)',
+        keywords: 'rele relay 5v 10a spdt bobina na nf',
+        specs: [
+          ['Tensão da Bobina', '5 V DC'],
+          ['Capacidade Contatos', '10 A @ 250 V AC / 30 V DC'],
+          ['Configuração', 'SPDT (Comum, NA, NF)']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="115" viewBox="0 0 190 115">
+            <rect x="52" y="20" width="86" height="72" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+            <text x="95" y="58" fill="#fff" font-size="11" text-anchor="middle" font-family="monospace" font-weight="bold">5V 10A</text>
+            <text x="32" y="36" fill="#fde68a" font-size="9.5" text-anchor="middle">Bobina</text>
+            <text x="32" y="78" fill="#fde68a" font-size="9.5" text-anchor="middle">Bobina</text>
+            <text x="158" y="34" fill="#86efac" font-size="9.5" text-anchor="middle">NA</text>
+            <text x="158" y="58" fill="#cbd5e1" font-size="9.5" text-anchor="middle">COM</text>
+            <text x="158" y="82" fill="#fca5a5" font-size="9.5" text-anchor="middle">NF</text>
+          </svg>`
+      },
+      {
+        id: 'ds_usbc',
+        slug: 'conector-usbc-smd',
+        cat: 'Proteção & Conectores',
+        subCat: 'Conectores',
+        mount: 'SMD',
+        pkg: 'USB-C 16 Pinos SMD',
+        title: '🔌 Conector USB-C 16 Pinos',
+        keywords: 'conector usb-c usbc smd vbus gnd cc1 cc2',
+        specs: [
+          ['Padrão', 'USB Type-C (16 Pinos)'],
+          ['Corrente Máx. (VBUS)', '5,0 A (PD)'],
+          ['Pinos Principais', 'VBUS (+5V/20V) · GND · CC1/CC2 · D+/D−']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="105" viewBox="0 0 190 105">
+            <rect x="52" y="30" width="86" height="44" rx="10" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+            <rect x="64" y="42" width="62" height="20" rx="6" fill="#0f172a"/>
+            <text x="95" y="92" fill="#94a3b8" font-size="10" text-anchor="middle">VBUS | GND | D+/D− | CC1/CC2</text>
+          </svg>`
+      },
+      {
+        id: 'ds_esp32',
+        slug: 'modulo-esp32-devkit',
+        cat: 'Sensores & Módulos',
+        subCat: 'Placas de Desenvolvimento',
+        mount: 'PTH',
+        pkg: 'Módulo 30/38 Pinos',
+        title: '📡 Módulo ESP32 DevKit V1',
+        keywords: 'esp32 wifi bluetooth mcu 3.3v i2c spi uart',
+        specs: [
+          ['Tensão Lógica', '3,3 V (NÃO tolerante a 5V nos GPIOs!)'],
+          ['Alimentação (VIN)', '5 V via USB ou pino VIN'],
+          ['Conectividade', 'Wi-Fi 802.11 b/g/n + Bluetooth BLE']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="115" viewBox="0 0 190 115">
+            <rect x="60" y="16" width="70" height="84" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <rect x="74" y="22" width="42" height="24" fill="#94a3b8"/>
+            <text x="95" y="68" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="monospace">ESP32</text>
+            <text x="95" y="110" fill="#fca5a5" font-size="9.5" text-anchor="middle">Lógica 3,3V | I2C | SPI | UART</text>
+          </svg>`
+      },
+      {
+        id: 'ds_dht22',
+        slug: 'sensor-dht22',
+        cat: 'Sensores & Módulos',
+        subCat: 'Sensores Ambientais',
+        mount: 'PTH',
+        pkg: '4 Pinos (2.54mm)',
+        title: '🌡️ Sensor DHT22 (AM2302)',
+        keywords: 'sensor dht22 temperatura umidade digital',
+        specs: [
+          ['Alimentação', '3,3 V a 5,5 V DC'],
+          ['Faixa Temp. / Umidade', '-40 a 80 °C / 0–100% UR'],
+          ['Pinagem (Frente)', '1: VCC · 2: DATA · 3: NC · 4: GND']
+        ],
+        pinoutSvg: `
+          <svg width="190" height="115" viewBox="0 0 190 115">
+            <rect x="65" y="18" width="60" height="52" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+            <text x="95" y="48" fill="#0f172a" font-size="11" text-anchor="middle" font-weight="bold">DHT22</text>
+            <line x1="74" y1="70" x2="74" y2="92" stroke="#ef4444" stroke-width="2.5"/>
+            <line x1="88" y1="70" x2="88" y2="92" stroke="#fbbf24" stroke-width="2.5"/>
+            <line x1="102" y1="70" x2="102" y2="92" stroke="#64748b" stroke-width="2.5"/>
+            <line x1="116" y1="70" x2="116" y2="92" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="68" y="106" fill="#fca5a5" font-size="9" text-anchor="middle">VCC</text>
+            <text x="89" y="106" fill="#fde68a" font-size="9" text-anchor="middle">DAT</text>
+            <text x="106" y="106" fill="#94a3b8" font-size="9" text-anchor="middle">NC</text>
+            <text x="122" y="106" fill="#7dd3fc" font-size="9" text-anchor="middle">GND</text>
           </svg>`
       }
     ];

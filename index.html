@@ -3028,6 +3028,7 @@
       acceptedCases: ['os01'],
       readEmails: ['os01'],
       deletedSpams: [],
+      deletedEmails: [],
       recentDatasheets: [],
       selectedEmailId: 'os01',
       notepadText: '=== BLOCO DE NOTAS DA OFICINA ===\n• Lembrar de sempre descarregar C1 antes de medir resistência!\n• R1 padrão: Marrom-Preto-Vermelho = 1 kΩ\n• Nunca medir tensão no modo Amperímetro (A DC)!',
@@ -3502,6 +3503,7 @@
         state.capCharge = 0;
         playClick(340, 0.08);
         renderComponents();
+        updateMultimeterReading();
         addLog('⚡ Capacitor C1 descarregado com segurança via resistor de 1kΩ (0.0V).', 'success');
         return;
       }
@@ -4538,6 +4540,7 @@
           ledger: state.ledger,
           mmFuseBlown: state.mmFuseBlown,
           deletedSpams: state.deletedSpams,
+          deletedEmails: state.deletedEmails,
           recentDatasheets: state.recentDatasheets,
           notepadText: state.notepadText
         };
@@ -4559,6 +4562,7 @@
         state.completedCases.forEach(id => { if (!state.acceptedCases.includes(id)) state.acceptedCases.push(id); });
         if (Array.isArray(data.readEmails)) state.readEmails = data.readEmails;
         if (Array.isArray(data.deletedSpams)) state.deletedSpams = data.deletedSpams;
+        if (Array.isArray(data.deletedEmails)) state.deletedEmails = data.deletedEmails;
         if (Array.isArray(data.recentDatasheets)) state.recentDatasheets = data.recentDatasheets;
         if (typeof data.notepadText === 'string') state.notepadText = data.notepadText;
         if (Array.isArray(data.ledger)) state.ledger = data.ledger;
@@ -4577,6 +4581,7 @@
       state.acceptedCases = ['os01'];
       state.readEmails = ['os01'];
       state.deletedSpams = [];
+      state.deletedEmails = [];
       state.recentDatasheets = [];
       state.selectedEmailId = 'os01';
       state.mmFuseBlown = false;
@@ -4601,7 +4606,7 @@
       document.getElementById('store-stock-summary').textContent =
         `${state.stock.fuse}x Fusível | ${state.stock.cap}x Cap. | ${state.stock.bridge}x Ponte | ${state.stock.tin}x Estanho | ${state.stock.wick}x Malha`;
 
-      const unreadCount = CASES.filter(c => !state.readEmails.includes(c.id)).length;
+      const unreadCount = CASES.filter(c => !state.deletedEmails.includes(c.id) && !state.readEmails.includes(c.id)).length;
       ['inbox-badge', 'tab-inbox-badge'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -4610,7 +4615,7 @@
         }
       });
       const trashEl = document.getElementById('trash-count');
-      if (trashEl) trashEl.textContent = state.deletedSpams.length;
+      if (trashEl) trashEl.textContent = state.deletedSpams.length + state.deletedEmails.length;
     }
 
     function openOffice(tab = 'inbox') {
@@ -4866,7 +4871,7 @@
       const listEl = document.getElementById('email-list');
       listEl.innerHTML = '';
 
-      CASES.forEach(c => {
+      CASES.filter(c => !state.deletedEmails.includes(c.id)).forEach(c => {
         const isUnread = !state.readEmails.includes(c.id);
         const isDone = state.completedCases.includes(c.id);
         const isActive = state.activeCaseId === c.id;
@@ -4944,7 +4949,18 @@
         return;
       }
 
-      const c = CASES.find(x => x.id === state.selectedEmailId) || CASES[0];
+      const visibleCases = CASES.filter(c => !state.deletedEmails.includes(c.id));
+      const c = visibleCases.find(x => x.id === state.selectedEmailId) || visibleCases[0];
+      if (!c) {
+        viewer.innerHTML = `
+          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; color:var(--text-muted); text-align:center; padding:24px;">
+            <div style="font-size:32px; margin-bottom:8px;">📭</div>
+            <div style="font-size:14px; font-weight:700; color:#cbd5e1;">Caixa de entrada vazia</div>
+            <div style="font-size:12px; margin-top:4px;">E-mails antigos movidos para a Lixeira podem ser restaurados a qualquer momento.</div>
+          </div>
+        `;
+        return;
+      }
       const isDone = state.completedCases.includes(c.id);
       const isActive = state.activeCaseId === c.id;
       const isAccepted = state.acceptedCases.includes(c.id) || isDone || isActive;
@@ -4960,19 +4976,26 @@
             "${c.emailBody}"
           </div>
         </div>
-        <div class="email-footer">
+        <div class="email-footer" style="flex-wrap:wrap; gap:8px;">
           <span style="font-size:12px; color:var(--text-muted);">
             ${isDone ? '✅ Serviço já entregue e pago.' : isActive ? '🛠️ Esta placa já está na sua bancada.' : isAccepted ? '📋 Pedido aceito! Disponível em Ordens (OS).' : '📩 Novo pedido aguardando seu aceite para ir para Ordens (OS).'}
           </span>
-          ${isAccepted ? `
-            <button class="btn-power" style="width:auto; padding:9px 16px; font-size:13px;" onclick="loadCase('${c.id}', true)">
-              ${isActive ? '🔄 Reiniciar na Bancada' : '🛠️ Colocar na Bancada'}
-            </button>
-          ` : `
-            <button class="btn-power" style="width:auto; padding:9px 16px; font-size:13px; background:linear-gradient(135deg,#2563eb,#1d4ed8);" onclick="acceptOrder('${c.id}')">
-              ✅ Aceitar Pedido
-            </button>
-          `}
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            ${!isActive ? `
+              <button class="btn-ui" style="color:#fca5a5; border-color:#ef4444; padding:8px 12px; font-size:12px;" onclick="deleteEmail('${c.id}')">
+                🗑️ Mover para Lixeira
+              </button>
+            ` : ''}
+            ${isAccepted ? `
+              <button class="btn-power" style="width:auto; padding:9px 16px; font-size:13px;" onclick="loadCase('${c.id}', true)">
+                ${isActive ? '🔄 Reiniciar na Bancada' : '🛠️ Colocar na Bancada'}
+              </button>
+            ` : `
+              <button class="btn-power" style="width:auto; padding:9px 16px; font-size:13px; background:linear-gradient(135deg,#2563eb,#1d4ed8);" onclick="acceptOrder('${c.id}')">
+                ✅ Aceitar Pedido
+              </button>
+            `}
+          </div>
         </div>
       `;
     }
@@ -4990,24 +5013,83 @@
       addLog(`📋 Pedido ${c.code} aceito no CorreioTech e enviado para Ordens (OS).`, 'info');
     }
 
+    function selectNextAvailableEmail() {
+      const nextCase = CASES.find(c => !state.deletedEmails.includes(c.id));
+      if (nextCase) {
+        state.selectedEmailId = nextCase.id;
+        return;
+      }
+      const nextSpam = SPAM_EMAILS.find(s => !state.deletedSpams.includes(s.id));
+      state.selectedEmailId = nextSpam ? nextSpam.id : '';
+    }
+
+    function deleteEmail(emailId) {
+      if (!state.deletedEmails.includes(emailId)) {
+        state.deletedEmails.push(emailId);
+      }
+      if (state.selectedEmailId === emailId) {
+        selectNextAvailableEmail();
+      }
+      playClick(380);
+      saveProgress();
+      updateFinanceUI();
+      renderOfficeInbox();
+      renderOfficeTrash();
+    }
+
     function deleteSpam(spamId) {
       if (!state.deletedSpams.includes(spamId)) {
         state.deletedSpams.push(spamId);
       }
-      state.selectedEmailId = 'os01';
+      if (state.selectedEmailId === spamId) {
+        selectNextAvailableEmail();
+      }
       playClick(380);
       saveProgress();
       updateFinanceUI();
+      renderOfficeInbox();
+      renderOfficeTrash();
+    }
+
+    function restoreTrashItem(type, id) {
+      if (type === 'os') {
+        state.deletedEmails = state.deletedEmails.filter(x => x !== id);
+      } else {
+        state.deletedSpams = state.deletedSpams.filter(x => x !== id);
+      }
+      state.selectedEmailId = id;
+      playClick(520);
+      saveProgress();
+      updateFinanceUI();
+      renderOfficeTrash();
       renderOfficeInbox();
     }
 
     function renderOfficeTrash() {
       const list = document.getElementById('trash-list');
       list.innerHTML = '';
-      if (state.deletedSpams.length === 0) {
+      if (state.deletedSpams.length === 0 && state.deletedEmails.length === 0) {
         list.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">A Lixeira está vazia.</div>';
         return;
       }
+      state.deletedEmails.forEach(id => {
+        const c = CASES.find(x => x.id === id);
+        if (!c) return;
+        const div = document.createElement('div');
+        div.className = 'email-item';
+        div.style.cursor = 'default';
+        div.innerHTML = `
+          <div class="email-sender">
+            <span>${c.client.split('—')[0].trim()}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="email-status-pill" style="background:rgba(59,130,246,0.18); color:#93c5fd;">${c.code}</span>
+              <button class="btn-ui" style="padding:2px 8px; font-size:11px;" onclick="restoreTrashItem('os', '${c.id}')">♻️ Restaurar</button>
+            </div>
+          </div>
+          <div class="email-subject">${c.code}: ${c.subject}</div>
+        `;
+        list.appendChild(div);
+      });
       state.deletedSpams.forEach(id => {
         const s = SPAM_EMAILS.find(x => x.id === id);
         if (!s) return;
@@ -5015,7 +5097,13 @@
         div.className = 'email-item';
         div.style.cursor = 'default';
         div.innerHTML = `
-          <div class="email-sender"><span>${s.sender}</span><span class="email-status-pill" style="background:rgba(239,68,68,0.18); color:#fca5a5;">LIXO</span></div>
+          <div class="email-sender">
+            <span>${s.sender}</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="email-status-pill" style="background:rgba(239,68,68,0.18); color:#fca5a5;">SPAM</span>
+              <button class="btn-ui" style="padding:2px 8px; font-size:11px;" onclick="restoreTrashItem('spam', '${s.id}')">♻️ Restaurar</button>
+            </div>
+          </div>
           <div class="email-subject">${s.subject}</div>
         `;
         list.appendChild(div);
@@ -5024,6 +5112,7 @@
 
     function emptyTrash() {
       state.deletedSpams = [];
+      state.deletedEmails = [];
       playClick(420);
       saveProgress();
       updateFinanceUI();
